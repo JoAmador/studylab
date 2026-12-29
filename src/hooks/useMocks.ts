@@ -1,0 +1,348 @@
+import { useState, useRef, useMemo, useEffect } from 'react';
+import { type MockRun, type ActiveMockSession, type MockSessionResult, type Question, type MockSubjectScore, type ErrorNote } from '../types/index';
+import { INITIAL_MOCKS, INITIAL_SUBJECTS } from '../data/initialData';
+import type { useSubjects } from './useSubjects';
+import type { useUi } from './useUi';
+import type { useErrors } from './useErrors';
+import { readSaved } from '../utils/storage';
+import { formatDayMonth } from '../utils/date';
+
+export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notify, screen, isCmdOpen, setErrors }: Pick<ReturnType<typeof useSubjects>, 'subjects' | 'questions'> & Pick<ReturnType<typeof useUi>, 'setSidebarOpen' | 'setScreen' | 'notify' | 'screen' | 'isCmdOpen'> & Pick<ReturnType<typeof useErrors>, 'setErrors'>) {
+  const [mocks, setMocks] = useState<MockRun[]>(() => readSaved('mocks', INITIAL_MOCKS));
+  const [selectedMockId, setSelectedMockId] = useState<string>('SIM-02');
+  const [mockPhaseFilter, setMockPhaseFilter] = useState<'1ª fase' | '2ª fase'>('1ª fase');
+  // Simulados: modal de registrar resultado manualmente
+  const [isNewMockOpen, setIsNewMockOpen] = useState(false);
+  const [newMockTitle, setNewMockTitle] = useState('Simulado semanal extra');
+  const [newMockCorrect, setNewMockCorrect] = useState(130);
+  const [newMockTotal, setNewMockTotal] = useState(180);
+  const [newMockDuration, setNewMockDuration] = useState(360);
+  // Simulados: modal de CRIAR SIMULADO PERSONALIZADO
+  const [isBuildMockOpen, setIsBuildMockOpen] = useState(false);
+  const [buildMockTitle, setBuildMockTitle] = useState('Simulado personalizado');
+  const [buildMockSubjects, setBuildMockSubjects] = useState<string[]>(
+    INITIAL_SUBJECTS.map((s) => s.name)
+  );
+  const [buildMockTopics, setBuildMockTopics] = useState<string[]>([]);
+  const [buildMockCount, setBuildMockCount] = useState(8);
+  const [buildMockHours, setBuildMockHours] = useState(0);
+  const [buildMockMinutes, setBuildMockMinutes] = useState(40);
+  const [buildMockFocusMode, setBuildMockFocusMode] = useState<'normal' | 'focus'>('focus');
+  // Simulados: sessão ativa e resultado final
+  const [activeMock, setActiveMock] = useState<ActiveMockSession | null>(null);
+  const [mockResult, setMockResult] = useState<MockSessionResult | null>(null);
+  const [sentErrorIds, setSentErrorIds] = useState<string[]>([]);
+  const finishRef = useRef<() => void>(() => {});
+  // Assuntos disponíveis com base nas matérias selecionadas no construtor
+  const availableBuildTopics = useMemo(() => {
+    const list: { subject: string; topic: string; pillBg: string; pillInk: string }[] = [];
+    subjects
+      .filter((s) => buildMockSubjects.includes(s.name))
+      .forEach((s) => {
+        s.topics.forEach((t) => {
+          list.push({ subject: s.name, topic: t, pillBg: s.pillBg, pillInk: s.pillInk });
+        });
+      });
+    return list;
+  }, [subjects, buildMockSubjects]);
+  const selectedMock = useMemo(
+    () => mocks.find((m) => m.id === selectedMockId) || mocks.find((m) => m.status === 'done') || mocks[0],
+    [mocks, selectedMockId]
+  );
+  const doneMocks = useMemo(() => mocks.filter((m) => m.status === 'done'), [mocks]);
+  const avgMockPct = useMemo(() => {
+    if (doneMocks.length === 0) return 0;
+    return (doneMocks.reduce((a, b) => a + b.pct, 0) / doneMocks.length).toFixed(1).replace('.', ',');
+  }, [doneMocks]);
+  // =========================================================================
+  // LÓGICA DO SIMULADO PERSONALIZADO (CRIAÇÃO, EXECUÇÃO, RESULTADO)
+  // =========================================================================
+  const toggleBuildSubject = (name: string) => {
+    setBuildMockSubjects((prev) => {
+      const next = prev.includes(name) ? prev.filter((x) => x !== name) : [...prev, name];
+      // Remove assuntos que não pertencem mais às matérias selecionadas
+      const validTopics = subjects
+        .filter((s) => next.includes(s.name))
+        .flatMap((s) => s.topics);
+      setBuildMockTopics((tPrev) => tPrev.filter((t) => validTopics.includes(t)));
+      return next;
+    });
+  };
+  const toggleBuildTopic = (topic: string) => {
+    setBuildMockTopics((prev) =>
+      prev.includes(topic) ? prev.filter((x) => x !== topic) : [...prev, topic]
+    );
+  };
+  const startCustomMock = () => {
+    const safeCount = Math.max(1, Math.min(60, Number(buildMockCount) || 4));
+    const totalSec = Math.max(60, (Number(buildMockHours) || 0) * 3600 + (Number(buildMockMinutes) || 0) * 60);
+
+    // Filtra questões pelas matérias e assuntos escolhidos
+    let pool = questions.filter((q) => {
+      const matchSubj =
+        buildMockSubjects.length === 0 || buildMockSubjects.includes(q.subject);
+      const matchTopic =
+        buildMockTopics.length === 0 || buildMockTopics.includes(q.topic);
+      return matchSubj && matchTopic;
+    });
+
+    // Fallback se não houver questões suficientes exatamente com aquele filtro
+    if (pool.length === 0) {
+      pool = questions.filter(
+        (q) => buildMockSubjects.length === 0 || buildMockSubjects.includes(q.subject)
+      );
+    }
+    if (pool.length === 0) pool = [...questions];
+
+    // Monta exatamente `safeCount` questões (reutilizando do pool se necessário)
+    const generated: Question[] = [];
+    for (let i = 0; i < safeCount; i++) {
+      const base = pool[i % pool.length];
+      generated.push({
+        ...base,
+        id: i < pool.length ? base.id : `${base.id}-${i + 1}`,
+      });
+    }
+
+    setActiveMock({
+      title: buildMockTitle.trim() || 'Simulado personalizado',
+      questions: generated,
+      answers: {},
+      flagged: [],
+      eliminated: {},
+      paused: false,
+      currentIdx: 0,
+      totalSec,
+      remainingSec: totalSec,
+      startedAt: Date.now(),
+    });
+
+    setSentErrorIds([]);
+    setSidebarOpen(buildMockFocusMode === 'normal');
+    setIsBuildMockOpen(false);
+    setScreen('mock-runner');
+  };
+  const finishCustomMock = () => {
+    if (!activeMock) return;
+    const total = activeMock.questions.length;
+    let correct = 0;
+    let wrong = 0;
+    let blank = 0;
+    const subjMap: Record<string, { correct: number; total: number }> = {};
+
+    activeMock.questions.forEach((q, idx) => {
+      if (!subjMap[q.subject]) subjMap[q.subject] = { correct: 0, total: 0 };
+      subjMap[q.subject].total += 1;
+
+      const userAns = activeMock.answers[idx];
+      if (userAns === undefined) {
+        blank += 1;
+      } else if (userAns === q.correct) {
+        correct += 1;
+        subjMap[q.subject].correct += 1;
+      } else {
+        wrong += 1;
+      }
+    });
+
+    const elapsedSec = Math.max(1, activeMock.totalSec - activeMock.remainingSec);
+    const durationMin = Math.max(1, Math.round(elapsedSec / 60));
+    const pct = Number(((correct / Math.max(1, total)) * 100).toFixed(1));
+    const now = new Date();
+    const dateStr = formatDayMonth(now);
+    const newId = `SIM-${Date.now().toString().slice(-6)}`;
+
+    const bySubject: MockSubjectScore[] = Object.entries(subjMap).map(([subject, v]) => ({
+      subject,
+      correct: v.correct,
+      total: v.total,
+    }));
+
+    const resultObj: MockSessionResult = {
+      id: newId,
+      title: activeMock.title,
+      date: dateStr,
+      correct,
+      wrong,
+      blank,
+      total,
+      pct,
+      durationSec: elapsedSec,
+      bySubject,
+      questions: activeMock.questions,
+      answers: activeMock.answers,
+    };
+
+    const mockRunRecord: MockRun = {
+      id: newId,
+      date: dateStr,
+      title: activeMock.title,
+      banca: 'Personalizado',
+      phase: '1ª fase',
+      correct,
+      total,
+      pct,
+      delta: Number((pct - (doneMocks[0]?.pct || 65)).toFixed(1)),
+      durationMin,
+      status: 'done',
+      bySubject,
+    };
+
+    setMocks((prev) => [mockRunRecord, ...prev]);
+    setSelectedMockId(newId);
+    setMockResult(resultObj);
+    setActiveMock(null);
+    setScreen('mock-result');
+    notify(`Simulado finalizado: ${correct}/${total} (${pct.toString().replace('.', ',')}%)`);
+  };
+  finishRef.current = finishCustomMock;
+  // Cronômetro regressivo do simulado em andamento
+  useEffect(() => {
+    if (screen !== 'mock-runner' || !activeMock || activeMock.paused) return;
+    const interval = setInterval(() => {
+      setActiveMock((prev) => {
+        if (!prev || prev.paused) return prev;
+        if (prev.remainingSec <= 0) return prev;
+        return { ...prev, remainingSec: prev.remainingSec - 1 };
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [screen, activeMock !== null, activeMock?.paused]);
+  useEffect(() => {
+    if (activeMock?.remainingSec === 0) finishRef.current();
+  }, [activeMock?.remainingSec]);
+  // Atalhos de teclado durante a resolução do simulado
+  useEffect(() => {
+    if (screen !== 'mock-runner' || !activeMock) return;
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || isCmdOpen) return;
+      const k = e.key.toLowerCase();
+      const map: Record<string, number> = { a: 0, b: 1, c: 2, d: 3, '1': 0, '2': 1, '3': 2, '4': 3 };
+      if (k in map) {
+        setActiveMock((prev) =>
+          prev ? { ...prev, answers: { ...prev.answers, [prev.currentIdx]: map[k] } } : prev
+        );
+      } else if (e.key === 'ArrowRight') {
+        setActiveMock((prev) =>
+          prev ? { ...prev, currentIdx: Math.min(prev.questions.length - 1, prev.currentIdx + 1) } : prev
+        );
+      } else if (e.key === 'ArrowLeft') {
+        setActiveMock((prev) =>
+          prev ? { ...prev, currentIdx: Math.max(0, prev.currentIdx - 1) } : prev
+        );
+      } else if (k === 'f') {
+        setActiveMock((prev) => {
+          if (!prev) return prev;
+          const exists = prev.flagged.includes(prev.currentIdx);
+          return {
+            ...prev,
+            flagged: exists
+              ? prev.flagged.filter((i) => i !== prev.currentIdx)
+              : [...prev.flagged, prev.currentIdx],
+          };
+        });
+      } else if (e.key === 'Enter') {
+        setActiveMock((prev) =>
+          prev && prev.currentIdx < prev.questions.length - 1
+            ? { ...prev, currentIdx: prev.currentIdx + 1 }
+            : prev
+        );
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [screen, activeMock !== null, isCmdOpen]);
+  const sendQuestionToErrors = (q: Question, idx: number, userAns: number | undefined, silent = false) => {
+    const key = `${mockResult?.id || 'M'}-${q.id}-${idx}`;
+    if (sentErrorIds.includes(key)) return;
+    const now = new Date();
+    const dateStr = formatDayMonth(now);
+    const note: ErrorNote = {
+      id: `e-${Date.now()}-${idx}`,
+      questionId: q.id,
+      subject: q.subject,
+      topic: q.topic,
+      refLabel: `${mockResult?.title || 'Simulado'} · Q${idx + 1}`,
+      title: q.statement.length > 42 ? `${q.statement.slice(0, 42)}…` : q.statement,
+      tag: 'Conceito',
+      dueToday: true,
+      reviewed: false,
+      scheduledLabel: 'Revisar hoje',
+      date: dateStr,
+      accuracyLabel: 'Simulado',
+      whereIMissed:
+        userAns === undefined
+          ? 'Deixei a questão em branco no simulado.'
+          : `Marquei "${['A', 'B', 'C', 'D'][userAns]}) ${q.options[userAns]}".`,
+      note: q.rationale,
+    };
+    setErrors((prev) => [note, ...prev]);
+    setSentErrorIds((prev) => [...prev, key]);
+    if (!silent) notify('Erro enviado para o Caderno de Erros');
+  };
+  const toggleFlagQuestion = () => {
+    setActiveMock((prev) => {
+      if (!prev) return prev;
+      const exists = prev.flagged.includes(prev.currentIdx);
+      return {
+        ...prev,
+        flagged: exists
+          ? prev.flagged.filter((i) => i !== prev.currentIdx)
+          : [...prev.flagged, prev.currentIdx],
+      };
+    });
+  };
+  const toggleEliminateOption = (optIdx: number) => {
+    setActiveMock((prev) => {
+      if (!prev) return prev;
+      const list = prev.eliminated[prev.currentIdx] || [];
+      const next = list.includes(optIdx) ? list.filter((i) => i !== optIdx) : [...list, optIdx];
+      return {
+        ...prev,
+        eliminated: { ...prev.eliminated, [prev.currentIdx]: next },
+      };
+    });
+  };
+  const addMockRun = () => {
+    const pct = Number(((newMockCorrect / Math.max(1, newMockTotal)) * 100).toFixed(1));
+    const created: MockRun = {
+      id: `SIM-${Date.now().toString().slice(-6)}`,
+      date: formatDayMonth(new Date()),
+      title: newMockTitle.trim() || 'Simulado registrado',
+      banca: 'ENEM',
+      phase: mockPhaseFilter,
+      correct: newMockCorrect,
+      total: newMockTotal,
+      pct,
+      delta: Number((pct - (doneMocks[0]?.pct || 65)).toFixed(1)),
+      durationMin: newMockDuration,
+      status: 'done',
+      bySubject: [],
+    };
+    setMocks((prev) => [created, ...prev]);
+    setSelectedMockId(created.id);
+    setIsNewMockOpen(false);
+    notify(`Simulado registrado: ${pct.toString().replace('.', ',')}%`);
+  };
+  // Métricas derivadas para o painel de Estatísticas
+  const totalMockMinutes = useMemo(
+    () => doneMocks.reduce((acc, m) => acc + m.durationMin, 0),
+    [doneMocks]
+  );
+  const mockTrendPoints = useMemo(() => {
+    const ordered = [...doneMocks].reverse();
+    if (ordered.length === 0) return [];
+    const maxW = 460;
+    const step = ordered.length > 1 ? maxW / (ordered.length - 1) : 0;
+    return ordered.map((m, i) => ({
+      date: m.date,
+      title: m.title,
+      pct: m.pct,
+      x: 20 + i * step,
+      y: Math.round(110 - (m.pct / 100) * 90),
+    }));
+  }, [doneMocks]);
+
+  return { mocks, setMocks, selectedMockId, setSelectedMockId, mockPhaseFilter, setMockPhaseFilter, isNewMockOpen, setIsNewMockOpen, newMockTitle, setNewMockTitle, newMockCorrect, setNewMockCorrect, newMockTotal, setNewMockTotal, newMockDuration, setNewMockDuration, isBuildMockOpen, setIsBuildMockOpen, buildMockTitle, setBuildMockTitle, buildMockSubjects, setBuildMockSubjects, buildMockTopics, setBuildMockTopics, buildMockCount, setBuildMockCount, buildMockHours, setBuildMockHours, buildMockMinutes, setBuildMockMinutes, buildMockFocusMode, setBuildMockFocusMode, activeMock, setActiveMock, mockResult, setMockResult, sentErrorIds, setSentErrorIds, availableBuildTopics, selectedMock, doneMocks, avgMockPct, toggleBuildSubject, toggleBuildTopic, startCustomMock, finishCustomMock, sendQuestionToErrors, toggleFlagQuestion, toggleEliminateOption, addMockRun, totalMockMinutes, mockTrendPoints };
+}

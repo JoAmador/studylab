@@ -1,0 +1,99 @@
+import { motion } from 'framer-motion';
+import { useWorkspace } from '../../context/workspace';
+
+export function StudioScreen() {
+  const { currentQuestion, getSubjectStyle, selectedOpt, revealed, setSelectedOpt, setRevealed, setStudioIdx, notify } = useWorkspace();
+  return (
+    <motion.div
+                key="studio"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                className="max-w-2xl mx-auto space-y-5"
+              >
+                <div className="flex items-center justify-between">
+                  <h1 className="text-[24px] font-bold tracking-tight">Revisões FSRS</h1>
+                  <span className="font-mono-code text-[12px]" style={{ color: 'var(--ink-muted)' }}>
+                    {currentQuestion.id} · Estabilidade {currentQuestion.stability}
+                  </span>
+                </div>
+
+                <div
+                  className="rounded-2xl border p-6 space-y-5"
+                  style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
+                >
+                  <div className="flex items-center gap-2 text-[12px]">
+                    <span
+                      className="px-2.5 py-0.5 rounded-full font-semibold"
+                      style={{
+                        backgroundColor: getSubjectStyle(currentQuestion.subject).pillBg,
+                        color: getSubjectStyle(currentQuestion.subject).pillInk,
+                      }}
+                    >
+                      {currentQuestion.subject}
+                    </span>
+                    <span style={{ color: 'var(--ink-muted)' }}>{currentQuestion.topic}</span>
+                  </div>
+
+                  <p className="text-[16px] leading-relaxed font-medium">{currentQuestion.statement}</p>
+
+                  <div className="space-y-2">
+                    {currentQuestion.options.map((opt, idx) => {
+                      const right = idx === currentQuestion.correct;
+                      const picked = selectedOpt === idx;
+                      let bg = 'var(--bg-subtle)';
+                      let bc = 'var(--border)';
+                      if (revealed) {
+                        if (right) { bg = 'var(--ok-bg)'; bc = '#10B981'; }
+                        else if (picked) { bg = 'var(--danger-bg)'; bc = '#EF4444'; }
+                      }
+                      return (
+                        <button
+                          key={idx}
+                          onClick={() => { setSelectedOpt(idx); setRevealed(true); }}
+                          className="w-full text-left p-3.5 rounded-xl border text-[13.5px] flex items-center gap-3 cursor-pointer"
+                          style={{ backgroundColor: bg, borderColor: bc }}
+                        >
+                          <span className="font-mono-code font-bold text-[12px]">{['A', 'B', 'C', 'D'][idx]}</span>
+                          <span>{opt}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {revealed && (
+                    <div className="pt-4 border-t space-y-4" style={{ borderColor: 'var(--border)' }}>
+                      <p className="text-[13px] leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
+                        <strong>Gabarito comentado:</strong> {currentQuestion.rationale}
+                      </p>
+                      <div className="grid grid-cols-4 gap-2">
+                        {[
+                          { g: 'Errei', next: '10 min' },
+                          { g: 'Difícil', next: '2 dias' },
+                          { g: 'Bom', next: '5 dias' },
+                          { g: 'Fácil', next: '12 dias' },
+                        ].map(({ g, next }) => (
+                          <button
+                            key={g}
+                            onClick={() => {
+                              setSelectedOpt(null);
+                              setRevealed(false);
+                              setStudioIdx((i) => i + 1);
+                              notify(`Intervalo FSRS recalibrado (${g} · ${next})`);
+                            }}
+                            className="py-2 rounded-xl border text-[12.5px] font-semibold cursor-pointer flex flex-col items-center gap-0.5"
+                            style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)' }}
+                          >
+                            <span>{g}</span>
+                            <span className="text-[10px] font-mono-code font-normal" style={{ color: 'var(--ink-muted)' }}>
+                              {next}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+  );
+}

@@ -1,0 +1,72 @@
+import { AnimatePresence, motion } from 'framer-motion';
+import { useWorkspace } from '../../context/workspace';
+
+export function NewErrorModal() {
+  const { isNewErrorOpen, setIsNewErrorOpen, newErrTitle, setNewErrTitle, newErrSubject, setNewErrSubject, subjects, newErrTag, setNewErrTag, newErrWhere, setNewErrWhere, newErrNote, setNewErrNote, addManualError } = useWorkspace();
+  return (
+    <AnimatePresence>
+        {isNewErrorOpen && (
+          <motion.div
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            onClick={() => setIsNewErrorOpen(false)}
+            className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
+          >
+            <motion.div
+              initial={{ scale: 0.96 }} animate={{ scale: 1 }} exit={{ scale: 0.96 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md rounded-2xl border p-5 space-y-3"
+              style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
+            >
+              <h3 className="text-[16px] font-bold">Registrar novo erro</h3>
+              <input
+                value={newErrTitle}
+                onChange={(e) => setNewErrTitle(e.target.value)}
+                placeholder="Título do erro (ex.: Fórmula de Bhaskara)"
+                className="w-full px-3 py-2 rounded-xl border text-[13px] outline-none bg-transparent"
+                style={{ borderColor: 'var(--border)' }}
+              />
+              <div className="grid grid-cols-2 gap-2.5">
+                <select
+                  value={newErrSubject}
+                  onChange={(e) => setNewErrSubject(e.target.value)}
+                  className="px-3 py-2 rounded-xl border text-[12.5px]"
+                  style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)', color: 'var(--ink)' }}
+                >
+                  {subjects.map((s) => <option key={s.id} value={s.name}>{s.name}</option>)}
+                </select>
+                <select
+                  value={newErrTag}
+                  onChange={(e) => setNewErrTag(e.target.value as 'Interpretação' | 'Conceito' | 'Cálculo' | 'Diretriz')}
+                  className="px-3 py-2 rounded-xl border text-[12.5px]"
+                  style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)', color: 'var(--ink)' }}
+                >
+                  {['Conceito', 'Interpretação', 'Cálculo', 'Diretriz'].map((t) => (
+                    <option key={t} value={t}>{t}</option>
+                  ))}
+                </select>
+              </div>
+              <input
+                value={newErrWhere}
+                onChange={(e) => setNewErrWhere(e.target.value)}
+                placeholder="Onde errei?"
+                className="w-full px-3 py-2 rounded-xl border text-[13px] outline-none bg-transparent"
+                style={{ borderColor: 'var(--border)' }}
+              />
+              <textarea
+                value={newErrNote}
+                onChange={(e) => setNewErrNote(e.target.value)}
+                placeholder="Anotação / como evitar no futuro"
+                rows={3}
+                className="w-full px-3 py-2 rounded-xl border text-[13px] outline-none bg-transparent resize-none"
+                style={{ borderColor: 'var(--border)' }}
+              />
+              <div className="flex justify-end gap-2 pt-2">
+                <button onClick={() => setIsNewErrorOpen(false)} className="px-4 py-2 rounded-full border text-[12.5px] cursor-pointer" style={{ borderColor: 'var(--border)' }}>Cancelar</button>
+                <button onClick={addManualError} className="px-4 py-2 rounded-full text-[12.5px] font-semibold cursor-pointer" style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}>Salvar erro</button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+  );
+}

@@ -1,0 +1,68 @@
+import { useState } from 'react';
+import { type Subject, type Question } from '../types/index';
+import { INITIAL_SUBJECTS, INITIAL_QUESTIONS } from '../data/initialData';
+import { SUBJECT_COLOR_PALETTE } from '../data/constants';
+import type { useUi } from './useUi';
+import { readSaved } from '../utils/storage';
+
+export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>) {
+  // Estados principais
+  const [subjects, setSubjects] = useState<Subject[]>(() => readSaved('subjects', INITIAL_SUBJECTS));
+  const [questions] = useState<Question[]>(INITIAL_QUESTIONS);
+  // Nova matéria / assuntos
+  const [isNewSubjOpen, setIsNewSubjOpen] = useState(false);
+  const [newSubjName, setNewSubjName] = useState('');
+  const [newSubjTopics, setNewSubjTopics] = useState('Tópico 1, Tópico 2');
+  const [newSubjColorId, setNewSubjColorId] = useState('blue');
+  const [topicInputs, setTopicInputs] = useState<Record<string, string>>({});
+  // Helpers
+  const getSubjectStyle = (name: string) =>
+    subjects.find((s) => s.name === name) || subjects[0];
+  const addSubject = () => {
+    if (!newSubjName.trim()) return;
+    const pick =
+      SUBJECT_COLOR_PALETTE.find((c) => c.id === newSubjColorId) || SUBJECT_COLOR_PALETTE[0];
+    setSubjects((prev) => [
+      ...prev,
+      {
+        id: `s-${Date.now()}`,
+        name: newSubjName.trim(),
+        color: pick.color,
+        pillBg: pick.pillBg,
+        pillInk: pick.pillInk,
+        weight: 15,
+        weeklyTarget: 20,
+        topics: newSubjTopics.split(',').map((t) => t.trim()).filter(Boolean),
+      },
+    ]);
+    setNewSubjName('');
+    setNewSubjTopics('Tópico 1, Tópico 2');
+    setNewSubjColorId('blue');
+    setIsNewSubjOpen(false);
+    notify('Matéria cadastrada com sucesso');
+  };
+  const addTopicToSubject = (subjectId: string) => {
+    const raw = (topicInputs[subjectId] || '').trim();
+    if (!raw) return;
+    setSubjects((prev) =>
+      prev.map((s) => {
+        if (s.id !== subjectId) return s;
+        if (s.topics.some((t) => t.toLowerCase() === raw.toLowerCase())) return s;
+        return { ...s, topics: [...s.topics, raw] };
+      })
+    );
+    setTopicInputs((prev) => ({ ...prev, [subjectId]: '' }));
+    notify(`Assunto "${raw}" adicionado`);
+  };
+  const removeTopicFromSubject = (subjectId: string, topicToRemove: string) => {
+    setSubjects((prev) =>
+      prev.map((s) =>
+        s.id === subjectId
+          ? { ...s, topics: s.topics.filter((t) => t !== topicToRemove) }
+          : s
+      )
+    );
+  };
+
+  return { subjects, setSubjects, questions, isNewSubjOpen, setIsNewSubjOpen, newSubjName, setNewSubjName, newSubjTopics, setNewSubjTopics, newSubjColorId, setNewSubjColorId, topicInputs, setTopicInputs, getSubjectStyle, addSubject, addTopicToSubject, removeTopicFromSubject };
+}

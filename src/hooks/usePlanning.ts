@@ -1,0 +1,57 @@
+import { useState, useMemo } from 'react';
+import { type PlanTask } from '../types/index';
+import { INITIAL_TASKS } from '../data/initialData';
+import type { useSubjects } from './useSubjects';
+import type { useUi } from './useUi';
+import { readSaved } from '../utils/storage';
+
+export function usePlanning({ getSubjectStyle, notify }: Pick<ReturnType<typeof useSubjects>, 'getSubjectStyle'> & Pick<ReturnType<typeof useUi>, 'notify'>) {
+  const [tasks, setTasks] = useState<PlanTask[]>(() => readSaved('tasks', INITIAL_TASKS));
+  // Planejamento
+  const [selectedCalDay, setSelectedCalDay] = useState(16);
+  const [planGranularity, setPlanGranularity] = useState<'Diário' | 'Semanal' | 'Mensal'>('Diário');
+  const [planView, setPlanView] = useState<'Lista' | 'Quadro'>('Lista');
+  const [showCompletedTasks, setShowCompletedTasks] = useState(false);
+  const [isNewTaskOpen, setIsNewTaskOpen] = useState(false);
+  const [newTaskTitle, setNewTaskTitle] = useState('');
+  const [newTaskTime, setNewTaskTime] = useState('16:00');
+  const [newTaskSubject, setNewTaskSubject] = useState('Matemática');
+  const activeTasks = useMemo(() => tasks.filter((t) => !t.done), [tasks]);
+  const completedTasks = useMemo(() => tasks.filter((t) => t.done), [tasks]);
+  const completionPct = Math.round((completedTasks.length / Math.max(1, tasks.length)) * 100);
+  const toggleTask = (id: string) => {
+    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
+  };
+  const toggleSubtask = (taskId: string, subId: string) => {
+    setTasks((prev) =>
+      prev.map((t) =>
+        t.id === taskId && t.subtasks
+          ? {
+              ...t,
+              subtasks: t.subtasks.map((s) => (s.id === subId ? { ...s, done: !s.done } : s)),
+            }
+          : t
+      )
+    );
+  };
+  const addTask = () => {
+    if (!newTaskTitle.trim()) return;
+    const subj = getSubjectStyle(newTaskSubject);
+    setTasks((prev) => [
+      {
+        id: `t-${Date.now()}`,
+        title: newTaskTitle.trim(),
+        time: newTaskTime,
+        subject: subj.name,
+        topic: subj.topics[0] || 'Geral',
+        done: false,
+      },
+      ...prev,
+    ]);
+    setNewTaskTitle('');
+    setIsNewTaskOpen(false);
+    notify('Tarefa adicionada ao planejamento');
+  };
+
+  return { tasks, setTasks, selectedCalDay, setSelectedCalDay, planGranularity, setPlanGranularity, planView, setPlanView, showCompletedTasks, setShowCompletedTasks, isNewTaskOpen, setIsNewTaskOpen, newTaskTitle, setNewTaskTitle, newTaskTime, setNewTaskTime, newTaskSubject, setNewTaskSubject, activeTasks, completedTasks, completionPct, toggleTask, toggleSubtask, addTask };
+}

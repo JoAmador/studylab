@@ -1,0 +1,302 @@
+import { motion } from 'framer-motion';
+import { formatMinutes } from '../../utils/format';
+import { useWorkspace } from '../../context/workspace';
+
+export function StatsScreen() {
+  const { setStatsRange, statsRange, avgMockPct, doneMocks, totalMockMinutes, completionPct, completedTasks, tasks, activeTasks, errors, mockTrendPoints, difficultyBreakdown, subjects, subjectPerformanceStats, setErrorSubjectFilter, setScreen } = useWorkspace();
+  return (
+    <motion.div
+                key="stats"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                className="space-y-5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h1 className="text-[28px] font-bold tracking-tight">Estatísticas</h1>
+                    <p className="text-[13px]" style={{ color: 'var(--ink-muted)' }}>
+                      Visão consolidada de desempenho em simulados, retenção FSRS, erros e metas.
+                    </p>
+                  </div>
+                  <div
+                    className="p-1 rounded-full border flex items-center text-[12px]"
+                    style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)' }}
+                  >
+                    {[
+                      { id: '7d', label: '7 dias' },
+                      { id: '30d', label: '30 dias' },
+                      { id: 'all', label: 'Todo período' },
+                    ].map((r) => (
+                      <button
+                        key={r.id}
+                        onClick={() => setStatsRange(r.id as '7d' | '30d' | 'all')}
+                        className="px-3.5 py-1.5 rounded-full font-medium cursor-pointer transition-colors"
+                        style={{
+                          backgroundColor: statsRange === r.id ? 'var(--accent)' : 'transparent',
+                          color: statsRange === r.id ? 'var(--accent-ink)' : 'var(--ink-secondary)',
+                        }}
+                      >
+                        {r.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                  {[
+                    {
+                      label: 'Média em simulados',
+                      val: `${avgMockPct}%`,
+                      sub: `${doneMocks.length} provas concluídas`,
+                      badge: '+3,4 p.p.',
+                    },
+                    {
+                      label: 'Tempo total em prova',
+                      val: formatMinutes(totalMockMinutes),
+                      sub: `Média ${formatMinutes(Math.round(totalMockMinutes / Math.max(1, doneMocks.length)))}/prova`,
+                      badge: `${doneMocks.reduce((a, b) => a + b.total, 0)} q`,
+                    },
+                    {
+                      label: 'Tarefas concluídas',
+                      val: `${completionPct}%`,
+                      sub: `${completedTasks.length} de ${tasks.length} no plano`,
+                      badge: `${activeTasks.length} abertas`,
+                    },
+                    {
+                      label: 'Erros mapeados',
+                      val: `${errors.length}`,
+                      sub: `${errors.filter((e) => e.dueToday && !e.reviewed).length} para revisar hoje`,
+                      badge: `${errors.filter((e) => e.reviewed).length} revisados`,
+                    },
+                  ].map((k) => (
+                    <div
+                      key={k.label}
+                      className="rounded-2xl border p-5 flex flex-col justify-between gap-2"
+                      style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[12px]" style={{ color: 'var(--ink-muted)' }}>{k.label}</span>
+                        <span
+                          className="px-2 py-0.5 rounded-full text-[10.5px] font-mono-code font-semibold"
+                          style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--ink-secondary)' }}
+                        >
+                          {k.badge}
+                        </span>
+                      </div>
+                      <div className="text-[28px] font-bold tabular-nums leading-none mt-1">{k.val}</div>
+                      <div className="text-[12px]" style={{ color: 'var(--ink-secondary)' }}>{k.sub}</div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
+                  <div
+                    className="xl:col-span-8 rounded-2xl border p-5"
+                    style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
+                  >
+                    <div className="flex items-center justify-between mb-4">
+                      <div>
+                        <h2 className="text-[15px] font-bold">Evolução de acertos em simulados</h2>
+                        <p className="text-[12px]" style={{ color: 'var(--ink-muted)' }}>
+                          Progressão percentual entre provas concluídas
+                        </p>
+                      </div>
+                      <span className="font-mono-code text-[12px] font-semibold" style={{ color: 'var(--ok-ink)' }}>
+                        Meta: 75%
+                      </span>
+                    </div>
+
+                    {mockTrendPoints.length > 0 ? (
+                      <svg viewBox="0 0 500 130" className="w-full h-40">
+                        <defs>
+                          <linearGradient id="statsArea" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor="currentColor" stopOpacity="0.14" />
+                            <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+                          </linearGradient>
+                        </defs>
+                        {[35, 65, 95].map((gy) => (
+                          <line key={gy} x1="20" x2="480" y1={gy} y2={gy} stroke="var(--border)" strokeDasharray="3 3" />
+                        ))}
+                        <path
+                          d={`M ${mockTrendPoints[0].x} 115 ${mockTrendPoints
+                            .map((p) => `L ${p.x} ${p.y}`)
+                            .join(' ')} L ${mockTrendPoints[mockTrendPoints.length - 1].x} 115 Z`}
+                          fill="url(#statsArea)"
+                        />
+                        <path
+                          d={mockTrendPoints
+                            .map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`)
+                            .join(' ')}
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.4"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                        {mockTrendPoints.map((p, i) => (
+                          <g key={p.date + p.title + i}>
+                            <circle cx={p.x} cy={p.y} r="4" fill="var(--bg-card)" stroke="currentColor" strokeWidth="2.2" />
+                            <text
+                              x={p.x}
+                              y={p.y - 10}
+                              textAnchor="middle"
+                              fontSize="10"
+                              fill="currentColor"
+                              fontFamily="JetBrains Mono, monospace"
+                            >
+                              {p.pct.toFixed(0)}%
+                            </text>
+                            <text
+                              x={p.x}
+                              y="126"
+                              textAnchor="middle"
+                              fontSize="10"
+                              fill="var(--ink-muted)"
+                              fontFamily="JetBrains Mono, monospace"
+                            >
+                              {p.date}
+                            </text>
+                          </g>
+                        ))}
+                      </svg>
+                    ) : (
+                      <div className="text-[13px]" style={{ color: 'var(--ink-muted)' }}>
+                        Registre simulados para visualizar o gráfico.
+                      </div>
+                    )}
+                  </div>
+
+                  <div
+                    className="xl:col-span-4 rounded-2xl border p-5 space-y-4"
+                    style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
+                  >
+                    <div>
+                      <h2 className="text-[15px] font-bold">Retenção por dificuldade</h2>
+                      <p className="text-[12px]" style={{ color: 'var(--ink-muted)' }}>
+                        Média de recuperabilidade no banco FSRS
+                      </p>
+                    </div>
+
+                    <div className="space-y-4 pt-1">
+                      {difficultyBreakdown.map((d) => (
+                        <div key={d.level} className="space-y-1.5">
+                          <div className="flex items-center justify-between text-[12.5px]">
+                            <span className="font-semibold">{d.level}</span>
+                            <span className="font-mono-code text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>
+                              {d.count} q · {d.avgRet}%
+                            </span>
+                          </div>
+                          <div className="h-2 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--bg-subtle)' }}>
+                            <div
+                              className="h-full rounded-full transition-all"
+                              style={{
+                                width: `${d.avgRet}%`,
+                                backgroundColor:
+                                  d.level === 'Fácil' ? '#86EFAC' : d.level === 'Média' ? '#93C5FD' : '#FCA5A5',
+                              }}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div
+                      className="pt-3 border-t flex items-center justify-between text-[12px]"
+                      style={{ borderColor: 'var(--border)' }}
+                    >
+                      <span style={{ color: 'var(--ink-muted)' }}>Retenção alvo FSRS</span>
+                      <span className="font-mono-code font-bold">90%</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  className="rounded-2xl border overflow-hidden"
+                  style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
+                >
+                  <div className="px-5 py-3.5 border-b flex flex-wrap items-center justify-between gap-2" style={{ borderColor: 'var(--border)' }}>
+                    <h2 className="text-[15px] font-bold">Desempenho detalhado por matéria</h2>
+                    <span className="text-[12px]" style={{ color: 'var(--ink-muted)' }}>
+                      {subjects.length} matérias ativas
+                    </span>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-[12.5px]">
+                      <thead>
+                        <tr className="text-left text-[11px]" style={{ color: 'var(--ink-muted)' }}>
+                          <th className="px-5 py-2.5 font-medium">Matéria</th>
+                          <th className="px-3 py-2.5 font-medium">Assuntos</th>
+                          <th className="px-3 py-2.5 font-medium">Peso</th>
+                          <th className="px-3 py-2.5 font-medium">Acertos (simulados)</th>
+                          <th className="px-3 py-2.5 font-medium">Aproveitamento</th>
+                          <th className="px-3 py-2.5 font-medium">Erros</th>
+                          <th className="px-5 py-2.5 font-medium text-right">Ação</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y" style={{ borderColor: 'var(--border)' }}>
+                        {subjectPerformanceStats.map((row) => (
+                          <tr key={row.id}>
+                            <td className="px-5 py-3 font-semibold">
+                              <span className="inline-flex items-center gap-2">
+                                <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: row.color }} />
+                                {row.name}
+                              </span>
+                            </td>
+                            <td className="px-3 py-3 font-mono-code" style={{ color: 'var(--ink-secondary)' }}>
+                              {row.topics.length}
+                            </td>
+                            <td className="px-3 py-3 font-mono-code" style={{ color: 'var(--ink-secondary)' }}>
+                              {row.weight}%
+                            </td>
+                            <td className="px-3 py-3 font-mono-code">
+                              {row.total > 0 ? `${row.correct}/${row.total}` : '—'}
+                            </td>
+                            <td className="px-3 py-3">
+                              {row.pct !== null ? (
+                                <div className="flex items-center gap-2">
+                                  <div className="w-20 h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--bg-subtle)' }}>
+                                    <div
+                                      className="h-full rounded-full"
+                                      style={{ width: `${row.pct}%`, backgroundColor: row.color }}
+                                    />
+                                  </div>
+                                  <span className="font-mono-code text-[11.5px] font-semibold tabular-nums">
+                                    {row.pct}%
+                                  </span>
+                                </div>
+                              ) : (
+                                <span style={{ color: 'var(--ink-muted)' }}>Sem dados</span>
+                              )}
+                            </td>
+                            <td className="px-3 py-3">
+                              <span
+                                className="px-2 py-0.5 rounded-full text-[11px] font-mono-code font-semibold"
+                                style={{
+                                  backgroundColor: row.dueCount > 0 ? 'var(--danger-bg)' : 'var(--bg-subtle)',
+                                  color: row.dueCount > 0 ? 'var(--danger-ink)' : 'var(--ink-secondary)',
+                                }}
+                              >
+                                {row.errCount}{row.dueCount > 0 ? ` (${row.dueCount} hoje)` : ''}
+                              </span>
+                            </td>
+                            <td className="px-5 py-3 text-right">
+                              <button
+                                onClick={() => {
+                                  setErrorSubjectFilter(row.name);
+                                  setScreen('errors');
+                                }}
+                                className="text-[12px] font-semibold hover:underline cursor-pointer"
+                              >
+                                Ver erros →
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </motion.div>
+  );
+}
