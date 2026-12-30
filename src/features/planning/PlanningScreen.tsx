@@ -81,7 +81,7 @@ export function PlanningScreen() {
                           <ChevronRight className="w-4 h-4 cursor-pointer" style={{ color: 'var(--ink-muted)' }} />
                         </div>
                         <button
-                          onClick={() => setSelectedCalDay(new Date().getDate())
+                          onClick={() => setSelectedCalDay(new Date().getDate())}
                           className="px-3 py-1 rounded-full border text-[11.5px] font-medium cursor-pointer"
                           style={{ borderColor: 'var(--border)' }}
                         >
