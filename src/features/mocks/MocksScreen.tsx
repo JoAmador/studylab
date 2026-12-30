@@ -5,6 +5,15 @@ import { useWorkspace } from '../../context/workspace';
 
 export function MocksScreen() {
   const { setScreen, setIsNewMockOpen, setIsBuildMockOpen, setMockPhaseFilter, mockPhaseFilter, avgMockPct, doneMocks, totalMockMinutes, selectedMock, mocks, setSelectedMockId } = useWorkspace();
+  if (!selectedMock) {
+    return (
+      <motion.div className="max-w-3xl mx-auto rounded-2xl border p-10 text-center space-y-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+        <h1 className="text-[22px] font-bold">Nenhum simulado registrado</h1>
+        <p className="text-[13px]" style={{ color: 'var(--ink-muted)' }}>Cadastre questões no banco para montar seu primeiro simulado.</p>
+        <button onClick={() => setScreen('bank')} className="px-4 py-2 rounded-full text-[12.5px] font-semibold cursor-pointer" style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}>Ir para o banco de questões</button>
+      </motion.div>
+    );
+  }
   return (
     <motion.div
                 key="mocks"
