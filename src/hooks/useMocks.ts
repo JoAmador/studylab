@@ -29,9 +29,9 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
   const [buildMockMinutes, setBuildMockMinutes] = useState(40);
   const [buildMockFocusMode, setBuildMockFocusMode] = useState<'normal' | 'focus'>('focus');
   // Simulados: sessão ativa e resultado final
-  const [activeMock, setActiveMock] = useState<ActiveMockSession | null>(() => readSaved('activeMock', null));
-  const [mockResult, setMockResult] = useState<MockSessionResult | null>(() => readSaved('mockResult', null));
-  const [sentErrorIds, setSentErrorIds] = useState<string[]>(() => readSaved('sentErrorIds', []));
+  const [activeMock, setActiveMock] = useState<ActiveMockSession | null>(() => readSaved<ActiveMockSession | null>('activeMock', null));
+  const [mockResult, setMockResult] = useState<MockSessionResult | null>(() => readSaved<MockSessionResult | null>('mockResult', null));
+  const [sentErrorIds, setSentErrorIds] = useState<string[]>(() => readSaved<string[]>('sentErrorIds', []));
   const finishRef = useRef<() => void>(() => {});
   // Assuntos disponíveis com base nas matérias selecionadas no construtor
   const availableBuildTopics = useMemo(() => {
