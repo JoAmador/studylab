@@ -77,7 +77,7 @@ export function PlanningScreen() {
                       <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-2 text-[13.5px] font-semibold">
                           <ChevronLeft className="w-4 h-4 cursor-pointer" style={{ color: 'var(--ink-muted)' }} />
-                          <span>Dezembro de 2026</span>
+                          <span>{new Date().toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</span>
                           <ChevronRight className="w-4 h-4 cursor-pointer" style={{ color: 'var(--ink-muted)' }} />
                         </div>
                         <button
