@@ -101,7 +101,7 @@ export function useWorkspaceController() {
     setDefaultMockDuration(40);
     setDefaultMockFocus(true);
     setEnableSounds(true);
-    notify('Dados locais restaurados para o padrão');
+    notify('Dados locais limpos. Você pode começar do zero.');
   };
 
   return { ...all, handleLogout, handleResetLocalData };
