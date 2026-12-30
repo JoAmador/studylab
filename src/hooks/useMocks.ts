@@ -1,6 +1,6 @@
 import { useState, useRef, useMemo, useEffect } from 'react';
 import { type MockRun, type ActiveMockSession, type MockSessionResult, type Question, type MockSubjectScore, type ErrorNote } from '../types/index';
-import { INITIAL_MOCKS, INITIAL_SUBJECTS } from '../data/initialData';
+import { INITIAL_MOCKS } from '../data/initialData';
 import type { useSubjects } from './useSubjects';
 import type { useUi } from './useUi';
 import type { useErrors } from './useErrors';
@@ -20,8 +20,8 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
   // Simulados: modal de CRIAR SIMULADO PERSONALIZADO
   const [isBuildMockOpen, setIsBuildMockOpen] = useState(false);
   const [buildMockTitle, setBuildMockTitle] = useState('Simulado personalizado');
-  const [buildMockSubjects, setBuildMockSubjects] = useState<string[]>(
-    INITIAL_SUBJECTS.map((s) => s.name)
+  const [buildMockSubjects, setBuildMockSubjects] = useState<string[]>(() =>
+    subjects.map((subject) => subject.name)
   );
   const [buildMockTopics, setBuildMockTopics] = useState<string[]>([]);
   const [buildMockCount, setBuildMockCount] = useState(8);
@@ -33,6 +33,16 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
   const [mockResult, setMockResult] = useState<MockSessionResult | null>(() => readSaved<MockSessionResult | null>('mockResult', null));
   const [sentErrorIds, setSentErrorIds] = useState<string[]>(() => readSaved<string[]>('sentErrorIds', []));
   const finishRef = useRef<() => void>(() => {});
+
+  // Mantém a seleção do construtor sincronizada com o cadastro atual.
+  useEffect(() => {
+    const currentSubjects = new Set(subjects.map((subject) => subject.name));
+    setBuildMockSubjects((prev) => {
+      const next = prev.filter((name) => currentSubjects.has(name));
+      return next.length === prev.length ? prev : next;
+    });
+  }, [subjects]);
+
   // Assuntos disponíveis com base nas matérias selecionadas no construtor
   const availableBuildTopics = useMemo(() => {
     const list: { subject: string; topic: string; pillBg: string; pillInk: string }[] = [];
@@ -77,10 +87,20 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
     const requestedCount = Math.max(1, Math.min(60, Number(buildMockCount) || 4));
     const totalSec = Math.max(60, (Number(buildMockHours) || 0) * 3600 + (Number(buildMockMinutes) || 0) * 60);
 
-    // Mantém os filtros escolhidos: não amplia silenciosamente para outros assuntos.
+    // Apenas matérias ainda cadastradas e explicitamente selecionadas podem entrar no simulado.
+    const selectedSubjects = new Set(
+      subjects
+        .filter((subject) => buildMockSubjects.includes(subject.name))
+        .map((subject) => subject.name)
+    );
+
+    if (selectedSubjects.size === 0) {
+      notify('Selecione ao menos uma matéria cadastrada para criar o simulado.');
+      return;
+    }
+
     const pool = questions.filter((q) => {
-      const matchSubject =
-        buildMockSubjects.length === 0 || buildMockSubjects.includes(q.subject);
+      const matchSubject = selectedSubjects.has(q.subject);
       const matchTopic =
         buildMockTopics.length === 0 || buildMockTopics.includes(q.topic);
       return matchSubject && matchTopic;
