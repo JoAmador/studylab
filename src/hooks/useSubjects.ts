@@ -8,7 +8,8 @@ import { readSaved } from '../utils/storage';
 export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>) {
   // Estados principais
   const [subjects, setSubjects] = useState<Subject[]>(() => readSaved('subjects', INITIAL_SUBJECTS));
-  const [questions] = useState<Question[]>(INITIAL_QUESTIONS);
+  const [questions, setQuestions] = useState<Question[]>(() => readSaved('questions', INITIAL_QUESTIONS));
+  const [isNewQuestionOpen, setIsNewQuestionOpen] = useState(false);
   // Nova matéria / assuntos
   const [isNewSubjOpen, setIsNewSubjOpen] = useState(false);
   const [newSubjName, setNewSubjName] = useState('');
@@ -55,6 +56,27 @@ export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>
     setIsNewSubjOpen(false);
     notify('Matéria cadastrada com sucesso');
   };
+  const addQuestion = (input: Omit<Question, 'id'>) => {
+    const subject = subjects.find((item) => item.name === input.subject);
+    if (!subject) {
+      notify('Cadastre ou selecione uma matéria válida antes de criar a questão.');
+      return false;
+    }
+    const topic = input.topic.trim();
+    if (!topic) {
+      notify('Informe o assunto da questão.');
+      return false;
+    }
+    if (!subject.topics.some((item) => item.toLowerCase() === topic.toLowerCase())) {
+      setSubjects((prev) => prev.map((item) =>
+        item.id === subject.id ? { ...item, topics: [...item.topics, topic] } : item
+      ));
+    }
+    const created: Question = { ...input, id: `Q-${Date.now()}`, topic };
+    setQuestions((prev) => [created, ...prev]);
+    notify('Questão cadastrada com sucesso');
+    return true;
+  };
   const addTopicToSubject = (subjectId: string) => {
     const raw = (topicInputs[subjectId] || '').trim();
     if (!raw) return;
@@ -78,5 +100,5 @@ export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>
     );
   };
 
-  return { subjects, setSubjects, questions, isNewSubjOpen, setIsNewSubjOpen, newSubjName, setNewSubjName, newSubjTopics, setNewSubjTopics, newSubjColorId, setNewSubjColorId, topicInputs, setTopicInputs, getSubjectStyle, addSubject, addTopicToSubject, removeTopicFromSubject, removeSubject };
+  return { subjects, setSubjects, questions, setQuestions, isNewQuestionOpen, setIsNewQuestionOpen, addQuestion, isNewSubjOpen, setIsNewSubjOpen, newSubjName, setNewSubjName, newSubjTopics, setNewSubjTopics, newSubjColorId, setNewSubjColorId, topicInputs, setTopicInputs, getSubjectStyle, addSubject, addTopicToSubject, removeTopicFromSubject, removeSubject };
 }
