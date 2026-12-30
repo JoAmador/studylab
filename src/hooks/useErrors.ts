@@ -16,7 +16,7 @@ export function useErrors({ getSubjectStyle, notify }: Pick<ReturnType<typeof us
   // Modal: Novo erro (Caderno de erros)
   const [isNewErrorOpen, setIsNewErrorOpen] = useState(false);
   const [newErrTitle, setNewErrTitle] = useState('');
-  const [newErrSubject, setNewErrSubject] = useState('Matemática');
+  const [newErrSubject, setNewErrSubject] = useState('');
   const [newErrTag, setNewErrTag] = useState<'Interpretação' | 'Conceito' | 'Cálculo' | 'Diretriz'>('Conceito');
   const [newErrWhere, setNewErrWhere] = useState('');
   const [newErrNote, setNewErrNote] = useState('');
