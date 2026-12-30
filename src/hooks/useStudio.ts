@@ -6,7 +6,7 @@ export function useStudio({ questions }: Pick<ReturnType<typeof useSubjects>, 'q
   const [studioIdx, setStudioIdx] = useState(0);
   const [selectedOpt, setSelectedOpt] = useState<number | null>(null);
   const [revealed, setRevealed] = useState(false);
-  const currentQuestion = questions[studioIdx % questions.length];
+  const currentQuestion = questions.length > 0 ? questions[studioIdx % questions.length] : undefined;
 
   return { studioIdx, setStudioIdx, selectedOpt, setSelectedOpt, revealed, setRevealed, currentQuestion };
 }
