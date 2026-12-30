@@ -81,7 +81,7 @@ export function PlanningScreen() {
                           <ChevronRight className="w-4 h-4 cursor-pointer" style={{ color: 'var(--ink-muted)' }} />
                         </div>
                         <button
-                          onClick={() => setSelectedCalDay(16)}
+                          onClick={() => setSelectedCalDay(new Date().getDate())
                           className="px-3 py-1 rounded-full border text-[11.5px] font-medium cursor-pointer"
                           style={{ borderColor: 'var(--border)' }}
                         >
@@ -132,7 +132,7 @@ export function PlanningScreen() {
                           <div>
                             <div className="text-[13px] font-semibold">Pendências</div>
                             <div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-                              1 atrasada · 2 próximas
+                              {INITIAL_PENDING.length === 0 ? 'Nenhuma pendência cadastrada' : `${INITIAL_PENDING.length} pendências`}
                             </div>
                           </div>
                         </div>
@@ -140,7 +140,9 @@ export function PlanningScreen() {
                       </div>
 
                       <div className="space-y-2 pt-1">
-                        {INITIAL_PENDING.map((p) => (
+                        {INITIAL_PENDING.length === 0 ? (
+                          <p className="text-[12px] py-2" style={{ color: 'var(--ink-muted)' }}>Suas pendências aparecerão aqui quando forem cadastradas.</p>
+                        ) : INITIAL_PENDING.map((p) => (
                           <div
                             key={p.id}
                             className="p-3 rounded-xl border flex items-center justify-between gap-2"
@@ -172,7 +174,7 @@ export function PlanningScreen() {
                   <div className="lg:col-span-8 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <h2 className="text-[16px] font-bold">Quarta-feira, {selectedCalDay} de dezembro</h2>
+                        <h2 className="text-[16px] font-bold">{new Date(new Date().getFullYear(), new Date().getMonth(), selectedCalDay).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</h2>
                         <p className="text-[12px]" style={{ color: 'var(--ink-muted)' }}>
                           {completedTasks.length} de {tasks.length} tarefas concluídas
                         </p>
