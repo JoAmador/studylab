@@ -10,14 +10,11 @@ export function readSaved<T>(key: string, fallback: T): T {
   }
 }
 
-// Migração única: traz os dados salvos com o nome antigo do app.
-const LEGACY_KEY = 'provy_study_workspace_v2';
+// Limpeza única dos armazenamentos antigos que continham dados de demonstração.
+// A versão v3 começa vazia; preferências e dados novos passam a ser gravados nela.
 try {
-  const old = localStorage.getItem(LEGACY_KEY);
-  if (old && !localStorage.getItem(STORAGE_KEY)) {
-    localStorage.setItem(STORAGE_KEY, old.replaceAll('@provy.app', '@studylab.app'));
-    localStorage.removeItem(LEGACY_KEY);
-  }
+  localStorage.removeItem('studylab_study_workspace_v2');
+  localStorage.removeItem('provy_study_workspace_v2');
 } catch {
   /* armazenamento indisponível */
 }
