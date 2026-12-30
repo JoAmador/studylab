@@ -21,7 +21,7 @@ export function useWorkspaceController() {
   const studioState = useStudio({ questions: subjectsState.questions });
   const statsState = useStats({ subjects: subjectsState.subjects, doneMocks: mocksState.doneMocks, errors: errorsState.errors, questions: subjectsState.questions });
   const all = { ...uiState, ...accountState, ...subjectsState, ...planningState, ...errorsState, ...mocksState, ...studioState, ...statsState };
-  const { theme, isAuthenticated, profileName, profileEmail, profileGoal, fsrsRetention, defaultMockDuration, defaultMockFocus, enableSounds, subjects, tasks, mocks, errors, setIsAuthenticated, setActiveMock, notify, setTheme, setSubjects, setTasks, setMocks, setErrors, setProfileName, setProfileEmail, setProfileGoal, setFsrsRetention, setDefaultMockDuration, setDefaultMockFocus, setEnableSounds } = all;
+  const { theme, isAuthenticated, profileName, profileEmail, profileGoal, fsrsRetention, defaultMockDuration, defaultMockFocus, enableSounds, subjects, tasks, mocks, errors, activeMock, mockResult, sentErrorIds, setIsAuthenticated, setActiveMock, setMockResult, setSentErrorIds, notify, setTheme, setSubjects, setTasks, setMocks, setErrors, setProfileName, setProfileEmail, setProfileGoal, setFsrsRetention, setDefaultMockDuration, setDefaultMockFocus, setEnableSounds } = all;
 
   // Persistência localStorage
 
@@ -43,6 +43,9 @@ export function useWorkspaceController() {
           tasks,
           mocks,
           errors,
+          activeMock,
+          mockResult,
+          sentErrorIds,
         })
       );
     } catch { /* ignore */ }
@@ -60,10 +63,15 @@ export function useWorkspaceController() {
     tasks,
     mocks,
     errors,
+    activeMock,
+    mockResult,
+    sentErrorIds,
   ]);
   const handleLogout = () => {
     setIsAuthenticated(false);
     setActiveMock(null);
+    setMockResult(null);
+    setSentErrorIds([]);
     notify('Você saiu da sua conta');
   };
   const handleResetLocalData = () => {
@@ -75,6 +83,9 @@ export function useWorkspaceController() {
     setTasks(INITIAL_TASKS);
     setMocks(INITIAL_MOCKS);
     setErrors(INITIAL_ERRORS);
+    setActiveMock(null);
+    setMockResult(null);
+    setSentErrorIds([]);
     setProfileName('João Silva');
     setProfileEmail('joao@studylab.app');
     setProfileGoal('ENEM · Medicina');
