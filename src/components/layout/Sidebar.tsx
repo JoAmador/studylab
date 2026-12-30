@@ -113,7 +113,7 @@ export function Sidebar() {
             >
               {userInitials}
             </div>
-            <span className="text-[12.5px] font-semibold truncate">{profileName.split(' ')[0]}</span>
+            <span className="text-[12.5px] font-semibold truncate">{profileName.trim().split(' ')[0] || 'Meu perfil'}</span>
           </button>
           <div className="flex items-center gap-0.5 shrink-0">
             <button
