@@ -5,6 +5,9 @@ import { useWorkspace } from '../../context/workspace';
 
 export function BuildMockModal() {
   const { isBuildMockOpen, setIsBuildMockOpen, buildMockTitle, setBuildMockTitle, buildMockSubjects, subjects, setBuildMockSubjects, setBuildMockTopics, toggleBuildSubject, availableBuildTopics, buildMockTopics, toggleBuildTopic, buildMockCount, setBuildMockCount, buildMockHours, buildMockMinutes, setBuildMockHours, setBuildMockMinutes, setBuildMockFocusMode, buildMockFocusMode, startCustomMock } = useWorkspace();
+  const allSubjectsSelected =
+    subjects.length > 0 && subjects.every((subject) => buildMockSubjects.includes(subject.name));
+
   return (
     <AnimatePresence>
         {isBuildMockOpen && (
@@ -54,7 +57,7 @@ export function BuildMockModal() {
                   <button
                     type="button"
                     onClick={() => {
-                      if (buildMockSubjects.length === subjects.length) {
+                      if (allSubjectsSelected) {
                         setBuildMockSubjects([]);
                         setBuildMockTopics([]);
                       } else {
@@ -64,7 +67,7 @@ export function BuildMockModal() {
                     className="text-[11.5px] font-medium hover:underline cursor-pointer"
                     style={{ color: 'var(--ink-secondary)' }}
                   >
-                    {buildMockSubjects.length === subjects.length ? 'Limpar seleção' : 'Selecionar todas'}
+                    {allSubjectsSelected ? 'Limpar seleção' : 'Selecionar todas'}
                   </button>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
