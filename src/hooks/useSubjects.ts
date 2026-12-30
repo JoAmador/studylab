@@ -13,7 +13,7 @@ export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>
   // Nova matéria / assuntos
   const [isNewSubjOpen, setIsNewSubjOpen] = useState(false);
   const [newSubjName, setNewSubjName] = useState('');
-  const [newSubjTopics, setNewSubjTopics] = useState('Tópico 1, Tópico 2');
+  const [newSubjTopics, setNewSubjTopics] = useState('');
   const [newSubjColorId, setNewSubjColorId] = useState('blue');
   const [topicInputs, setTopicInputs] = useState<Record<string, string>>({});
   // Helpers
@@ -51,7 +51,7 @@ export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>
       },
     ]);
     setNewSubjName('');
-    setNewSubjTopics('Tópico 1, Tópico 2');
+    setNewSubjTopics('');
     setNewSubjColorId('blue');
     setIsNewSubjOpen(false);
     notify('Matéria cadastrada com sucesso');
