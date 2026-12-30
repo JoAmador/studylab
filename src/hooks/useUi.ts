@@ -5,7 +5,7 @@ import { readSaved } from '../utils/storage';
 
 export function useUi() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [screen, setScreen] = useState<ScreenId>(() => readSaved('screen', 'planning'));
+  const [screen, setScreen] = useState<ScreenId>(() => readSaved<ScreenId>('screen', 'planning'));
   // Command Palette (Ctrl + K)
   const [isCmdOpen, setIsCmdOpen] = useState(false);
   const [cmdQuery, setCmdQuery] = useState('');
