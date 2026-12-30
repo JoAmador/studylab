@@ -17,7 +17,21 @@ export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>
   const [topicInputs, setTopicInputs] = useState<Record<string, string>>({});
   // Helpers
   const getSubjectStyle = (name: string) =>
-    subjects.find((s) => s.name === name) || subjects[0];
+    subjects.find((s) => s.name === name) ||
+    INITIAL_SUBJECTS.find((s) => s.name === name) || {
+      id: 'unassigned',
+      name,
+      color: '#94A3B8',
+      pillBg: '#F1F5F9',
+      pillInk: '#475569',
+      weight: 0,
+      weeklyTarget: 0,
+      topics: [],
+    };
+  const removeSubject = (subjectId: string) => {
+    setSubjects((prev) => prev.filter((subject) => subject.id !== subjectId));
+    notify('Matéria removida');
+  };
   const addSubject = () => {
     if (!newSubjName.trim()) return;
     const pick =
@@ -64,5 +78,5 @@ export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>
     );
   };
 
-  return { subjects, setSubjects, questions, isNewSubjOpen, setIsNewSubjOpen, newSubjName, setNewSubjName, newSubjTopics, setNewSubjTopics, newSubjColorId, setNewSubjColorId, topicInputs, setTopicInputs, getSubjectStyle, addSubject, addTopicToSubject, removeTopicFromSubject };
+  return { subjects, setSubjects, questions, isNewSubjOpen, setIsNewSubjOpen, newSubjName, setNewSubjName, newSubjTopics, setNewSubjTopics, newSubjColorId, setNewSubjColorId, topicInputs, setTopicInputs, getSubjectStyle, addSubject, addTopicToSubject, removeTopicFromSubject, removeSubject };
 }
