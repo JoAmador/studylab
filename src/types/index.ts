@@ -77,6 +77,7 @@ export interface Question {
   options: string[];
   correct: number;
   rationale: string;
+  source?: string;
 }
 
 export interface ErrorNote {
