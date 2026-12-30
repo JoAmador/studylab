@@ -20,6 +20,11 @@ export function useWorkspaceController() {
   const mocksState = useMocks({ subjects: subjectsState.subjects, questions: subjectsState.questions, setSidebarOpen: uiState.setSidebarOpen, setScreen: uiState.setScreen, notify: uiState.notify, screen: uiState.screen, isCmdOpen: uiState.isCmdOpen, setErrors: errorsState.setErrors });
   const studioState = useStudio({ questions: subjectsState.questions });
   const statsState = useStats({ subjects: subjectsState.subjects, doneMocks: mocksState.doneMocks, errors: errorsState.errors, questions: subjectsState.questions });
+
+  // Retoma automaticamente um simulado salvo quando a página é recarregada.
+  useEffect(() => {
+    if (mocksState.activeMock) uiState.setScreen('mock-runner');
+  }, [mocksState.activeMock, uiState.setScreen]);
   const all = { ...uiState, ...accountState, ...subjectsState, ...planningState, ...errorsState, ...mocksState, ...studioState, ...statsState };
   const { theme, isAuthenticated, profileName, profileEmail, profileGoal, fsrsRetention, defaultMockDuration, defaultMockFocus, enableSounds, subjects, tasks, mocks, errors, activeMock, mockResult, sentErrorIds, setIsAuthenticated, setActiveMock, setMockResult, setSentErrorIds, notify, setTheme, setSubjects, setTasks, setMocks, setErrors, setProfileName, setProfileEmail, setProfileGoal, setFsrsRetention, setDefaultMockDuration, setDefaultMockFocus, setEnableSounds } = all;
 
