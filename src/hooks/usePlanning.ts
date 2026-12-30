@@ -8,14 +8,14 @@ import { readSaved } from '../utils/storage';
 export function usePlanning({ getSubjectStyle, notify }: Pick<ReturnType<typeof useSubjects>, 'getSubjectStyle'> & Pick<ReturnType<typeof useUi>, 'notify'>) {
   const [tasks, setTasks] = useState<PlanTask[]>(() => readSaved('tasks', INITIAL_TASKS));
   // Planejamento
-  const [selectedCalDay, setSelectedCalDay] = useState(16);
+  const [selectedCalDay, setSelectedCalDay] = useState(() => new Date().getDate());
   const [planGranularity, setPlanGranularity] = useState<'Diário' | 'Semanal' | 'Mensal'>('Diário');
   const [planView, setPlanView] = useState<'Lista' | 'Quadro'>('Lista');
   const [showCompletedTasks, setShowCompletedTasks] = useState(false);
   const [isNewTaskOpen, setIsNewTaskOpen] = useState(false);
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [newTaskTime, setNewTaskTime] = useState('16:00');
-  const [newTaskSubject, setNewTaskSubject] = useState('Matemática');
+  const [newTaskSubject, setNewTaskSubject] = useState('');
   const activeTasks = useMemo(() => tasks.filter((t) => !t.done), [tasks]);
   const completedTasks = useMemo(() => tasks.filter((t) => t.done), [tasks]);
   const completionPct = Math.round((completedTasks.length / Math.max(1, tasks.length)) * 100);
