@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Plus, Trash2, X } from 'lucide-react';
 import { useWorkspace } from '../../context/workspace';
 import type { Question } from '../../types';
 
-const EMPTY_OPTIONS = ['', '', '', ''];
+const EMPTY_OPTIONS = ['', ''];
 
 export function NewQuestionModal() {
   const { isNewQuestionOpen, setIsNewQuestionOpen, subjects, addQuestion } = useWorkspace();
@@ -38,7 +38,7 @@ export function NewQuestionModal() {
     resetForm();
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const cleanOptions = options.map((option) => option.trim()).filter(Boolean);
     if (cleanOptions.length < 2 || cleanOptions.length > 5) return;
