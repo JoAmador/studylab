@@ -29,9 +29,9 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
   const [buildMockMinutes, setBuildMockMinutes] = useState(40);
   const [buildMockFocusMode, setBuildMockFocusMode] = useState<'normal' | 'focus'>('focus');
   // Simulados: sessão ativa e resultado final
-  const [activeMock, setActiveMock] = useState<ActiveMockSession | null>(null);
-  const [mockResult, setMockResult] = useState<MockSessionResult | null>(null);
-  const [sentErrorIds, setSentErrorIds] = useState<string[]>([]);
+  const [activeMock, setActiveMock] = useState<ActiveMockSession | null>(() => readSaved('activeMock', null));
+  const [mockResult, setMockResult] = useState<MockSessionResult | null>(() => readSaved('mockResult', null));
+  const [sentErrorIds, setSentErrorIds] = useState<string[]>(() => readSaved('sentErrorIds', []));
   const finishRef = useRef<() => void>(() => {});
   // Assuntos disponíveis com base nas matérias selecionadas no construtor
   const availableBuildTopics = useMemo(() => {
@@ -74,34 +74,33 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
     );
   };
   const startCustomMock = () => {
-    const safeCount = Math.max(1, Math.min(60, Number(buildMockCount) || 4));
+    const requestedCount = Math.max(1, Math.min(60, Number(buildMockCount) || 4));
     const totalSec = Math.max(60, (Number(buildMockHours) || 0) * 3600 + (Number(buildMockMinutes) || 0) * 60);
 
-    // Filtra questões pelas matérias e assuntos escolhidos
-    let pool = questions.filter((q) => {
-      const matchSubj =
+    // Mantém os filtros escolhidos: não amplia silenciosamente para outros assuntos.
+    const pool = questions.filter((q) => {
+      const matchSubject =
         buildMockSubjects.length === 0 || buildMockSubjects.includes(q.subject);
       const matchTopic =
         buildMockTopics.length === 0 || buildMockTopics.includes(q.topic);
-      return matchSubj && matchTopic;
+      return matchSubject && matchTopic;
     });
 
-    // Fallback se não houver questões suficientes exatamente com aquele filtro
     if (pool.length === 0) {
-      pool = questions.filter(
-        (q) => buildMockSubjects.length === 0 || buildMockSubjects.includes(q.subject)
-      );
+      notify('Nenhuma questão encontrada com os filtros selecionados. Ajuste as matérias ou os assuntos.');
+      return;
     }
-    if (pool.length === 0) pool = [...questions];
 
-    // Monta exatamente `safeCount` questões (reutilizando do pool se necessário)
-    const generated: Question[] = [];
-    for (let i = 0; i < safeCount; i++) {
-      const base = pool[i % pool.length];
-      generated.push({
-        ...base,
-        id: i < pool.length ? base.id : `${base.id}-${i + 1}`,
-      });
+    // Embaralha e seleciona sem reposição para nunca duplicar questões no mesmo simulado.
+    const shuffled = [...pool];
+    for (let i = shuffled.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+
+    const generated = shuffled.slice(0, Math.min(requestedCount, shuffled.length));
+    if (generated.length < requestedCount) {
+      notify(`Há apenas ${generated.length} questões disponíveis com esses filtros. O simulado será criado com essa quantidade.`);
     }
 
     setActiveMock({
@@ -117,6 +116,7 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
       startedAt: Date.now(),
     });
 
+    setMockResult(null);
     setSentErrorIds([]);
     setSidebarOpen(buildMockFocusMode === 'normal');
     setIsBuildMockOpen(false);
