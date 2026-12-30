@@ -3,7 +3,7 @@ import { formatMinutes } from '../../utils/format';
 import { useWorkspace } from '../../context/workspace';
 
 export function StatsScreen() {
-  const { setStatsRange, statsRange, avgMockPct, doneMocks, totalMockMinutes, completionPct, completedTasks, tasks, activeTasks, errors, mockTrendPoints, difficultyBreakdown, subjects, subjectPerformanceStats, setErrorSubjectFilter, setScreen } = useWorkspace();
+  const { setStatsRange, statsRange, fsrsRetention, avgMockPct, doneMocks, totalMockMinutes, completionPct, completedTasks, tasks, activeTasks, errors, mockTrendPoints, difficultyBreakdown, subjects, subjectPerformanceStats, setErrorSubjectFilter, setScreen } = useWorkspace();
   return (
     <motion.div
                 key="stats"
@@ -204,7 +204,7 @@ export function StatsScreen() {
                       style={{ borderColor: 'var(--border)' }}
                     >
                       <span style={{ color: 'var(--ink-muted)' }}>Retenção alvo FSRS</span>
-                      <span className="font-mono-code font-bold">—</span>
+                      <span className="font-mono-code font-bold">{fsrsRetention}%</span>
                     </div>
                   </div>
                 </div>
