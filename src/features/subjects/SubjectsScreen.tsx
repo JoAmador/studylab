@@ -3,7 +3,7 @@ import { Plus, X } from 'lucide-react';
 import { useWorkspace } from '../../context/workspace';
 
 export function SubjectsScreen() {
-  const { setIsNewSubjOpen, subjects, removeTopicFromSubject, topicInputs, setTopicInputs, addTopicToSubject, setSubjects } = useWorkspace();
+  const { setIsNewSubjOpen, subjects, removeTopicFromSubject, topicInputs, setTopicInputs, addTopicToSubject, removeSubject } = useWorkspace();
   return (
     <motion.div
                 key="subjects"
@@ -100,9 +100,7 @@ export function SubjectsScreen() {
                           Meta: {s.weeklyTarget} q/sem · {s.topics.length} assuntos
                         </span>
                         <button
-                          onClick={() => {
-                            if (subjects.length > 1) setSubjects((prev) => prev.filter((x) => x.id !== s.id));
-                          }}
+                          onClick={() => removeSubject(s.id)}
                           className="text-rose-500 text-[11.5px] font-medium cursor-pointer"
                         >
                           Remover
