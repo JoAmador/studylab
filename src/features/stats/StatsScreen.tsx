@@ -49,7 +49,7 @@ export function StatsScreen() {
                       label: 'Média em simulados',
                       val: `${avgMockPct}%`,
                       sub: `${doneMocks.length} provas concluídas`,
-                      badge: '+3,4 p.p.',
+                      badge: '—',
                     },
                     {
                       label: 'Tempo total em prova',
@@ -102,9 +102,7 @@ export function StatsScreen() {
                           Progressão percentual entre provas concluídas
                         </p>
                       </div>
-                      <span className="font-mono-code text-[12px] font-semibold" style={{ color: 'var(--ok-ink)' }}>
-                        Meta: 75%
-                      </span>
+                      
                     </div>
 
                     {mockTrendPoints.length > 0 ? (
@@ -206,7 +204,7 @@ export function StatsScreen() {
                       style={{ borderColor: 'var(--border)' }}
                     >
                       <span style={{ color: 'var(--ink-muted)' }}>Retenção alvo FSRS</span>
-                      <span className="font-mono-code font-bold">90%</span>
+                      <span className="font-mono-code font-bold">—</span>
                     </div>
                   </div>
                 </div>
