@@ -13,10 +13,10 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
   const [mockPhaseFilter, setMockPhaseFilter] = useState<'1ª fase' | '2ª fase'>('1ª fase');
   // Simulados: modal de registrar resultado manualmente
   const [isNewMockOpen, setIsNewMockOpen] = useState(false);
-  const [newMockTitle, setNewMockTitle] = useState('Simulado semanal extra');
-  const [newMockCorrect, setNewMockCorrect] = useState(130);
-  const [newMockTotal, setNewMockTotal] = useState(180);
-  const [newMockDuration, setNewMockDuration] = useState(360);
+  const [newMockTitle, setNewMockTitle] = useState('');
+  const [newMockCorrect, setNewMockCorrect] = useState(0);
+  const [newMockTotal, setNewMockTotal] = useState(0);
+  const [newMockDuration, setNewMockDuration] = useState(0);
   // Simulados: modal de CRIAR SIMULADO PERSONALIZADO
   const [isBuildMockOpen, setIsBuildMockOpen] = useState(false);
   const [buildMockTitle, setBuildMockTitle] = useState('Simulado personalizado');
