@@ -20,6 +20,7 @@ import { NewErrorModal } from '../../components/modals/NewErrorModal';
 import { CommandPalette } from '../../components/layout/CommandPalette';
 import { Toast } from '../../components/layout/Toast';
 import { NewSubjectModal } from '../../components/modals/NewSubjectModal';
+import { NewQuestionModal } from '../../components/modals/NewQuestionModal';
 
 export function AppShell() {
   const { sidebarOpen, setSidebarOpen, screen } = useWorkspace();
@@ -126,6 +127,7 @@ export function AppShell() {
 
       {/* MODAL: NOVA MATÉRIA */}
       <NewSubjectModal />
+      <NewQuestionModal />
 
       {/* TOAST */}
     </div>
