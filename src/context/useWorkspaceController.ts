@@ -22,7 +22,7 @@ export function useWorkspaceController() {
   const statsState = useStats({ subjects: subjectsState.subjects, doneMocks: mocksState.doneMocks, errors: errorsState.errors, questions: subjectsState.questions });
 
   const all = { ...uiState, ...accountState, ...subjectsState, ...planningState, ...errorsState, ...mocksState, ...studioState, ...statsState };
-  const { theme, screen, isAuthenticated, profileName, profileEmail, profileGoal, fsrsRetention, defaultMockDuration, defaultMockFocus, enableSounds, subjects, tasks, mocks, errors, activeMock, mockResult, sentErrorIds, setIsAuthenticated, setActiveMock, setMockResult, setSentErrorIds, notify, setTheme, setSubjects, setTasks, setMocks, setErrors, setProfileName, setProfileEmail, setProfileGoal, setFsrsRetention, setDefaultMockDuration, setDefaultMockFocus, setEnableSounds } = all;
+  const { theme, screen, isAuthenticated, profileName, profileEmail, profileGoal, fsrsRetention, defaultMockDuration, defaultMockFocus, enableSounds, subjects, questions, tasks, mocks, errors, activeMock, mockResult, sentErrorIds, setIsAuthenticated, setActiveMock, setMockResult, setSentErrorIds, notify, setTheme, setSubjects, setQuestions, setTasks, setMocks, setErrors, setProfileName, setProfileEmail, setProfileGoal, setFsrsRetention, setDefaultMockDuration, setDefaultMockFocus, setEnableSounds } = all;
 
   // Persistência localStorage
 
@@ -42,6 +42,7 @@ export function useWorkspaceController() {
           defaultMockFocus,
           enableSounds,
           subjects,
+          questions,
           tasks,
           mocks,
           errors,
@@ -63,6 +64,7 @@ export function useWorkspaceController() {
     defaultMockFocus,
     enableSounds,
     subjects,
+    questions,
     tasks,
     mocks,
     errors,
@@ -85,15 +87,16 @@ export function useWorkspaceController() {
     setTheme('light');
     uiState.setScreen('planning');
     setSubjects(INITIAL_SUBJECTS);
+    setQuestions([]);
     setTasks(INITIAL_TASKS);
     setMocks(INITIAL_MOCKS);
     setErrors(INITIAL_ERRORS);
     setActiveMock(null);
     setMockResult(null);
     setSentErrorIds([]);
-    setProfileName('João Silva');
-    setProfileEmail('joao@studylab.app');
-    setProfileGoal('ENEM · Medicina');
+    setProfileName('');
+    setProfileEmail('');
+    setProfileGoal('');
     setFsrsRetention(90);
     setDefaultMockDuration(40);
     setDefaultMockFocus(true);
