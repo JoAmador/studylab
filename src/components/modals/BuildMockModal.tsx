@@ -4,7 +4,7 @@ import { formatMinutes } from '../../utils/format';
 import { useWorkspace } from '../../context/workspace';
 
 export function BuildMockModal() {
-  const { isBuildMockOpen, setIsBuildMockOpen, buildMockTitle, setBuildMockTitle, buildMockSubjects, subjects, questions, setBuildMockSubjects, setBuildMockTopics, availableBuildTopics, buildMockTopics, toggleBuildTopic, buildMockCount, setBuildMockCount, buildMockHours, buildMockMinutes, setBuildMockHours, setBuildMockMinutes, setBuildMockFocusMode, buildMockFocusMode, startCustomMock } = useWorkspace();
+  const { isBuildMockOpen, setIsBuildMockOpen, buildMockTitle, setBuildMockTitle, buildMockSubjects, subjects, questions, setBuildMockSubjects, setBuildMockTopics, toggleBuildSubject, availableBuildTopics, buildMockTopics, toggleBuildTopic, buildMockCount, setBuildMockCount, buildMockHours, buildMockMinutes, setBuildMockHours, setBuildMockMinutes, setBuildMockFocusMode, buildMockFocusMode, startCustomMock } = useWorkspace();
   const allSubjectsSelected =
     subjects.length > 0 && subjects.every((subject) => buildMockSubjects.includes(subject.name));
   const allTopicsSelected =
