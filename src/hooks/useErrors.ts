@@ -5,6 +5,7 @@ import type { useSubjects } from './useSubjects';
 import type { useUi } from './useUi';
 import { readSaved } from '../utils/storage';
 import { formatDayMonth } from '../utils/date';
+import { createId } from '../utils/createId';
 
 export function useErrors({ getSubjectStyle, notify }: Pick<ReturnType<typeof useSubjects>, 'getSubjectStyle'> & Pick<ReturnType<typeof useUi>, 'notify'>) {
   const [errors, setErrors] = useState<ErrorNote[]>(() => readSaved('errors', INITIAL_ERRORS));
@@ -49,8 +50,8 @@ export function useErrors({ getSubjectStyle, notify }: Pick<ReturnType<typeof us
     const now = new Date();
     const dateStr = formatDayMonth(now);
     const created: ErrorNote = {
-      id: `e-${Date.now()}`,
-      questionId: `Q-${Math.floor(100 + Math.random() * 899)}`,
+      id: createId('e'),
+      questionId: createId('Q'),
       subject: subj.name,
       topic: subj.topics[0] || 'Geral',
       refLabel: 'Registro manual',
