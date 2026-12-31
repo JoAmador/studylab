@@ -65,8 +65,6 @@ function parseQuestion(row: RawRow, rowNumber: number): ImportRow {
   const rationale = isFlashcard ? back : asText(getValue(row, ['rationale', 'explanation', 'explicacao', 'comentario', 'justificativa']));
   const source = asText(getValue(row, ['source', 'fonte', 'referencia', 'material']));
   const errors: string[] = [];
-  if (!subject) errors.push('Matéria não informada.');
-  if (!topic) errors.push('Assunto não informado.');
   if (!statement) errors.push(isFlashcard ? 'Frente do flashcard não informada.' : 'Enunciado não informado.');
   if (isFlashcard && !back) errors.push('Verso/resposta do flashcard não informado.');
   if (!isFlashcard && (options.length < 2 || options.length > 5)) errors.push('A questão precisa ter de 2 a 5 alternativas.');
@@ -189,7 +187,8 @@ export function ImportScreen() {
   const confirmImport = () => {
     if (!validRows.length) return;
     const selectedSubject = subjects.find((subject) => subject.id === selectedSubjectId);
-    const targetName = selectedSubject?.name || (newSubjectName.trim() || validRows[0]?.question?.subject || 'Nova matéria');
+    const targetName = selectedSubject?.name || (newSubjectName.trim() || validRows[0]?.question?.subject || '');
+    if (!selectedSubject && !targetName) return;
     const color = SUBJECT_COLOR_PALETTE[subjects.length % SUBJECT_COLOR_PALETTE.length];
     const targetSubject: Subject = selectedSubject || {
       id: `s-imp-${Date.now()}`, name: targetName, color: color.color, pillBg: color.pillBg,
@@ -197,7 +196,7 @@ export function ImportScreen() {
     };
     const newQuestions: Question[] = validRows.flatMap((row, index) => row.question ? [{
       ...row.question, id: `Q-IMP-${Date.now()}-${index}`,
-      subject: targetSubject.name, topic: selectedTopic || row.question.topic,
+      subject: targetSubject.name, topic: selectedTopic || row.question.topic || 'Sem assunto',
       tags: [...new Set([...(row.question.tags || []), row.question.topic].filter(Boolean))],
     }] : []);
     const addedTopics = [...new Set(newQuestions.map((question) => question.topic).filter(Boolean))];
@@ -262,7 +261,7 @@ export function ImportScreen() {
           <div className="rounded-xl border p-4 space-y-3" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-subtle)' }}>
             <div><h3 className="text-[13px] font-bold">Destino da importação</h3><p className="text-[11.5px] mt-1" style={{ color: 'var(--ink-muted)' }}>Todas as questões válidas serão vinculadas à matéria escolhida.</p></div>
             {subjects.length > 0 && <label className="block space-y-1.5"><span className="text-[11.5px] font-semibold">Matéria</span><select value={selectedSubjectId} onChange={(event) => { setSelectedSubjectId(event.target.value); setSelectedTopic(''); }} className="w-full rounded-xl border px-3 py-2.5 text-[12px]" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--ink)' }}><option value="">Criar nova matéria...</option>{subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.name}</option>)}</select></label>}
-            {!selectedSubjectId && <label className="block space-y-1.5"><span className="text-[11.5px] font-semibold">{subjects.length ? 'Nome da nova matéria' : 'Nome da matéria'}</span><input value={newSubjectName} onChange={(event) => setNewSubjectName(event.target.value)} placeholder="Ex.: Nutrição Clínica" className="w-full rounded-xl border px-3 py-2.5 text-[12px]" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--ink)' }} /></label>}
+            {!selectedSubjectId && (subjects.length > 0 || !newSubjectName.trim()) && <label className="block space-y-1.5"><span className="text-[11.5px] font-semibold">{subjects.length ? 'Nome da nova matéria' : 'Nome da matéria'}</span><input value={newSubjectName} onChange={(event) => setNewSubjectName(event.target.value)} placeholder="Ex.: Nutrição Clínica" className="w-full rounded-xl border px-3 py-2.5 text-[12px]" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--ink)' }} /></label>}
             {selectedSubjectId && <label className="block space-y-1.5"><span className="text-[11.5px] font-semibold">Assunto (opcional)</span><select value={selectedTopic} onChange={(event) => setSelectedTopic(event.target.value)} className="w-full rounded-xl border px-3 py-2.5 text-[12px]" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--ink)' }}><option value="">Manter os assuntos do arquivo</option>{(subjects.find((subject) => subject.id === selectedSubjectId)?.topics || []).map((topic) => <option key={topic} value={topic}>{topic}</option>)}</select><span className="block text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>O assunto escolhido será aplicado a todas as questões importadas.</span></label>}
             <p className="text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>Tópicos e tags do JSON serão preservados como tags das questões.</p>
           </div>
@@ -285,7 +284,7 @@ export function ImportScreen() {
           {invalidRows > 0 && <p className="text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>Linhas inválidas serão ignoradas. Corrija o arquivo e envie novamente para incluí-las.</p>}
           <div className="flex flex-wrap justify-end gap-2 border-t pt-4" style={{ borderColor: 'var(--border)' }}>
             <button onClick={reset} className="px-4 py-2 rounded-full border text-[12px] font-semibold cursor-pointer" style={{ borderColor: 'var(--border)' }}>Cancelar</button>
-            <button onClick={confirmImport} disabled={!validRows.length || (!selectedSubjectId && !newSubjectName.trim() && subjects.length > 0)} className="px-5 py-2 rounded-full text-[12px] font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-40" style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}><CheckCircle2 className="w-3.5 h-3.5" /> Confirmar importação ({validRows.length})</button>
+            <button onClick={confirmImport} disabled={!validRows.length || (!selectedSubjectId && !newSubjectName.trim())} className="px-5 py-2 rounded-full text-[12px] font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-40" style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}><CheckCircle2 className="w-3.5 h-3.5" /> Confirmar importação ({validRows.length})</button>
           </div>
         </section>
       )}
