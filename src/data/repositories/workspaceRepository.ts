@@ -1,12 +1,9 @@
 import { STORAGE_KEY } from '../constants';
+import { decodeWorkspaceSnapshot, encodeWorkspaceSnapshot, SNAPSHOT_BACKUP_SUFFIX } from './workspaceSnapshot';
 
 export type WorkspaceSnapshot = Record<string, unknown>;
 
-/**
- * Contrato de persistência do workspace.
- * A interface assíncrona permite trocar o adaptador local por Supabase
- * sem acoplar componentes e regras de domínio ao provedor de dados.
- */
+/** Contrato assíncrono para permitir alternar o adaptador local pelo Supabase. */
 export interface WorkspaceRepository {
   load(): Promise<WorkspaceSnapshot>;
   save(snapshot: WorkspaceSnapshot): Promise<void>;
@@ -15,20 +12,29 @@ export interface WorkspaceRepository {
 
 export class LocalStorageWorkspaceRepository implements WorkspaceRepository {
   async load(): Promise<WorkspaceSnapshot> {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return {};
+
+    let parsed: unknown;
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return {};
-      const parsed: unknown = JSON.parse(raw);
-      return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-        ? parsed as WorkspaceSnapshot
-        : {};
+      parsed = JSON.parse(raw);
     } catch {
-      return {};
+      throw new Error('Não foi possível ler os dados locais do Study System. O conteúdo original foi preservado.');
     }
+
+    const decoded = decodeWorkspaceSnapshot(parsed);
+    if (decoded.needsMigration) {
+      const backupKey = `${STORAGE_KEY}${SNAPSHOT_BACKUP_SUFFIX}`;
+      if (!localStorage.getItem(backupKey)) {
+        localStorage.setItem(backupKey, JSON.stringify(decoded.original));
+      }
+      await this.save(decoded.snapshot);
+    }
+    return decoded.snapshot;
   }
 
   async save(snapshot: WorkspaceSnapshot): Promise<void> {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(encodeWorkspaceSnapshot(snapshot)));
   }
 
   async clear(): Promise<void> {
@@ -36,5 +42,5 @@ export class LocalStorageWorkspaceRepository implements WorkspaceRepository {
   }
 }
 
-/** Ponto único de composição: no futuro, trocar aqui pelo repositório Supabase. */
+/** Ponto único de composição: futuramente recebe o adaptador Supabase. */
 export const workspaceRepository: WorkspaceRepository = new LocalStorageWorkspaceRepository();
