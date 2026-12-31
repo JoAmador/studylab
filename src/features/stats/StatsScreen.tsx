@@ -234,7 +234,7 @@ export function StatsScreen() {
                       </thead>
                       <tbody className="divide-y" style={{ borderColor: 'var(--border)', ['--tw-divide-color' as string]: 'var(--border)' }}>
                         {subjectPerformanceStats.map((row) => (
-                          <tr key={row.id}>
+                          <tr key={row.id} style={{ borderColor: 'var(--border)' }}>
                             <td className="px-5 py-3 font-semibold">
                               <span className="inline-flex items-center gap-2">
                                 <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: row.color }} />
