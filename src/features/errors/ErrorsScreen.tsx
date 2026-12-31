@@ -25,16 +25,14 @@ export function ErrorsScreen() {
     currentAnnotationPage * annotationsPerPage,
   );
   useEffect(() => { setAnnotationPage(1); }, [errorTab, errorSubjectFilter, errorSearch, annotationReviewFilter]);
+  useEffect(() => {
+    const selectedIndex = annotationFilteredErrors.findIndex((error) => error.id === selectedError?.id);
+    if (selectedIndex >= 0) setAnnotationPage(Math.floor(selectedIndex / annotationsPerPage) + 1);
+  }, [selectedError?.id, annotationFilteredErrors]);
   useEffect(() => { setRelatedErrorsExpanded(false); }, [activeSelectedError?.id]);
   const relatedErrors = [...otherErrorsSameSubject].sort((a, b) => Number(a.reviewed) - Number(b.reviewed));
   const visibleRelatedErrors = relatedErrorsExpanded ? relatedErrors : relatedErrors.slice(0, 3);
-  const openAllErrorsFromSubject = () => {
-    setErrorTab('Todas');
-    setErrorSubjectFilter(activeSelectedError?.subject ?? 'Todas');
-    setErrorSearch('');
-    setAnnotationReviewFilter('Todas');
-    setAnnotationPage(1);
-  };
+
   if (errors.length === 0) {
     return (
       <motion.div className="max-w-6xl mx-auto rounded-2xl border p-10 text-center space-y-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
@@ -369,7 +367,13 @@ export function ErrorsScreen() {
                             {visibleRelatedErrors.map((oe) => (
                               <button
                                 key={oe.id}
-                                onClick={() => setSelectedErrorId(oe.id)}
+                                onClick={() => {
+                                  setErrorTab('Todas');
+                                  setErrorSubjectFilter(oe.subject);
+                                  setErrorSearch('');
+                                  setAnnotationReviewFilter('Todas');
+                                  setSelectedErrorId(oe.id);
+                                }}
                                 className="w-full text-left rounded-lg px-2.5 py-2 flex items-center gap-2.5 cursor-pointer transition-colors hover:bg-[var(--bg-subtle)]"
                                 style={{ backgroundColor: 'transparent' }}
                               >
@@ -393,14 +397,7 @@ export function ErrorsScreen() {
                               <ChevronDown className={`w-3.5 h-3.5 transition-transform ${relatedErrorsExpanded ? 'rotate-180' : ''}`} />
                             </button>
                           )}
-                          <button
-                            type="button"
-                            onClick={openAllErrorsFromSubject}
-                            className="w-full text-left text-[11.5px] font-semibold pt-1 cursor-pointer hover:underline"
-                            style={{ color: 'var(--accent)' }}
-                          >
-                            Abrir caderno desta matéria <ChevronRight className="inline w-3.5 h-3.5" />
-                          </button>
+
                         </section>
                       )}
 
