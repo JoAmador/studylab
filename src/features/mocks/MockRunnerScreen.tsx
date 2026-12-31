@@ -202,7 +202,7 @@ export function MockRunnerScreen() {
                     )}
 
                     <div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-                      Atalhos: <span className="font-mono-code">A–E</span> marcar · <span className="font-mono-code">← / →</span> navegar · <span className="font-mono-code">F</span> marcar para revisar
+                      Atalhos: {q.type === 'flashcard' ? <><span className="font-mono-code">Y / N</span> acertou / errou após revelar · </> : <><span className="font-mono-code">A–E</span> marcar · </>}<span className="font-mono-code">← / →</span> navegar · <span className="font-mono-code">F</span> marcar para revisar
                     </div>
 
                     {/* Navegação Anterior / Avançar */}
