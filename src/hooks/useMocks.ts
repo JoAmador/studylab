@@ -358,6 +358,15 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
     setMockResult((prev) => prev?.id === id ? { ...prev, title: normalizedTitle } : prev);
     notify('Nome do simulado atualizado.');
   };
+  const deleteMock = (id: string) => {
+    const remainingMocks = mocks.filter((mock) => mock.id !== id);
+    setMocks(remainingMocks);
+    if (selectedMockId === id) {
+      setSelectedMockId(remainingMocks.find((mock) => mock.status === 'done')?.id || remainingMocks[0]?.id || '');
+    }
+    setMockResult((prev) => prev?.id === id ? null : prev);
+    notify('Simulado excluído.');
+  };
   const addMockRun = () => {
     const pct = Number(((newMockCorrect / Math.max(1, newMockTotal)) * 100).toFixed(1));
     const created: MockRun = {
@@ -399,5 +408,5 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
     }));
   }, [doneMocks]);
 
-  return { mocks, setMocks, selectedMockId, setSelectedMockId, newMockCategory, setNewMockCategory, newMockBanca, setNewMockBanca, isNewMockOpen, setIsNewMockOpen, newMockTitle, setNewMockTitle, newMockCorrect, setNewMockCorrect, newMockTotal, setNewMockTotal, newMockDuration, setNewMockDuration, isBuildMockOpen, setIsBuildMockOpen, buildMockTitle, setBuildMockTitle, buildMockSubjects, setBuildMockSubjects, buildMockTopics, setBuildMockTopics, buildMockCount, setBuildMockCount, buildMockHours, setBuildMockHours, buildMockMinutes, setBuildMockMinutes, buildMockFocusMode, setBuildMockFocusMode, activeMock, setActiveMock, mockResult, setMockResult, sentErrorIds, setSentErrorIds, availableBuildTopics, selectedMock, doneMocks, avgMockPct, toggleBuildSubject, toggleBuildTopic, startCustomMock, finishCustomMock, sendQuestionToErrors, toggleFlagQuestion, toggleEliminateOption, addMockRun, renameMock, totalMockMinutes, mockTrendPoints };
+  return { mocks, setMocks, selectedMockId, setSelectedMockId, newMockCategory, setNewMockCategory, newMockBanca, setNewMockBanca, isNewMockOpen, setIsNewMockOpen, newMockTitle, setNewMockTitle, newMockCorrect, setNewMockCorrect, newMockTotal, setNewMockTotal, newMockDuration, setNewMockDuration, isBuildMockOpen, setIsBuildMockOpen, buildMockTitle, setBuildMockTitle, buildMockSubjects, setBuildMockSubjects, buildMockTopics, setBuildMockTopics, buildMockCount, setBuildMockCount, buildMockHours, setBuildMockHours, buildMockMinutes, setBuildMockMinutes, buildMockFocusMode, setBuildMockFocusMode, activeMock, setActiveMock, mockResult, setMockResult, sentErrorIds, setSentErrorIds, availableBuildTopics, selectedMock, doneMocks, avgMockPct, toggleBuildSubject, toggleBuildTopic, startCustomMock, finishCustomMock, sendQuestionToErrors, toggleFlagQuestion, toggleEliminateOption, addMockRun, renameMock, deleteMock, totalMockMinutes, mockTrendPoints };
 }
