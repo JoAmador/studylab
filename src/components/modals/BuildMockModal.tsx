@@ -175,31 +175,25 @@ export function BuildMockModal() {
                       {formatMinutes((Number(buildMockHours) || 0) * 60 + (Number(buildMockMinutes) || 0))}
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <input
-                        type="number"
-                        min={0}
-                        max={10}
-                        value={buildMockHours}
-                        onChange={(e) => setBuildMockHours(Math.max(0, Number(e.target.value)))}
-                        className="w-full px-3 py-2 rounded-xl border font-mono-code text-[13px] bg-transparent outline-none"
-                        style={{ borderColor: 'var(--border)' }}
-                      />
-                      <span className="text-[11px] block mt-1" style={{ color: 'var(--ink-muted)' }}>horas</span>
-                    </div>
-                    <div>
-                      <input
-                        type="number"
-                        min={0}
-                        max={59}
-                        value={buildMockMinutes}
-                        onChange={(e) => setBuildMockMinutes(Math.max(0, Math.min(59, Number(e.target.value))))}
-                        className="w-full px-3 py-2 rounded-xl border font-mono-code text-[13px] bg-transparent outline-none"
-                        style={{ borderColor: 'var(--border)' }}
-                      />
-                      <span className="text-[11px] block mt-1" style={{ color: 'var(--ink-muted)' }}>minutos</span>
-                    </div>
+                  <div className="relative">
+                    <input
+                      type="time"
+                      min="00:01"
+                      max="10:59"
+                      step={60}
+                      value={`${String(buildMockHours).padStart(2, '0')}:${String(buildMockMinutes).padStart(2, '0')}`}
+                      onChange={(e) => {
+                        const [hours, minutes] = e.target.value.split(':').map(Number);
+                        setBuildMockHours(Math.min(10, hours || 0));
+                        setBuildMockMinutes(Math.min(59, minutes || 0));
+                      }}
+                      aria-label="Duração da prova em horas e minutos"
+                      className="w-full px-3.5 py-2.5 rounded-xl border font-mono-code text-[15px] bg-transparent outline-none"
+                      style={{ borderColor: 'var(--border)', colorScheme: 'inherit' }}
+                    />
+                    <span className="text-[11px] block mt-1" style={{ color: 'var(--ink-muted)' }}>
+                      Selecione a duração no relógio ou digite no formato HH:MM.
+                    </span>
                   </div>
                 </div>
               </div>
