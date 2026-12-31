@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ReviewHistory } from '../types';
 import { getFSRSDueAt, scheduleFSRSReview } from '../lib/fsrs';
 import { getLocalDateKey } from '../domain/metrics';
@@ -10,7 +10,12 @@ export function useStudio({ questions, setQuestions, fsrsRetention }: Pick<Retur
   const [selectedOpt, setSelectedOpt] = useState<number | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [reviewHistory, setReviewHistory] = useState<ReviewHistory[]>(() => readSaved('reviewHistory', []));
-  const dueQuestions = questions.filter((question) => !question.fsrsCard || getFSRSDueAt(question.fsrsCard) <= Date.now()).sort((a, b) => {
+  const [clock, setClock] = useState(() => Date.now());
+  useEffect(() => {
+    const interval = window.setInterval(() => setClock(Date.now()), 15000);
+    return () => window.clearInterval(interval);
+  }, []);
+  const dueQuestions = questions.filter((question) => !question.fsrsCard || getFSRSDueAt(question.fsrsCard) <= clock).sort((a, b) => {
       if (!a.fsrsCard && b.fsrsCard) return 1;
       if (a.fsrsCard && !b.fsrsCard) return -1;
       return getFSRSDueAt(a.fsrsCard) - getFSRSDueAt(b.fsrsCard);
