@@ -9,7 +9,6 @@ export function ErrorsScreen() {
   const { setScreen, errorSearch, setErrorSearch, setIsNewErrorOpen, errors, setErrorTab, errorTab, setErrorSubjectFilter, errorSubjectFilter, subjects, filteredErrors, getSubjectStyle, selectedError, setSelectedErrorId, otherErrorsSameSubject, setErrors, notify } = useWorkspace();
   const reviewedErrorsCount = errors.filter((error) => error.reviewed).length;
   const pendingErrorsCount = errors.length - reviewedErrorsCount;
-  const dueErrorsCount = errors.filter((error) => error.dueToday && !error.reviewed).length;
   const annotationPageCount = Math.max(1, Math.ceil(filteredErrors.length / annotationsPerPage));
   const currentAnnotationPage = Math.min(annotationPage, annotationPageCount);
   const visibleErrors = filteredErrors.slice(
