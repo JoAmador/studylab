@@ -306,7 +306,7 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [screen, activeMock !== null, isCmdOpen]);
+  }, [screen, activeMock, isCmdOpen]);
   const sendQuestionToErrors = (q: Question, idx: number, userAns: number | undefined, silent = false) => {
     const key = `${mockResult?.id || 'M'}-${q.id}-${idx}`;
     if (sentErrorIds.includes(key)) return;
