@@ -1,9 +1,16 @@
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Search, Plus, ChevronRight } from 'lucide-react';
 import { useWorkspace } from '../../context/workspace';
 
 export function ErrorsScreen() {
+  const [annotationPage, setAnnotationPage] = useState(1);
+  const [annotationPageSize, setAnnotationPageSize] = useState(5);
   const { setScreen, errorSearch, setErrorSearch, setIsNewErrorOpen, errors, setErrorTab, errorTab, setErrorSubjectFilter, errorSubjectFilter, subjects, filteredErrors, getSubjectStyle, selectedError, setSelectedErrorId, otherErrorsSameSubject, setErrors, notify } = useWorkspace();
+  const annotationTotalPages = Math.max(1, Math.ceil(filteredErrors.length / annotationPageSize));
+  const safeAnnotationPage = Math.min(annotationPage, annotationTotalPages);
+  const paginatedErrors = filteredErrors.slice((safeAnnotationPage - 1) * annotationPageSize, safeAnnotationPage * annotationPageSize);
+  useEffect(() => { setAnnotationPage(1); }, [errorTab, errorSubjectFilter, errorSearch]);
   if (!selectedError) {
     return (
       <motion.div className="max-w-6xl mx-auto rounded-2xl border p-10 text-center space-y-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
@@ -152,7 +159,7 @@ export function ErrorsScreen() {
                         <span className="text-[11.5px] font-normal" style={{ color: 'var(--ink-muted)' }}>Mais recentes</span>
                       </div>
                       <div className="divide-y" style={{ borderColor: 'var(--border)' }}>
-                        {filteredErrors.map((e) => {
+                        {paginatedErrors.map((e) => {
                           const s = getSubjectStyle(e.subject);
                           const active = selectedError?.id === e.id;
                           return (
@@ -184,6 +191,38 @@ export function ErrorsScreen() {
                           );
                         })}
                       </div>
+                      {filteredErrors.length > 0 && (
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t px-4 py-3" style={{ borderColor: 'var(--border)' }}>
+                          <div className="flex flex-wrap items-center gap-2 text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>
+                            <label htmlFor="error-annotation-page-size" className="font-medium">Anotações por página</label>
+                            <select
+                              id="error-annotation-page-size"
+                              value={annotationPageSize}
+                              onChange={(event) => { setAnnotationPageSize(Number(event.target.value)); setAnnotationPage(1); }}
+                              className="rounded-lg border px-2.5 py-1.5 text-[11.5px] outline-none"
+                              style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)', color: 'var(--ink)' }}
+                            >
+                              {[5, 10].map((size) => <option key={size} value={size}>{size}</option>)}
+                            </select>
+                            <span>Mostrando {(safeAnnotationPage - 1) * annotationPageSize + 1}–{Math.min(safeAnnotationPage * annotationPageSize, filteredErrors.length)} de {filteredErrors.length}</span>
+                          </div>
+                          <div className="flex items-center justify-between sm:justify-end gap-2">
+                            <button
+                              onClick={() => setAnnotationPage((page) => Math.max(1, page - 1))}
+                              disabled={safeAnnotationPage === 1}
+                              className="rounded-lg border px-3 py-2 text-[11.5px] font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                              style={{ borderColor: 'var(--border)', color: 'var(--ink-secondary)' }}
+                            >Anterior</button>
+                            <span className="min-w-[74px] text-center text-[11.5px] font-medium tabular-nums" style={{ color: 'var(--ink-secondary)' }}>{safeAnnotationPage} de {annotationTotalPages}</span>
+                            <button
+                              onClick={() => setAnnotationPage((page) => Math.min(annotationTotalPages, page + 1))}
+                              disabled={safeAnnotationPage === annotationTotalPages}
+                              className="rounded-lg border px-3 py-2 text-[11.5px] font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                              style={{ borderColor: 'var(--border)', color: 'var(--ink-secondary)' }}
+                            >Próxima</button>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
 
