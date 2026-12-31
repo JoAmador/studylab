@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Search, Plus, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, Plus, ChevronLeft, ChevronRight, CheckCircle2 } from 'lucide-react';
 import { useWorkspace } from '../../context/workspace';
 
 export function ErrorsScreen() {
@@ -254,14 +254,34 @@ export function ErrorsScreen() {
                       className="xl:col-span-4 rounded-2xl border p-5 space-y-4"
                       style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
                     >
-                      <div className="flex items-center justify-between text-[11.5px]">
-                        <span className="flex items-center gap-1.5 font-medium">
-                          <span className="w-2 h-2 rounded-full" style={{ backgroundColor: getSubjectStyle(selectedError.subject).color }} />
-                          {selectedError.subject} · {selectedError.topic}
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
+                        <span className="flex items-center gap-1.5 font-medium min-w-0">
+                          <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: getSubjectStyle(selectedError.subject).color }} />
+                          <span className="truncate">{selectedError.subject} · {selectedError.topic}</span>
                         </span>
-                        <span className="px-2 py-0.5 rounded-full" style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--ink-secondary)' }}>
-                          {selectedError.tag}
-                        </span>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="px-2 py-0.5 rounded-full" style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--ink-secondary)' }}>
+                            {selectedError.tag}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setErrors((prev) => prev.map((x) => (x.id === selectedError.id ? { ...x, reviewed: !x.reviewed } : x)));
+                              notify(selectedError.reviewed ? 'Revisão desmarcada' : 'Erro marcado como revisado');
+                            }}
+                            aria-label={selectedError.reviewed ? 'Desmarcar como revisado' : 'Marcar como revisado'}
+                            aria-pressed={selectedError.reviewed}
+                            className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-semibold transition-colors cursor-pointer"
+                            style={{
+                              borderColor: selectedError.reviewed ? 'var(--ok-ink)' : 'var(--border)',
+                              color: selectedError.reviewed ? 'var(--ok-ink)' : 'var(--ink-secondary)',
+                              backgroundColor: selectedError.reviewed ? 'var(--bg-subtle)' : 'transparent',
+                            }}
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            {selectedError.reviewed ? 'Revisado' : 'Marcar revisão'}
+                          </button>
+                        </div>
                       </div>
 
                       <h3 className="text-[20px] font-bold tracking-tight leading-snug">{selectedError.title}</h3>
@@ -302,16 +322,7 @@ export function ErrorsScreen() {
                         </div>
                       )}
 
-                      <div className="pt-3 border-t flex items-center justify-between text-[12px]" style={{ borderColor: 'var(--border)' }}>
-                        <button
-                          onClick={() => {
-                            setErrors((prev) => prev.map((x) => (x.id === selectedError.id ? { ...x, reviewed: !x.reviewed } : x)));
-                            notify('Status de revisão atualizado');
-                          }}
-                          className="font-semibold cursor-pointer hover:underline"
-                        >
-                          {selectedError.reviewed ? 'Desmarcar revisão' : 'Marcar como revisado'}
-                        </button>
+                      <div className="pt-3 border-t flex justify-end text-[12px]" style={{ borderColor: 'var(--border)' }}>
                         <button
                           onClick={() => setScreen('studio')}
                           className="font-semibold flex items-center gap-1 cursor-pointer"
