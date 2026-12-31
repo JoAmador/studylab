@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { BookOpen, Plus, Trash2, Layers3, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useWorkspace } from '../../context/workspace';
@@ -16,7 +16,9 @@ export function BankScreen() {
   const [difficultyFilter, setDifficultyFilter] = useState('all');
   const [tagFilter, setTagFilter] = useState('all');
   const [sourceFilter, setSourceFilter] = useState('all');
-  const [filtersOpen, setFiltersOpen] = useState(true);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [pageSize, setPageSize] = useState(10);
+  const [currentPage, setCurrentPage] = useState(1);
   const topics = useMemo(() => [...new Set(questions.filter((q) => subjectFilter === 'all' || q.subject === subjectFilter).map((q) => q.topic).filter(Boolean))].sort(), [questions, subjectFilter]);
   const tags = useMemo(() => [...new Set(questions.flatMap((q) => q.tags || []))].sort(), [questions]);
   const sources = useMemo(() => [...new Set(questions.map((q) => q.source).filter((v): v is string => Boolean(v)))].sort(), [questions]);
@@ -27,6 +29,15 @@ export function BankScreen() {
       return (!term || text.includes(term)) && (subjectFilter === 'all' || q.subject === subjectFilter) && (topicFilter === 'all' || q.topic === topicFilter) && (typeFilter === 'all' || (q.type || 'multiple-choice') === typeFilter) && (difficultyFilter === 'all' || q.difficulty === difficultyFilter) && (tagFilter === 'all' || (q.tags || []).includes(tagFilter)) && (sourceFilter === 'all' || q.source === sourceFilter);
     });
   }, [questions, search, subjectFilter, topicFilter, typeFilter, difficultyFilter, tagFilter, sourceFilter]);
+  const totalPages = Math.max(1, Math.ceil(filteredQuestions.length / pageSize));
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+  const paginatedQuestions = useMemo(
+    () => filteredQuestions.slice((safeCurrentPage - 1) * pageSize, safeCurrentPage * pageSize),
+    [filteredQuestions, safeCurrentPage, pageSize],
+  );
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filteredQuestions, pageSize]);
   const clearFilters = () => { setSearch(''); setSubjectFilter('all'); setTopicFilter('all'); setTypeFilter('all'); setDifficultyFilter('all'); setTagFilter('all'); setSourceFilter('all'); };
   const hasFilters = Boolean(search || subjectFilter !== 'all' || topicFilter !== 'all' || typeFilter !== 'all' || difficultyFilter !== 'all' || tagFilter !== 'all' || sourceFilter !== 'all');
   const activeFilterCount = [subjectFilter, topicFilter, typeFilter, difficultyFilter, tagFilter, sourceFilter].filter((value) => value !== 'all').length + (search.trim() ? 1 : 0);
@@ -115,7 +126,7 @@ export function BankScreen() {
           <div className="rounded-2xl border p-8 text-center" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}><p className="text-[13px] font-semibold">Nenhuma questão encontrada</p><p className="text-[11.5px] mt-1" style={{ color: 'var(--ink-muted)' }}>Altere os filtros ou limpe a busca.</p><button onClick={clearFilters} className="mt-3 text-[11.5px] font-semibold" style={{ color: 'var(--accent)' }}>Limpar filtros</button></div>
         ) : (
           <div className="space-y-3">
-            {filteredQuestions.map((q) => (
+            {paginatedQuestions.map((q) => (
               <article key={q.id} className="rounded-2xl border p-4 space-y-2" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono-code text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>{q.id}</span>
@@ -129,6 +140,46 @@ export function BankScreen() {
                 <p className="text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>Resposta e justificativa ocultas na visualização do banco.</p>
               </article>
             ))}
+          </div>
+        )}
+        {filteredQuestions.length > 0 && (
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border px-4 py-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+            <div className="flex flex-wrap items-center gap-2 text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>
+              <label htmlFor="bank-page-size" className="font-medium">Questões por página</label>
+              <select
+                id="bank-page-size"
+                value={pageSize}
+                onChange={(event) => setPageSize(Number(event.target.value))}
+                className="rounded-lg border px-2.5 py-1.5 text-[11.5px] outline-none"
+                style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)', color: 'var(--ink)' }}
+              >
+                {[10, 15, 20].map((size) => <option key={size} value={size}>{size}</option>)}
+              </select>
+              <span>
+                Mostrando {(safeCurrentPage - 1) * pageSize + 1}–{Math.min(safeCurrentPage * pageSize, filteredQuestions.length)} de {filteredQuestions.length}
+              </span>
+            </div>
+            <div className="flex items-center justify-between sm:justify-end gap-2">
+              <button
+                onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                disabled={safeCurrentPage === 1}
+                className="rounded-lg border px-3 py-2 text-[11.5px] font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                style={{ borderColor: 'var(--border)', color: 'var(--ink-secondary)' }}
+              >
+                Anterior
+              </button>
+              <span className="min-w-[74px] text-center text-[11.5px] font-medium tabular-nums" style={{ color: 'var(--ink-secondary)' }}>
+                {safeCurrentPage} de {totalPages}
+              </span>
+              <button
+                onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+                disabled={safeCurrentPage === totalPages}
+                className="rounded-lg border px-3 py-2 text-[11.5px] font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                style={{ borderColor: 'var(--border)', color: 'var(--ink-secondary)' }}
+              >
+                Próxima
+              </button>
+            </div>
           </div>
         )}
       </motion.div>
