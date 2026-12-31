@@ -149,23 +149,23 @@ export function MocksScreen() {
                     >
                       <div className="pr-3">
                         <div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>Média</div>
-                        <div className="text-[18px] font-bold tabular-nums mt-0.5">{filteredAverage.toFixed(1).replace('.', ',')}%</div>
+                        <div className="text-[26px] font-bold tabular-nums mt-0.5">{filteredAverage.toFixed(1).replace('.', ',')}%</div>
                         <div className="text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>{filteredDoneMocks.length} simulados</div>
                       </div>
                       <div className="px-3" style={{ borderColor: 'var(--border)' }}>
                         <div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>Total questões</div>
-                        <div className="text-[18px] font-bold tabular-nums mt-0.5">{filteredDoneMocks.reduce((sum, mock) => sum + mock.total, 0)}</div>
+                        <div className="text-[26px] font-bold tabular-nums mt-0.5">{filteredDoneMocks.reduce((sum, mock) => sum + mock.total, 0)}</div>
                       </div>
                       <div className="px-3" style={{ borderColor: 'var(--border)' }}>
                         <div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>Tempo médio</div>
-                        <div className="text-[18px] font-bold tabular-nums mt-0.5">
+                        <div className="text-[26px] font-bold tabular-nums mt-0.5">
                           {formatMinutes(Math.round(filteredMinutes / Math.max(1, filteredDoneMocks.length)))}
                         </div>
                         <div className="text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>por simulado</div>
                       </div>
                       <div className="pl-3" style={{ borderColor: 'var(--border)' }}>
                         <div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>Melhor resultado</div>
-                        <div className="text-[18px] font-bold tabular-nums mt-0.5">
+                        <div className="text-[26px] font-bold tabular-nums mt-0.5">
                           {filteredBest.toFixed(1).replace('.', ',')}%
                         </div>
                         <div className="text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>Histórico</div>
