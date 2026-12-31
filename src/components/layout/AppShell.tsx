@@ -12,6 +12,7 @@ import { SubjectsScreen } from '../../features/subjects/SubjectsScreen';
 import { StudioScreen } from '../../features/studio/StudioScreen';
 import { StatsScreen } from '../../features/stats/StatsScreen';
 import { BankScreen } from '../../features/bank/BankScreen';
+import { ImportScreen } from '../../features/import/ImportScreen';
 import { SettingsScreen } from '../../features/settings/SettingsScreen';
 import { BuildMockModal } from '../../components/modals/BuildMockModal';
 import { NewMockModal } from '../../components/modals/NewMockModal';
@@ -97,6 +98,7 @@ export function AppShell() {
                 7. TELA: BANCO DE QUESTÕES
             ================================================================ */}
             {screen === 'bank' && <BankScreen />}
+            {screen === 'import' && <ImportScreen />}
 
             {/* ===============================================================
                 8. TELA: CONFIGURAÇÕES DO SISTEMA
