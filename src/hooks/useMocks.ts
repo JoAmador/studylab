@@ -88,9 +88,21 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
     });
   };
   const toggleBuildTopic = (topic: string) => {
-    setBuildMockTopics((prev) =>
-      prev.includes(topic) ? prev.filter((x) => x !== topic) : [...prev, topic]
-    );
+    setBuildMockTopics((prev) => {
+      // Lista vazia significa todos os assuntos; ao clicar em um deles,
+      // inicia a seleção completa e remove somente o assunto clicado.
+      if (prev.length === 0) {
+        const allTopics = [...new Set(
+          subjects
+            .filter((subject) => buildMockSubjects.includes(subject.name))
+            .flatMap((subject) => subject.topics)
+        )];
+        return allTopics.filter((item) => item !== topic);
+      }
+      return prev.includes(topic)
+        ? prev.filter((item) => item !== topic)
+        : [...prev, topic];
+    });
   };
   const startCustomMock = () => {
     const requestedCount = Math.max(1, Math.min(60, Number(buildMockCount) || 4));
