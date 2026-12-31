@@ -4,7 +4,7 @@ import { CALENDAR_CELLS, INITIAL_PENDING } from '../../data/initialData';
 import { useWorkspace } from '../../context/workspace';
 
 export function PlanningScreen() {
-  const { setPlanGranularity, planGranularity, setPlanView, planView, setIsNewTaskOpen, setSelectedCalDay, selectedCalDay, completedTasks, completionPct, activeTasks, getSubjectStyle, setNewTaskDate, toggleTask, toggleSubtask, setShowCompletedTasks, showCompletedTasks } = useWorkspace();
+  const { setPlanGranularity, planGranularity, setPlanView, planView, setIsNewTaskOpen, setSelectedCalDay, selectedCalDay, completedTasks, activeTasks, getSubjectStyle, setNewTaskDate, toggleTask, toggleSubtask, setShowCompletedTasks, showCompletedTasks } = useWorkspace();
   const now = new Date();
   const selectedDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(selectedCalDay).padStart(2, '0')}`;
   const visibleActiveTasks = activeTasks.filter((task) => !task.date || task.date === selectedDate);
