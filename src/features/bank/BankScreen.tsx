@@ -89,7 +89,7 @@ export function BankScreen() {
           <div className="flex flex-col sm:flex-row sm:items-center gap-3">
             <div className="relative flex-1 min-w-0">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: 'var(--ink-muted)' }} />
-              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar questões por texto, matéria, assunto, tag ou fonte..." className="w-full rounded-xl border pl-10 pr-10 py-3 text-[12.5px] outline-none focus:ring-2 focus:ring-[var(--accent)]/20" style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)', color: 'var(--ink)' }} />
+              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar questões por texto, matéria, assunto, tag ou fonte..." className="w-full rounded-xl border pl-10 pr-10 py-3 text-[12.5px] outline-none focus:ring-2 focus:ring-[var(--accent)]/20" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--ink)' }} />
               {search && <button onClick={() => setSearch('')} className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 rounded-md" style={{ color: 'var(--ink-muted)' }} aria-label="Limpar busca"><X className="w-3.5 h-3.5" /></button>}
             </div>
             <button onClick={() => setFiltersOpen((value) => !value)} className="shrink-0 rounded-xl border px-4 py-3 text-[12px] font-semibold flex items-center justify-center gap-2 cursor-pointer" style={{ borderColor: 'var(--border)', color: 'var(--ink-secondary)', backgroundColor: 'var(--bg-card)' }}>
@@ -126,7 +126,7 @@ export function BankScreen() {
           <div className="rounded-2xl border p-8 text-center" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}><p className="text-[13px] font-semibold">Nenhuma questão encontrada</p><p className="text-[11.5px] mt-1" style={{ color: 'var(--ink-muted)' }}>Altere os filtros ou limpe a busca.</p><button onClick={clearFilters} className="mt-3 text-[11.5px] font-semibold" style={{ color: 'var(--accent)' }}>Limpar filtros</button></div>
         ) : (
           <div className="rounded-2xl border overflow-hidden" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b px-4 sm:px-5 py-3 text-[10.5px] font-semibold uppercase tracking-wide" style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)', color: 'var(--ink-muted)' }}>
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b px-4 sm:px-5 py-3 text-[10.5px] font-semibold uppercase tracking-wide" style={{ borderColor: 'var(--border)', color: 'var(--ink-muted)' }}>
               <span>Questão e organização</span>
               <span className="pr-1">Ações</span>
             </div>
