@@ -11,6 +11,7 @@ interface TimePickerProps {
 export function TimePicker({ value, onChange, label, maxHour = 23 }: TimePickerProps) {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<'hours' | 'minutes'>('hours');
+  const [inputMode, setInputMode] = useState<'clock' | 'manual'>('clock');
   const [hours, minutes] = value.split(':').map(Number);
   const safeHours = Number.isFinite(hours) ? hours : 0;
   const safeMinutes = Number.isFinite(minutes) ? minutes : 0;
@@ -43,6 +44,11 @@ export function TimePicker({ value, onChange, label, maxHour = 23 }: TimePickerP
               <button type="button" onClick={() => setOpen(false)} aria-label="Fechar relógio" className="rounded-lg p-2 cursor-pointer hover:bg-black/5"><X className="h-4 w-4" /></button>
             </div>
             <div className="mb-3 grid grid-cols-2 rounded-xl p-1" style={{ backgroundColor: 'var(--bg-subtle)' }}>
+              <button type="button" onClick={() => setInputMode('clock')} className="rounded-lg py-2 text-[12px] font-semibold cursor-pointer" style={{ backgroundColor: inputMode === 'clock' ? 'var(--bg-card)' : 'transparent', color: inputMode === 'clock' ? 'var(--ink)' : 'var(--ink-muted)' }}>Relógio</button>
+              <button type="button" onClick={() => setInputMode('manual')} className="rounded-lg py-2 text-[12px] font-semibold cursor-pointer" style={{ backgroundColor: inputMode === 'manual' ? 'var(--bg-card)' : 'transparent', color: inputMode === 'manual' ? 'var(--ink)' : 'var(--ink-muted)' }}>Digitar</button>
+            </div>
+            {inputMode === 'clock' ? <>
+            <div className="mb-3 grid grid-cols-2 rounded-xl p-1" style={{ backgroundColor: 'var(--bg-subtle)' }}>
               <button type="button" onClick={() => setStep('hours')} className="rounded-lg py-2 text-[12px] font-semibold cursor-pointer" style={{ backgroundColor: step === 'hours' ? 'var(--bg-card)' : 'transparent', color: step === 'hours' ? 'var(--ink)' : 'var(--ink-muted)' }}>Horas</button>
               <button type="button" onClick={() => setStep('minutes')} className="rounded-lg py-2 text-[12px] font-semibold cursor-pointer" style={{ backgroundColor: step === 'minutes' ? 'var(--bg-card)' : 'transparent', color: step === 'minutes' ? 'var(--ink)' : 'var(--ink-muted)' }}>Minutos</button>
             </div>
@@ -69,12 +75,24 @@ export function TimePicker({ value, onChange, label, maxHour = 23 }: TimePickerP
                 );
               })}
             </svg>
-            <div className="mt-2 flex items-center justify-between gap-3">
-              <label className="flex items-center gap-2 text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-                Minutos exatos
-                <input type="number" min={0} max={59} value={safeMinutes} onChange={(event) => update(safeHours, Math.min(59, Math.max(0, Number(event.target.value) || 0)))}
-                  className="modal-control w-16 px-2 py-1.5 text-center font-mono-code text-[12px]" />
-              </label>
+            </> : (
+              <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-3 py-10">
+                <label className="space-y-1 text-[11px] font-semibold" style={{ color: 'var(--ink-muted)' }}>
+                  Horas
+                  <input type="number" inputMode="numeric" min={0} max={maxHour} value={safeHours}
+                    onChange={(event) => update(Math.min(maxHour, Math.max(0, Number(event.target.value) || 0)), safeMinutes)}
+                    className="modal-control text-center font-mono-code text-xl tabular-nums" />
+                </label>
+                <span className="pb-3 text-2xl font-semibold" style={{ color: 'var(--ink-muted)' }}>:</span>
+                <label className="space-y-1 text-[11px] font-semibold" style={{ color: 'var(--ink-muted)' }}>
+                  Minutos
+                  <input type="number" inputMode="numeric" min={0} max={59} value={safeMinutes}
+                    onChange={(event) => update(safeHours, Math.min(59, Math.max(0, Number(event.target.value) || 0)))}
+                    className="modal-control text-center font-mono-code text-xl tabular-nums" />
+                </label>
+              </div>
+            )}
+            <div className="mt-2 flex justify-end">
               <button type="button" onClick={() => setOpen(false)} className="rounded-full px-4 py-2 text-[12px] font-semibold cursor-pointer" style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}>Concluir</button>
             </div>
           </div>
