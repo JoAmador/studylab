@@ -5,6 +5,10 @@ import { useWorkspace } from '../../context/workspace';
 
 export function PlanningScreen() {
   const { setPlanGranularity, planGranularity, setPlanView, planView, setIsNewTaskOpen, setSelectedCalDay, selectedCalDay, completedTasks, tasks, completionPct, activeTasks, getSubjectStyle, toggleTask, toggleSubtask, setShowCompletedTasks, showCompletedTasks } = useWorkspace();
+  const now = new Date();
+  const selectedDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(selectedCalDay).padStart(2, '0')}`;
+  const visibleActiveTasks = activeTasks.filter((task) => !task.date || task.date === selectedDate);
+  const visibleCompletedTasks = completedTasks.filter((task) => !task.date || task.date === selectedDate);
   return (
     <motion.div
                 key="planning"
@@ -170,7 +174,7 @@ export function PlanningScreen() {
                       <div>
                         <h2 className="text-[16px] font-bold">{new Date(new Date().getFullYear(), new Date().getMonth(), selectedCalDay).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</h2>
                         <p className="text-[12px]" style={{ color: 'var(--ink-muted)' }}>
-                          {completedTasks.length} de {tasks.length} tarefas concluídas
+                          {visibleCompletedTasks.length} de {visibleActiveTasks.length + visibleCompletedTasks.length} tarefas concluídas
                         </p>
                       </div>
                       <div className="flex items-center gap-2.5 text-[12px]">
@@ -188,7 +192,7 @@ export function PlanningScreen() {
                           style={{ borderColor: 'var(--border-strong)' }}
                         />
 
-                        {activeTasks.map((task, idx) => {
+                        {visibleActiveTasks.map((task, idx) => {
                           const s = getSubjectStyle(task.subject);
                           const isCurrent = idx === 0;
                           return (
@@ -274,7 +278,7 @@ export function PlanningScreen() {
                       </div>
                     ) : (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {activeTasks.map((task) => {
+                        {visibleActiveTasks.map((task) => {
                           const s = getSubjectStyle(task.subject);
                           return (
                             <div
@@ -315,7 +319,7 @@ export function PlanningScreen() {
                       </button>
                       {showCompletedTasks && (
                         <div className="space-y-2 mt-2">
-                          {completedTasks.map((t) => (
+                          {visibleCompletedTasks.map((t) => (
                             <div
                               key={t.id}
                               onClick={() => toggleTask(t.id)}
