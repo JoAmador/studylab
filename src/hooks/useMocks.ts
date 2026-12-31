@@ -226,7 +226,7 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
       correct,
       total,
       pct,
-      delta: Number((pct - (doneMocks[0]?.pct || 65)).toFixed(1)),
+      delta: doneMocks.length ? Number((pct - doneMocks[0].pct).toFixed(1)) : undefined,
       durationMin,
       status: 'done',
       bySubject,
