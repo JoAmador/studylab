@@ -82,7 +82,7 @@ export function BankScreen() {
               { label: 'Dificuldade', value: difficultyFilter, set: setDifficultyFilter, options: ['Fácil', 'Média', 'Difícil'] },
               { label: 'Tag', value: tagFilter, set: setTagFilter, options: tags },
               { label: 'Fonte', value: sourceFilter, set: setSourceFilter, options: sources },
-            ].map((filter) => <label key={filter.label} className="space-y-1"><span className="block text-[10.5px] font-semibold" style={{ color: 'var(--ink-muted)' }}>{filter.label}</span><select value={filter.value} onChange={(event) => filter.set(event.target.value)} className="w-full rounded-xl border px-3 py-2.5 text-[11.5px] outline-none" style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)', color: 'var(--ink)' }}><option value="all">Todas</option>{filter.options.map((option, index) => <option key={option} value={option}>{filter.labels?.[index] || option}</option>)}</select></label>)}
+            ].map((filter) => <label key={filter.label} className="space-y-1"><span className="block text-[10.5px] font-semibold" style={{ color: 'var(--ink-muted)' }}>{filter.label}</span><select value={filter.value} onChange={(event) => filter.set(event.target.value)} className="w-full rounded-xl border px-3 py-2.5 text-[11.5px] outline-none" style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)', color: 'var(--ink)' }}><option value="all">Todas</option>{filter.options.map((option) => <option key={option} value={option}>{filter.label === 'Tipo' ? (option === 'flashcard' ? 'Flashcard' : 'Múltipla escolha') : option}</option>)}</select></label>)}
           </div>}
           <div className="flex justify-between items-center text-[10.5px]" style={{ color: 'var(--ink-muted)' }}><span>{filteredQuestions.length} resultado(s){hasFilters ? ' · filtros ativos' : ''}</span>{hasFilters && <button onClick={clearFilters} className="font-semibold" style={{ color: 'var(--accent)' }}>Limpar filtros</button>}</div>
         </section>}
@@ -93,6 +93,8 @@ export function BankScreen() {
             <p className="text-[13px] max-w-md mx-auto" style={{ color: 'var(--ink-muted)' }}>Cadastre ou importe questões para começar a montar revisões e simulados.</p>
             {subjects.length === 0 ? <button onClick={() => setScreen('subjects')} className="px-4 py-2 rounded-full border text-[12.5px] font-semibold cursor-pointer" style={{ borderColor: 'var(--border)' }}>Cadastrar matéria primeiro</button> : <button onClick={() => setIsNewQuestionOpen(true)} className="px-4 py-2 rounded-full text-[12.5px] font-semibold cursor-pointer" style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}>Criar primeira questão</button>}
           </div>
+        ) : filteredQuestions.length === 0 ? (
+          <div className="rounded-2xl border p-8 text-center" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}><p className="text-[13px] font-semibold">Nenhuma questão encontrada</p><p className="text-[11.5px] mt-1" style={{ color: 'var(--ink-muted)' }}>Altere os filtros ou limpe a busca.</p><button onClick={clearFilters} className="mt-3 text-[11.5px] font-semibold" style={{ color: 'var(--accent)' }}>Limpar filtros</button></div>
         ) : (
           <div className="space-y-3">
             {filteredQuestions.map((q) => (
