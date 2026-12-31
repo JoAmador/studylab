@@ -355,13 +355,13 @@ export function ErrorsScreen() {
                       </div>
 
                       <section className="space-y-2">
-                        <div className="text-[10px] font-bold tracking-wider uppercase" style={{ color: 'var(--ink-muted)' }}>O que preciso aprender</div>
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className="text-[19px] font-bold tracking-tight leading-snug">{activeSelectedError.title}</h3>
                           <span className="px-2 py-0.5 rounded-full text-[10px] font-medium" style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--ink-muted)' }}>
                             {activeSelectedError.tag}
                           </span>
                         </div>
+                        <div className="text-[10px] font-bold tracking-wider uppercase pt-1" style={{ color: 'var(--ink-muted)' }}>O que preciso aprender</div>
                         <p className="text-[13px] leading-relaxed whitespace-pre-wrap" style={{ color: 'var(--ink-secondary)' }}>
                           {activeSelectedError.note}
                         </p>
