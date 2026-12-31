@@ -5,7 +5,7 @@ import { ActionModal } from '../../components/modals/ActionModal';
 import { useWorkspace } from '../../context/workspace';
 
 export function SubjectsScreen() {
-  const { setIsNewSubjOpen, subjects, setSubjects, questions, setQuestions, tasks, setTasks, errors, setErrors, mocks, setMocks, removeTopicFromSubject, topicInputs, setTopicInputs, addTopicToSubject, removeSubject, notify } = useWorkspace();
+  const { setIsNewSubjOpen, subjects, setSubjects, questions, setQuestions, tasks, setTasks, errors, setErrors, mocks, setMocks, activeMock, setActiveMock, mockResult, setMockResult, removeTopicFromSubject, topicInputs, setTopicInputs, addTopicToSubject, removeSubject, notify } = useWorkspace();
   const [editingSubjectId, setEditingSubjectId] = useState<string | null>(null);
   const [deletingSubjectId, setDeletingSubjectId] = useState<string | null>(null);
   const [pendingTopic, setPendingTopic] = useState<{ subjectId: string; subjectName: string; topic: string } | null>(null);
@@ -26,6 +26,8 @@ export function SubjectsScreen() {
     setTasks((previous) => previous.map((task) => task.subject === oldName ? { ...task, subject: nextName } : task));
     setErrors((previous) => previous.map((item) => item.subject === oldName ? { ...item, subject: nextName } : item));
     setMocks((previous) => previous.map((mock) => ({ ...mock, bySubject: mock.bySubject.map((item) => item.subject === oldName ? { ...item, subject: nextName } : item) })));
+    setActiveMock((previous) => previous ? { ...previous, questions: previous.questions.map((question) => question.subject === oldName ? { ...question, subject: nextName } : question) } : null);
+    setMockResult((previous) => previous ? { ...previous, questions: previous.questions.map((question) => question.subject === oldName ? { ...question, subject: nextName } : question), bySubject: previous.bySubject.map((item) => item.subject === oldName ? { ...item, subject: nextName } : item) } : null);
     setEditingSubjectId(null);
     notify('Nome da matéria atualizado.');
   };
@@ -45,6 +47,8 @@ export function SubjectsScreen() {
     setTasks((previous) => previous.filter((task) => task.subject !== name));
     setErrors((previous) => previous.filter((item) => item.subject !== name));
     setMocks((previous) => previous.map((mock) => ({ ...mock, bySubject: mock.bySubject.filter((item) => item.subject !== name) })));
+    setActiveMock((previous) => previous ? { ...previous, questions: previous.questions.filter((question) => question.subject !== name) } : null);
+    setMockResult((previous) => previous ? { ...previous, questions: previous.questions.filter((question) => question.subject !== name), bySubject: previous.bySubject.filter((item) => item.subject !== name) } : null);
     setDeletingSubjectId(null);
     notify('Matéria e dados associados removidos.');
   };
