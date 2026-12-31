@@ -81,6 +81,7 @@ export interface Question {
   correct: number;
   rationale: string;
   source?: string;
+  tags?: string[];
 }
 
 export interface ErrorNote {
