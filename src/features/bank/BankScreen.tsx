@@ -125,7 +125,7 @@ export function BankScreen() {
         ) : filteredQuestions.length === 0 ? (
           <div className="rounded-2xl border p-8 text-center" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}><p className="text-[13px] font-semibold">Nenhuma questão encontrada</p><p className="text-[11.5px] mt-1" style={{ color: 'var(--ink-muted)' }}>Altere os filtros ou limpe a busca.</p><button onClick={clearFilters} className="mt-3 text-[11.5px] font-semibold" style={{ color: 'var(--accent)' }}>Limpar filtros</button></div>
         ) : (
-          <div className="rounded-2xl border overflow-hidden divide-y" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)', '--tw-divide-opacity': '1' } as React.CSSProperties}>
+          <div className="rounded-2xl border overflow-hidden divide-y" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
             {paginatedQuestions.map((q) => {
               const subjectStyle = subjects.find((subject) => subject.name === q.subject);
               return (
