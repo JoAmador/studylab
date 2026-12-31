@@ -116,9 +116,9 @@ export function ErrorsScreen() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+                <div className="grid grid-cols-1 xl:grid-cols-12 gap-3 xl:gap-4 items-start">
                   <div
-                    className="xl:col-span-3 rounded-2xl border p-4 space-y-5"
+                    className="xl:col-span-3 rounded-2xl border p-3.5 sm:p-4 space-y-4 h-fit"
                     style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
                   >
                     <div className="space-y-1">
@@ -130,7 +130,7 @@ export function ErrorsScreen() {
                         <button
                           key={f.id}
                           onClick={() => setErrorTab(f.id as 'Todas' | 'Hoje' | 'Agendadas')}
-                          className="w-full px-3 py-2 rounded-xl text-[12.5px] flex items-center justify-between cursor-pointer"
+                          className="w-full px-3 py-2.5 rounded-lg text-[12px] flex items-center justify-between cursor-pointer transition-colors"
                           style={{
                             backgroundColor: errorTab === f.id ? 'var(--bg-subtle)' : 'transparent',
                             fontWeight: errorTab === f.id ? 600 : 500,
@@ -180,7 +180,7 @@ export function ErrorsScreen() {
                     </div>
                   </div>
 
-                  <div className="xl:col-span-5 space-y-4">
+                  <div className="xl:col-span-5 space-y-3">
                     <div className="grid grid-cols-3 gap-2">
                       <div className="rounded-2xl border p-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
                         <div className="text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>Total de erros</div>
@@ -197,10 +197,10 @@ export function ErrorsScreen() {
                     </div>
 
                     <div
-                      className="rounded-2xl border overflow-hidden"
+                      className="rounded-xl border overflow-hidden"
                       style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
                     >
-                      <div className="px-4 py-3 border-b flex items-center justify-between gap-3 text-[13px] font-bold" style={{ borderColor: 'var(--border)' }}>
+                      <div className="px-4 py-3.5 border-b flex items-center justify-between gap-3 text-[12.5px] font-bold" style={{ borderColor: 'var(--border)' }}>
                         <span>Anotações ({annotationFilteredErrors.length})</span>
                         <select
                           aria-label="Filtrar anotações por revisão"
@@ -226,7 +226,7 @@ export function ErrorsScreen() {
                             <button
                               key={e.id}
                               onClick={() => setSelectedErrorId(e.id)}
-                              className="w-full text-left px-4 py-3.5 flex items-start justify-between gap-2 cursor-pointer transition-colors"
+                              className="w-full text-left px-4 py-3 flex items-start justify-between gap-3 cursor-pointer transition-colors hover:bg-[var(--bg-subtle)]"
                               style={{ backgroundColor: active ? 'var(--bg-subtle)' : 'transparent', borderBottom: index < visibleErrors.length - 1 ? '1px solid var(--border)' : 'none' }}
                             >
                               <div className="min-w-0">
@@ -239,7 +239,7 @@ export function ErrorsScreen() {
                                 </div>
                               </div>
                               <span
-                                className="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold shrink-0"
+                                className="px-2 py-1 rounded-full text-[10px] font-semibold shrink-0"
                                 style={{
                                   backgroundColor: e.dueToday ? 'var(--bg-hover)' : 'transparent',
                                   color: e.dueToday ? 'var(--ink)' : 'var(--ink-muted)',
@@ -283,7 +283,7 @@ export function ErrorsScreen() {
 
                   {activeSelectedError && (
                     <div
-                      className="xl:col-span-4 rounded-2xl border p-5 space-y-5 min-w-0"
+                      className="xl:col-span-4 rounded-2xl border p-4 sm:p-5 space-y-5 min-w-0"
                       style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
                     >
                       <div className="flex items-start justify-between gap-3">
