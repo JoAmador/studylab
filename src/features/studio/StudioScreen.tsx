@@ -45,8 +45,14 @@ export function StudioScreen() {
                   </div>
 
                   <p className="text-[16px] leading-relaxed font-medium">{currentQuestion.statement}</p>
+                  {currentQuestion.type === 'flashcard' && !revealed && (
+                    <button onClick={() => setRevealed(true)} className="w-full rounded-xl border p-4 text-[13px] font-semibold cursor-pointer" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-subtle)' }}>Revelar resposta</button>
+                  )}
+                  {currentQuestion.type === 'flashcard' && revealed && (
+                    <div className="rounded-xl border p-4 text-[14px] leading-relaxed whitespace-pre-wrap" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-subtle)' }}>{currentQuestion.rationale}</div>
+                  )}
 
-                  <div className="space-y-2">
+                  <div className={currentQuestion.type === 'flashcard' ? 'hidden' : 'space-y-2'}>
                     {currentQuestion.options.map((opt, idx) => {
                       const right = idx === currentQuestion.correct;
                       const picked = selectedOpt === idx;
@@ -73,7 +79,7 @@ export function StudioScreen() {
                   {revealed && (
                     <div className="pt-4 border-t space-y-4" style={{ borderColor: 'var(--border)' }}>
                       <p className="text-[13px] leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
-                        <strong>Gabarito comentado:</strong> {currentQuestion.rationale}
+                        {currentQuestion.type !== 'flashcard' && <><strong>Gabarito comentado:</strong> {currentQuestion.rationale}</>}
                       </p>
                       <div className="grid grid-cols-4 gap-2">
                         {[
