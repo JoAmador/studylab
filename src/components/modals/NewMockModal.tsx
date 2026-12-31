@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useWorkspace } from '../../context/workspace';
 
 export function NewMockModal() {
-  const { isNewMockOpen, setIsNewMockOpen, addMockRun, newMockTitle, setNewMockTitle, newMockCorrect, setNewMockCorrect, newMockTotal, setNewMockTotal, newMockDuration, setNewMockDuration } = useWorkspace();
+  const { isNewMockOpen, setIsNewMockOpen, addMockRun, newMockTitle, setNewMockTitle, newMockCorrect, setNewMockCorrect, newMockTotal, setNewMockTotal, newMockDuration, setNewMockDuration, newMockCategory, setNewMockCategory, newMockBanca, setNewMockBanca } = useWorkspace();
   return (
     <AnimatePresence>
         {isNewMockOpen && (
@@ -18,6 +18,19 @@ export function NewMockModal() {
               style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
             >
               <h3 className="text-[16px] font-bold">Registrar resultado</h3>
+              <label className="block text-[11.5px] font-semibold">
+                Tipo de prova
+                <select value={newMockCategory} onChange={(e) => setNewMockCategory(e.target.value as typeof newMockCategory)} className="w-full mt-1 px-3 py-2 rounded-xl border bg-transparent text-[13px]" style={{ borderColor: 'var(--border)' }}>
+                  <option value="ENEM">ENEM</option>
+                  <option value="ENARE">ENARE</option>
+                  <option value="Residência">Residência</option>
+                  <option value="Outro">Outro</option>
+                </select>
+              </label>
+              <label className="block text-[11.5px] font-semibold">
+                Banca / instituição (opcional)
+                <input value={newMockBanca} onChange={(e) => setNewMockBanca(e.target.value)} placeholder="Ex.: FGV, Cebraspe, UFRN" className="w-full mt-1 px-3 py-2 rounded-xl border bg-transparent text-[13px]" style={{ borderColor: 'var(--border)' }} />
+              </label>
               <label className="block text-[11.5px] font-semibold">
                 Título
                 <input value={newMockTitle} onChange={(e) => setNewMockTitle(e.target.value)} autoFocus
