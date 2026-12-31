@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Search, Plus, ChevronLeft, ChevronRight, CheckCircle2 } from 'lucide-react';
+import { Search, Plus, ChevronLeft, ChevronRight, ChevronDown, CheckCircle2 } from 'lucide-react';
 import { useWorkspace } from '../../context/workspace';
 
 export function ErrorsScreen() {
   const [annotationPage, setAnnotationPage] = useState(1);
   const [annotationReviewFilter, setAnnotationReviewFilter] = useState<'Todas' | 'Revisadas' | 'Pendentes'>('Todas');
+  const [relatedErrorsExpanded, setRelatedErrorsExpanded] = useState(false);
   const annotationsPerPage = 10;
   const { setScreen, errorSearch, setErrorSearch, setIsNewErrorOpen, errors, setErrorTab, errorTab, setErrorSubjectFilter, errorSubjectFilter, subjects, filteredErrors, getSubjectStyle, selectedError, setSelectedErrorId, otherErrorsSameSubject, setErrors, notify } = useWorkspace();
   const reviewedErrorsCount = errors.filter((error) => error.reviewed).length;
@@ -23,6 +24,16 @@ export function ErrorsScreen() {
     currentAnnotationPage * annotationsPerPage,
   );
   useEffect(() => { setAnnotationPage(1); }, [errorTab, errorSubjectFilter, errorSearch, annotationReviewFilter]);
+  useEffect(() => { setRelatedErrorsExpanded(false); }, [activeSelectedError?.id]);
+  const relatedErrors = [...otherErrorsSameSubject].sort((a, b) => Number(a.reviewed) - Number(b.reviewed));
+  const visibleRelatedErrors = relatedErrorsExpanded ? relatedErrors : relatedErrors.slice(0, 3);
+  const openAllErrorsFromSubject = () => {
+    setErrorTab('Todas');
+    setErrorSubjectFilter(activeSelectedError?.subject ?? 'Todas');
+    setErrorSearch('');
+    setAnnotationReviewFilter('Todas');
+    setAnnotationPage(1);
+  };
   if (errors.length === 0) {
     return (
       <motion.div className="max-w-6xl mx-auto rounded-2xl border p-10 text-center space-y-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
@@ -328,18 +339,50 @@ export function ErrorsScreen() {
 
                       {otherErrorsSameSubject.length > 0 && (
                         <div className="pt-2 space-y-2">
-                          <div className="text-[12px] font-bold">Outras em {activeSelectedError.subject}</div>
-                          {otherErrorsSameSubject.map((oe) => (
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="text-[12px] font-bold">Outras em {activeSelectedError.subject}</div>
+                            <span className="text-[10.5px] tabular-nums shrink-0" style={{ color: 'var(--ink-muted)' }}>
+                              {relatedErrors.length} {relatedErrors.length === 1 ? 'questão' : 'questões'}
+                            </span>
+                          </div>
+                          <div className={relatedErrorsExpanded ? 'max-h-56 overflow-y-auto overscroll-contain pr-1 space-y-1.5' : 'space-y-1.5'}>
+                            {visibleRelatedErrors.map((oe) => (
+                              <button
+                                key={oe.id}
+                                onClick={() => setSelectedErrorId(oe.id)}
+                                className="w-full text-left p-2.5 rounded-xl border flex items-center justify-between gap-2 text-[12px] cursor-pointer transition-colors"
+                                style={{ borderColor: 'var(--border)', backgroundColor: 'transparent' }}
+                              >
+                                <span className="font-medium truncate min-w-0">{oe.title}</span>
+                                <span
+                                  className="text-[10.5px] shrink-0"
+                                  style={{ color: oe.reviewed ? 'var(--ok-ink)' : 'var(--ink-muted)' }}
+                                >
+                                  {oe.reviewed ? 'Revisado' : oe.dueToday ? 'Revisar hoje' : oe.scheduledLabel}
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+                          {relatedErrors.length > 3 && (
                             <button
-                              key={oe.id}
-                              onClick={() => setSelectedErrorId(oe.id)}
-                              className="w-full text-left p-2.5 rounded-xl border flex items-center justify-between text-[12px] cursor-pointer"
-                              style={{ borderColor: 'var(--border)' }}
+                              type="button"
+                              onClick={() => setRelatedErrorsExpanded((expanded) => !expanded)}
+                              aria-expanded={relatedErrorsExpanded}
+                              className="w-full inline-flex items-center justify-center gap-1 py-1 text-[11.5px] font-semibold cursor-pointer"
+                              style={{ color: 'var(--ink-secondary)' }}
                             >
-                              <span className="font-medium truncate">{oe.title}</span>
-                              <span className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>{oe.scheduledLabel}</span>
+                              {relatedErrorsExpanded ? 'Mostrar menos' : `Ver todas as ${relatedErrors.length} questões`}
+                              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${relatedErrorsExpanded ? 'rotate-180' : ''}`} />
                             </button>
-                          ))}
+                          )}
+                          <button
+                            type="button"
+                            onClick={openAllErrorsFromSubject}
+                            className="w-full text-left text-[11.5px] font-semibold pt-1 cursor-pointer hover:underline"
+                            style={{ color: 'var(--accent)' }}
+                          >
+                            Abrir todas na lista central <ChevronRight className="inline w-3.5 h-3.5" />
+                          </button>
                         </div>
                       )}
 
