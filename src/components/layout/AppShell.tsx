@@ -25,6 +25,14 @@ const BankScreen = lazy(() => import('../../features/bank/BankScreen').then((mod
 const ImportScreen = lazy(() => import('../../features/import/ImportScreen').then((module) => ({ default: module.ImportScreen })));
 const SettingsScreen = lazy(() => import('../../features/settings/SettingsScreen').then((module) => ({ default: module.SettingsScreen })));
 
+function ScreenLoading() {
+  return (
+    <div className="max-w-6xl mx-auto rounded-2xl border p-8 text-center text-[13px]" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--ink-muted)' }}>
+      Carregando tela...
+    </div>
+  );
+}
+
 export function AppShell() {
   const { sidebarOpen, setSidebarOpen, screen } = useWorkspace();
   return (
@@ -49,27 +57,18 @@ export function AppShell() {
 
         <div className="flex-1 p-5 sm:p-7 max-w-6xl w-full mx-auto">
           <AnimatePresence mode="wait">
-            <Suspense
-              fallback={
-                <div className="max-w-6xl mx-auto rounded-2xl border p-8 text-center text-[13px]" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--ink-muted)' }}>
-                  Carregando tela...
-                </div>
-              }
-            >
-              {screen === 'planning' && <PlanningScreen />}
-              {screen === 'mocks' && <MocksScreen />}
-              {screen === 'mock-runner' && <MockRunnerScreen />}
-              {screen === 'mock-result' && <MockResultScreen />}
-              {screen === 'errors' && <ErrorsScreen />}
-              {screen === 'subjects' && <SubjectsScreen />}
-              {screen === 'studio' && <StudioScreen />}
-              {screen === 'stats' && <StatsScreen />}
-              {screen === 'bank' && <BankScreen />}
-              {screen === 'import' && <ImportScreen />}
-              {screen === 'settings' && <SettingsScreen />}
-            </Suspense>
-          </AnimatePresence>
-        </div>
+            {screen === 'planning' && <Suspense key="planning" fallback={<ScreenLoading />}><PlanningScreen /></Suspense>}
+            {screen === 'mocks' && <Suspense key="mocks" fallback={<ScreenLoading />}><MocksScreen /></Suspense>}
+            {screen === 'mock-runner' && <Suspense key="mock-runner" fallback={<ScreenLoading />}><MockRunnerScreen /></Suspense>}
+            {screen === 'mock-result' && <Suspense key="mock-result" fallback={<ScreenLoading />}><MockResultScreen /></Suspense>}
+            {screen === 'errors' && <Suspense key="errors" fallback={<ScreenLoading />}><ErrorsScreen /></Suspense>}
+            {screen === 'subjects' && <Suspense key="subjects" fallback={<ScreenLoading />}><SubjectsScreen /></Suspense>}
+            {screen === 'studio' && <Suspense key="studio" fallback={<ScreenLoading />}><StudioScreen /></Suspense>}
+            {screen === 'stats' && <Suspense key="stats" fallback={<ScreenLoading />}><StatsScreen /></Suspense>}
+            {screen === 'bank' && <Suspense key="bank" fallback={<ScreenLoading />}><BankScreen /></Suspense>}
+            {screen === 'import' && <Suspense key="import" fallback={<ScreenLoading />}><ImportScreen /></Suspense>}
+            {screen === 'settings' && <Suspense key="settings" fallback={<ScreenLoading />}><SettingsScreen /></Suspense>}
+          </AnimatePresence>       </div>
       </main>
 
       <BuildMockModal />
