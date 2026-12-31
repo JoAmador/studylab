@@ -203,7 +203,7 @@ export function PlanningScreen() {
             <div className="space-y-3">
               {visibleActive.map((task) => {
                 const subject = getSubjectStyle(task.subject);
-                return <article key={task.id} className="rounded-2xl border p-4" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)', borderLeft: `3px solid ${subject.color}` }}>
+                return <article key={task.id} className="rounded-2xl border p-4" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
                   <div className="flex items-start gap-3">
                     <button onClick={() => toggleTask(task.id)} aria-label="Concluir tarefa" className="mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 cursor-pointer" style={{ borderColor: 'var(--border-strong)' }} />
                     <div className="min-w-0 flex-1">
