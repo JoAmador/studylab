@@ -28,8 +28,15 @@ export function useErrors({ getSubjectStyle, notify }: Pick<ReturnType<typeof us
       if (errorSubjectFilter !== 'Todas' && e.subject !== errorSubjectFilter) return false;
       if (
         errorSearch.trim() &&
-        !e.title.toLowerCase().includes(errorSearch.toLowerCase()) &&
-        !e.subject.toLowerCase().includes(errorSearch.toLowerCase())
+        ![
+          e.title,
+          e.subject,
+          e.topic,
+          e.refLabel,
+          e.tag,
+          e.note,
+          e.whereIMissed,
+        ].some((value) => value.toLowerCase().includes(errorSearch.trim().toLowerCase()))
       ) {
         return false;
       }
@@ -37,7 +44,7 @@ export function useErrors({ getSubjectStyle, notify }: Pick<ReturnType<typeof us
     });
   }, [errors, errorTab, errorSubjectFilter, errorSearch]);
   const selectedError = useMemo(
-    () => errors.find((e) => e.id === selectedErrorId) || filteredErrors[0] || errors[0],
+    () => filteredErrors.find((e) => e.id === selectedErrorId) || filteredErrors[0] || null,
     [errors, selectedErrorId, filteredErrors]
   );
   const otherErrorsSameSubject = useMemo(
