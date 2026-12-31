@@ -183,7 +183,7 @@ export function PlanningScreen() {
                         <div className="w-24 h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--bg-subtle)' }}>
                           <div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: `${visibleCompletionPct}%` }} />
                         </div>
-                        <span className="font-mono-code font-semibold tabular-nums">{completionPct}%</span>
+                        <span className="font-mono-code font-semibold tabular-nums">{visibleCompletionPct}%</span>
                       </div>
                     </div>
 
