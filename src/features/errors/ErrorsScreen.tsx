@@ -210,7 +210,7 @@ export function ErrorsScreen() {
                           </p>
                         ) : visibleErrors.map((e, index) => {
                           const s = getSubjectStyle(e.subject);
-                          const active = selectedError?.id === e.id;
+                          const active = activeSelectedError?.id === e.id;
                           return (
                             <button
                               key={e.id}
