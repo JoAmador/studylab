@@ -4,7 +4,7 @@ import { CALENDAR_CELLS, INITIAL_PENDING } from '../../data/initialData';
 import { useWorkspace } from '../../context/workspace';
 
 export function PlanningScreen() {
-  const { setPlanGranularity, planGranularity, setPlanView, planView, setIsNewTaskOpen, setSelectedCalDay, selectedCalDay, completedTasks, tasks, completionPct, activeTasks, getSubjectStyle, toggleTask, toggleSubtask, setShowCompletedTasks, showCompletedTasks } = useWorkspace();
+  const { setPlanGranularity, planGranularity, setPlanView, planView, setIsNewTaskOpen, setSelectedCalDay, selectedCalDay, completedTasks, tasks, completionPct, activeTasks, getSubjectStyle, setNewTaskDate, toggleTask, toggleSubtask, setShowCompletedTasks, showCompletedTasks } = useWorkspace();
   const now = new Date();
   const selectedDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(selectedCalDay).padStart(2, '0')}`;
   const visibleActiveTasks = activeTasks.filter((task) => !task.date || task.date === selectedDate);
@@ -61,7 +61,7 @@ export function PlanningScreen() {
                     </div>
 
                     <button
-                      onClick={() => setIsNewTaskOpen(true)}
+                      onClick={() => { setNewTaskDate(selectedDate); setIsNewTaskOpen(true); }}
                       className="px-4 py-2 rounded-full text-[12.5px] font-semibold flex items-center gap-1.5 cursor-pointer"
                       style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}
                     >
@@ -313,7 +313,7 @@ export function PlanningScreen() {
                       >
                         <span className="flex items-center gap-2">
                           <Check className="w-4 h-4 text-emerald-600" />
-                          Concluídas ({completedTasks.length} tarefas)
+                          Concluídas ({visibleCompletedTasks.length} tarefas)
                         </span>
                         <ChevronDown className={`w-4 h-4 transition-transform ${showCompletedTasks ? 'rotate-180' : ''}`} />
                       </button>
