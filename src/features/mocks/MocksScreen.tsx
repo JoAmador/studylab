@@ -7,7 +7,7 @@ export function MocksScreen() {
   const { setScreen, setIsNewMockOpen, setIsBuildMockOpen, setMockPhaseFilter, mockPhaseFilter, avgMockPct, doneMocks, totalMockMinutes, selectedMock, mocks, setSelectedMockId, questions } = useWorkspace();
   if (!selectedMock) {
     return (
-      <motion.div className="max-w-3xl mx-auto rounded-2xl border p-10 text-center space-y-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+      <motion.div className="max-w-5xl mx-auto rounded-2xl border p-10 text-center space-y-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
         <h1 className="text-[22px] font-bold">Nenhum simulado registrado</h1>
         <p className="text-[13px]" style={{ color: 'var(--ink-muted)' }}>{questions.length === 0 ? 'Cadastre questões no banco para montar seu primeiro simulado.' : 'Seu banco já tem questões. Você pode montar o primeiro simulado.'}</p>
         {questions.length === 0 ? (
