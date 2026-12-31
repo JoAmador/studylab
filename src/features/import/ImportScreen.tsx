@@ -41,13 +41,18 @@ function readOptions(row: RawRow): string[] {
 function parseQuestion(row: RawRow, rowNumber: number): ImportRow {
   const subject = asText(getValue(row, ['subject', 'materia', 'disciplina']));
   const topic = asText(getValue(row, ['topic', 'topico', 'assunto', 'tema']));
-  const statement = asText(getValue(row, ['statement', 'enunciado', 'question', 'pergunta']));
+  const rawType = normalizeKey(asText(getValue(row, ['type', 'tipo', 'format', 'formato', 'questiontype', 'tipodequestao'])));
+  const front = asText(getValue(row, ['front', 'frente', 'statement', 'enunciado', 'question', 'pergunta']));
+  const back = asText(getValue(row, ['back', 'verso', 'answer', 'resposta', 'resposta curta']));
+  const isFlashcard = ['flashcard', 'card', 'cartao', 'fichadeestudo'].includes(rawType) ||
+    (Boolean(getValue(row, ['front', 'frente'])) && Boolean(getValue(row, ['back', 'verso'])));
+  const statement = front;
   const options = readOptions(row);
-  const rawCorrect = getValue(row, ['correct', 'answer', 'gabarito', 'respostacorreta']);
+  const rawCorrect = getValue(row, ['correct', 'gabarito', 'respostacorreta']);
   const correctText = asText(rawCorrect).toUpperCase();
   let correct = -1;
   if (/^[A-E]$/.test(correctText)) correct = correctText.charCodeAt(0) - 65;
-  else if (/^\d+$/.test(correctText)) {
+  else if (/^\\d+$/.test(correctText)) {
     const numeric = Number(correctText);
     correct = numeric >= 1 && numeric <= options.length ? numeric - 1 : numeric;
   } else if (rawCorrect != null) {
@@ -55,18 +60,21 @@ function parseQuestion(row: RawRow, rowNumber: number): ImportRow {
   }
   const rawDifficulty = normalizeKey(asText(getValue(row, ['difficulty', 'dificuldade'])));
   const difficulty: Question['difficulty'] = rawDifficulty === 'facil' ? 'Fácil' : rawDifficulty === 'dificil' ? 'Difícil' : 'Média';
-  const rationale = asText(getValue(row, ['rationale', 'explanation', 'explicacao', 'comentario', 'justificativa']));
+  const rationale = isFlashcard ? back : asText(getValue(row, ['rationale', 'explanation', 'explicacao', 'comentario', 'justificativa']));
   const source = asText(getValue(row, ['source', 'fonte', 'referencia', 'material']));
   const errors: string[] = [];
   if (!subject) errors.push('Matéria não informada.');
   if (!topic) errors.push('Assunto não informado.');
-  if (!statement) errors.push('Enunciado não informado.');
-  if (options.length < 2 || options.length > 5) errors.push('A questão precisa ter de 2 a 5 alternativas.');
-  if (correct < 0 || correct >= options.length) errors.push('Gabarito inválido. Use A–E ou o número da alternativa (1–5).');
+  if (!statement) errors.push(isFlashcard ? 'Frente do flashcard não informada.' : 'Enunciado não informado.');
+  if (isFlashcard && !back) errors.push('Verso/resposta do flashcard não informado.');
+  if (!isFlashcard && (options.length < 2 || options.length > 5)) errors.push('A questão precisa ter de 2 a 5 alternativas.');
+  if (!isFlashcard && (correct < 0 || correct >= options.length)) errors.push('Gabarito inválido. Use A–E ou o número da alternativa (1–5).');
   return {
     rowNumber,
     question: errors.length ? null : {
-      subject, topic, statement, options, correct, difficulty,
+      type: isFlashcard ? 'flashcard' : 'multiple-choice',
+      subject, topic, statement, options: isFlashcard ? [] : options,
+      correct: isFlashcard ? -1 : correct, difficulty,
       retrievability: 100, stability: 'Nova', rationale,
       ...(source ? { source } : {}),
     },
@@ -79,21 +87,34 @@ function parseFileRows(rows: RawRow[]): ImportRow[] {
 }
 
 const CSV_TEMPLATE = [
-  'materia,assunto,enunciado,alternativa_a,alternativa_b,alternativa_c,alternativa_d,alternativa_e,gabarito,dificuldade,explicacao,fonte',
-  '"Nutrição","Bioquímica","Qual é a principal função da insulina?","Aumentar a glicemia","Reduzir a glicemia","Estimular a lipólise","","","B","Fácil","A insulina favorece a captação de glicose.","Exemplo"',
-].join('\n');
+  'tipo,materia,assunto,frente,verso,enunciado,alternativa_a,alternativa_b,alternativa_c,alternativa_d,gabarito,dificuldade,explicacao,fonte',
+  '"flashcard","Nutrição","Bioquímica","Qual é a função da insulina?","Favorece a captação de glicose pelas células.","","","","","","","Fácil","","Exemplo"',
+  '"multipla_escolha","Nutrição","Bioquímica","","","Qual é a principal função da insulina?","Aumentar a glicemia","Reduzir a glicemia","Estimular a lipólise","","B","Fácil","A insulina favorece a captação de glicose.","Exemplo"',
+].join('\\n');
 
 const JSON_TEMPLATE = JSON.stringify({
-  questions: [{
-    subject: 'Nutrição',
-    topic: 'Bioquímica',
-    statement: 'Qual é a principal função da insulina?',
-    options: ['Aumentar a glicemia', 'Reduzir a glicemia', 'Estimular a lipólise'],
-    correct: 'B',
-    difficulty: 'Fácil',
-    rationale: 'A insulina favorece a captação de glicose.',
-    source: 'Exemplo',
-  }],
+  questions: [
+    {
+      type: 'flashcard',
+      subject: 'Nutrição',
+      topic: 'Bioquímica',
+      front: 'Qual é a função da insulina?',
+      back: 'Favorece a captação de glicose pelas células.',
+      difficulty: 'Fácil',
+      source: 'Exemplo',
+    },
+    {
+      type: 'multiple-choice',
+      subject: 'Nutrição',
+      topic: 'Bioquímica',
+      statement: 'Qual é a principal função da insulina?',
+      options: ['Aumentar a glicemia', 'Reduzir a glicemia', 'Estimular a lipólise'],
+      correct: 'B',
+      difficulty: 'Fácil',
+      rationale: 'A insulina favorece a captação de glicose.',
+      source: 'Exemplo',
+    },
+  ],
 }, null, 2);
 
 function downloadTemplate(name: string, content: string, mime: string) {
@@ -207,7 +228,7 @@ export function ImportScreen() {
     <motion.div key="import" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="max-w-5xl mx-auto space-y-6">
       <header>
         <h1 className="text-[28px] font-bold tracking-tight">Importar questões</h1>
-        <p className="text-[13px] mt-1" style={{ color: 'var(--ink-muted)' }}>Adicione várias questões de uma vez usando arquivos JSON, CSV ou Excel.</p>
+        <p className="text-[13px] mt-1" style={{ color: 'var(--ink-muted)' }}>Importe múltipla escolha e flashcards usando arquivos JSON, CSV ou Excel.</p>
       </header>
 
       <section className="rounded-2xl border p-5 sm:p-6 space-y-4" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
@@ -253,7 +274,7 @@ export function ImportScreen() {
                 <div className="min-w-0 flex-1 space-y-1">
                   <p className="text-[11px] font-semibold" style={{ color: 'var(--ink-muted)' }}>Linha {row.rowNumber}{row.question ? ` · ${row.question.subject} / ${row.question.topic}` : ''}</p>
                   <p className="text-[12.5px] font-medium">{row.question?.statement || row.errors.join(' ')}</p>
-                  {row.question && <p className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>{row.question.options.length} alternativas · Gabarito {String.fromCharCode(65 + row.question.correct)} · {row.question.difficulty}</p>}
+                  {row.question && <p className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>{row.question.type === 'flashcard' ? 'Flashcard' : `${row.question.options.length} alternativas · Gabarito ${String.fromCharCode(65 + row.question.correct)}`} · {row.question.difficulty}</p>}
                 </div>
               </article>
             ))}
@@ -273,7 +294,7 @@ export function ImportScreen() {
           <div className="flex gap-2"><FileSpreadsheet className="w-4 h-4 shrink-0" style={{ color: 'var(--ink-muted)' }} /><p><strong>CSV</strong><br /><span style={{ color: 'var(--ink-muted)' }}>Uma questão por linha, com cabeçalhos na primeira linha.</span></p></div>
           <div className="flex gap-2"><FileSpreadsheet className="w-4 h-4 shrink-0" style={{ color: 'var(--ink-muted)' }} /><p><strong>Excel</strong><br /><span style={{ color: 'var(--ink-muted)' }}>Uma questão por linha na primeira aba da planilha.</span></p></div>
         </div>
-        <p className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>Campos obrigatórios: matéria, assunto, enunciado, 2 a 5 alternativas e gabarito. Matérias e assuntos ausentes serão criados automaticamente ao confirmar.</p>
+        <p className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>Múltipla escolha: matéria, assunto, enunciado, 2 a 5 alternativas e gabarito. Flashcard: matéria, assunto, frente e verso. Tipo pode ser 'multiple-choice' ou 'flashcard'. Matérias e assuntos ausentes são criados ao confirmar.</p>
       </section>
     </motion.div>
   );
