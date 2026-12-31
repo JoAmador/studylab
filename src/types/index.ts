@@ -14,6 +14,7 @@ export type ScreenId =
   | 'studio'
   | 'stats'
   | 'bank'
+  | 'import'
   | 'settings';
 
 export interface Subject {
