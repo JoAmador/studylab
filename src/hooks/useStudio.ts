@@ -4,6 +4,7 @@ import { getFSRSDueAt, scheduleFSRSReview } from '../lib/fsrs';
 import { getLocalDateKey } from '../domain/metrics';
 import { readSaved } from '../utils/storage';
 import type { useSubjects } from './useSubjects';
+import { createId } from '../utils/createId';
 
 export function useStudio({ questions, setQuestions, fsrsRetention }: Pick<ReturnType<typeof useSubjects>, 'questions' | 'setQuestions'> & { fsrsRetention: number }) {
   // Revisões FSRS (Estúdio)
@@ -29,7 +30,7 @@ export function useStudio({ questions, setQuestions, fsrsRetention }: Pick<Retur
     const grade = correct ? requestedGrade : 'Again';
     const scheduled = scheduleFSRSReview(currentQuestion.fsrsCard, grade, now, fsrsRetention);
     const item: ReviewHistory = {
-      id: `REV-${now.getTime()}-${currentQuestion.id}`, questionId: currentQuestion.id,
+      id: createId('REV'), questionId: currentQuestion.id,
       subject: currentQuestion.subject, topic: currentQuestion.topic, reviewedAt: now.toISOString(),
       correct, grade, source: 'review', userAnswer: selectedOpt ?? undefined,
       dueBefore: currentQuestion.fsrsCard?.due, dueAfter: scheduled.dueAt,
