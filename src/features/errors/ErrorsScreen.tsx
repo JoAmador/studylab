@@ -161,7 +161,7 @@ export function ErrorsScreen() {
                         <span>Anotações ({filteredErrors.length})</span>
                         <span className="text-[11.5px] font-normal" style={{ color: 'var(--ink-muted)' }}>Mais recentes</span>
                       </div>
-                      <div className="divide-y" style={{ borderColor: 'var(--border)' }}>
+                      <div className="divide-y" style={{ borderColor: 'var(--border)', ['--tw-divide-color' as string]: 'var(--border)' }}>
                         {visibleErrors.map((e) => {
                           const s = getSubjectStyle(e.subject);
                           const active = selectedError?.id === e.id;
