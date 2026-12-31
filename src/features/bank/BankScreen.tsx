@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { BookOpen, Plus, Trash2, Layers3 } from 'lucide-react';
+import { BookOpen, Plus, Trash2, Layers3, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useWorkspace } from '../../context/workspace';
 import { ActionModal } from '../../components/modals/ActionModal';
 
@@ -9,6 +9,26 @@ export function BankScreen() {
   const [manageOpen, setManageOpen] = useState(false);
   const [selectedGroups, setSelectedGroups] = useState<string[]>([]);
   const [questionToDelete, setQuestionToDelete] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [subjectFilter, setSubjectFilter] = useState('all');
+  const [topicFilter, setTopicFilter] = useState('all');
+  const [typeFilter, setTypeFilter] = useState('all');
+  const [difficultyFilter, setDifficultyFilter] = useState('all');
+  const [tagFilter, setTagFilter] = useState('all');
+  const [sourceFilter, setSourceFilter] = useState('all');
+  const [filtersOpen, setFiltersOpen] = useState(true);
+  const topics = useMemo(() => [...new Set(questions.map((q) => q.topic).filter(Boolean))].sort(), [questions]);
+  const tags = useMemo(() => [...new Set(questions.flatMap((q) => q.tags || []))].sort(), [questions]);
+  const sources = useMemo(() => [...new Set(questions.map((q) => q.source).filter((v): v is string => Boolean(v)))].sort(), [questions]);
+  const filteredQuestions = useMemo(() => {
+    const term = search.trim().toLocaleLowerCase('pt-BR');
+    return questions.filter((q) => {
+      const text = [q.id, q.statement, q.subject, q.topic, q.rationale, q.source, ...(q.options || []), ...(q.tags || [])].join(' ').toLocaleLowerCase('pt-BR');
+      return (!term || text.includes(term)) && (subjectFilter === 'all' || q.subject === subjectFilter) && (topicFilter === 'all' || q.topic === topicFilter) && (typeFilter === 'all' || (q.type || 'multiple-choice') === typeFilter) && (difficultyFilter === 'all' || q.difficulty === difficultyFilter) && (tagFilter === 'all' || (q.tags || []).includes(tagFilter)) && (sourceFilter === 'all' || q.source === sourceFilter);
+    });
+  }, [questions, search, subjectFilter, topicFilter, typeFilter, difficultyFilter, tagFilter, sourceFilter]);
+  const clearFilters = () => { setSearch(''); setSubjectFilter('all'); setTopicFilter('all'); setTypeFilter('all'); setDifficultyFilter('all'); setTagFilter('all'); setSourceFilter('all'); };
+  const hasFilters = Boolean(search || subjectFilter !== 'all' || topicFilter !== 'all' || typeFilter !== 'all' || difficultyFilter !== 'all' || tagFilter !== 'all' || sourceFilter !== 'all');
 
   const groups = useMemo(() => {
     const map = new Map<string, { key: string; subject: string; topic: string; count: number }>();
@@ -44,13 +64,28 @@ export function BankScreen() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-[28px] font-bold tracking-tight">Banco de questões</h1>
-            <p className="text-[13px]" style={{ color: 'var(--ink-muted)' }}>{questions.length} {questions.length === 1 ? 'questão cadastrada' : 'questões cadastradas'}</p>
+            <p className="text-[13px]" style={{ color: 'var(--ink-muted)' }}>{filteredQuestions.length} de {questions.length} questões</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {questions.length > 0 && <button onClick={() => setManageOpen(true)} className="px-3.5 py-2 rounded-full border text-[12px] font-semibold flex items-center gap-1.5 cursor-pointer" style={{ borderColor: 'var(--danger-border)', color: 'var(--danger-ink)' }}><Trash2 className="w-3.5 h-3.5" /> Gerenciar exclusões</button>}
             <button onClick={() => subjects.length ? setIsNewQuestionOpen(true) : setScreen('subjects')} className="px-4 py-2 rounded-full text-[12.5px] font-semibold flex items-center gap-1.5 cursor-pointer" style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}><Plus className="w-3.5 h-3.5" /> Nova questão</button>
           </div>
         </div>
+        {questions.length > 0 && <section className="rounded-2xl border p-4 space-y-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+          <div className="flex items-center gap-2"><div className="relative flex-1"><Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: 'var(--ink-muted)' }} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por enunciado, alternativa, matéria, assunto, tag ou fonte..." className="w-full rounded-xl border pl-9 pr-9 py-2.5 text-[12px] outline-none" style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)', color: 'var(--ink)' }} />{search && <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2"><X className="w-3.5 h-3.5" /></button>}</div>
+          <button onClick={() => setFiltersOpen((value) => !value)} className="rounded-xl border px-3 py-2.5 text-[11.5px] font-semibold flex items-center gap-1.5" style={{ borderColor: 'var(--border)' }}><SlidersHorizontal className="w-3.5 h-3.5" /> Filtros</button></div>
+          {filtersOpen && <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {[
+              { label: 'Matéria', value: subjectFilter, set: setSubjectFilter, options: [...new Set(subjects.map((s) => s.name).concat(questions.map((q) => q.subject)))].sort() },
+              { label: 'Assunto', value: topicFilter, set: setTopicFilter, options: topics },
+              { label: 'Tipo', value: typeFilter, set: setTypeFilter, options: ['multiple-choice', 'flashcard'], labels: ['Múltipla escolha', 'Flashcard'] },
+              { label: 'Dificuldade', value: difficultyFilter, set: setDifficultyFilter, options: ['Fácil', 'Média', 'Difícil'] },
+              { label: 'Tag', value: tagFilter, set: setTagFilter, options: tags },
+              { label: 'Fonte', value: sourceFilter, set: setSourceFilter, options: sources },
+            ].map((filter) => <label key={filter.label} className="space-y-1"><span className="block text-[10.5px] font-semibold" style={{ color: 'var(--ink-muted)' }}>{filter.label}</span><select value={filter.value} onChange={(event) => filter.set(event.target.value)} className="w-full rounded-xl border px-3 py-2.5 text-[11.5px] outline-none" style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)', color: 'var(--ink)' }}><option value="all">Todas</option>{filter.options.map((option, index) => <option key={option} value={option}>{filter.labels?.[index] || option}</option>)}</select></label>)}
+          </div>}
+          <div className="flex justify-between items-center text-[10.5px]" style={{ color: 'var(--ink-muted)' }}><span>{filteredQuestions.length} resultado(s){hasFilters ? ' · filtros ativos' : ''}</span>{hasFilters && <button onClick={clearFilters} className="font-semibold" style={{ color: 'var(--accent)' }}>Limpar filtros</button>}</div>
+        </section>}
         {questions.length === 0 ? (
           <div className="rounded-2xl border p-10 text-center space-y-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
             <div className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center" style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--ink-secondary)' }}><BookOpen className="w-5 h-5" /></div>
@@ -60,16 +95,15 @@ export function BankScreen() {
           </div>
         ) : (
           <div className="space-y-3">
-            {questions.map((q) => (
+            {filteredQuestions.map((q) => (
               <article key={q.id} className="rounded-2xl border p-4 space-y-2" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
                 <div className="flex flex-wrap items-center gap-2 text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>
                   <span className="font-mono-code">{q.id}</span><span>·</span><span>{q.subject}</span><span>·</span><span>{q.topic}</span><span>·</span><span>{q.type === 'flashcard' ? 'Flashcard' : 'Múltipla escolha'}</span><span>·</span><span>{q.difficulty}</span>
                   <button onClick={() => setQuestionToDelete(q.id)} className="ml-auto p-1.5 rounded-lg cursor-pointer hover:bg-rose-50" style={{ color: 'var(--danger-ink)' }} title="Excluir questão" aria-label={`Excluir questão ${q.id}`}><Trash2 className="w-3.5 h-3.5" /></button>
                 </div>
                 <p className="text-[13.5px] font-medium whitespace-pre-wrap">{q.statement}</p>
-                {q.type === 'flashcard' ? <div className="rounded-xl p-3 text-[12.5px] whitespace-pre-wrap" style={{ backgroundColor: 'var(--bg-subtle)' }}>{q.rationale}</div> : <div className="grid gap-1.5 pt-1">{q.options.map((option, index) => <div key={q.id + '-' + index} className="flex items-start gap-2 text-[12.5px]" style={{ color: index === q.correct ? 'var(--ok-ink)' : 'var(--ink-secondary)' }}><span className="font-mono-code font-bold">{String.fromCharCode(65 + index)}.</span><span>{option}{index === q.correct ? ' · Correta' : ''}</span></div>)}</div>}
-                {q.type !== 'flashcard' && q.rationale && <p className="text-[12px] pt-2 border-t" style={{ color: 'var(--ink-muted)', borderColor: 'var(--border)' }}>{q.rationale}</p>}
-                {q.source && <p className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>Fonte: {q.source}</p>}
+                {(q.tags || []).length > 0 && <div className="flex flex-wrap gap-1.5">{q.tags?.map((tag) => <span key={tag} className="rounded-full px-2 py-1 text-[10px]" style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--ink-secondary)' }}>#{tag}</span>)}</div>}
+                <p className="text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>Resposta e justificativa ocultas na visualização do banco.</p>
               </article>
             ))}
           </div>
