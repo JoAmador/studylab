@@ -26,6 +26,7 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
   );
   const [buildMockTopics, setBuildMockTopics] = useState<string[]>([]);
   const [buildMockCount, setBuildMockCount] = useState(8);
+  const [buildMockQuestionType, setBuildMockQuestionType] = useState<'mixed' | 'multiple-choice' | 'flashcard'>('mixed');
   const [buildMockHours, setBuildMockHours] = useState(0);
   const [buildMockMinutes, setBuildMockMinutes] = useState(40);
   const [buildMockFocusMode, setBuildMockFocusMode] = useState<'normal' | 'focus'>('focus');
@@ -126,11 +127,13 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
     }
 
     const pool = questions.filter((q) => {
-      if (q.type === 'flashcard') return false;
+      const questionType = q.type || 'multiple-choice';
+      const matchType = buildMockQuestionType === 'mixed' ||
+        (buildMockQuestionType === 'flashcard' && questionType === 'flashcard') ||
+        (buildMockQuestionType === 'multiple-choice' && questionType !== 'flashcard');
       const matchSubject = selectedSubjects.has(q.subject);
-      const matchTopic =
-        buildMockTopics.length === 0 || buildMockTopics.includes(q.topic);
-      return matchSubject && matchTopic;
+      const matchTopic = buildMockTopics.length === 0 || buildMockTopics.includes(q.topic);
+      return matchType && matchSubject && matchTopic;
     });
 
     if (pool.length < requestedCount) {
@@ -151,6 +154,7 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
       title: buildMockTitle.trim() || 'Simulado personalizado',
       questions: generated,
       answers: {},
+      revealed: [],
       flagged: [],
       eliminated: {},
       paused: false,
@@ -181,7 +185,7 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
       const userAns = activeMock.answers[idx];
       if (userAns === undefined) {
         blank += 1;
-      } else if (userAns === q.correct) {
+      } else if (q.type === 'flashcard' ? userAns === 1 : userAns === q.correct) {
         correct += 1;
         subjMap[q.subject].correct += 1;
       } else {
@@ -409,5 +413,5 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
     }));
   }, [doneMocks]);
 
-  return { mocks, setMocks, selectedMockId, setSelectedMockId, newMockCategory, setNewMockCategory, newMockBanca, setNewMockBanca, isNewMockOpen, setIsNewMockOpen, newMockTitle, setNewMockTitle, newMockCorrect, setNewMockCorrect, newMockTotal, setNewMockTotal, newMockDuration, setNewMockDuration, isBuildMockOpen, setIsBuildMockOpen, buildMockTitle, setBuildMockTitle, buildMockSubjects, setBuildMockSubjects, buildMockTopics, setBuildMockTopics, buildMockCount, setBuildMockCount, buildMockHours, setBuildMockHours, buildMockMinutes, setBuildMockMinutes, buildMockFocusMode, setBuildMockFocusMode, activeMock, setActiveMock, mockResult, setMockResult, sentErrorIds, setSentErrorIds, availableBuildTopics, selectedMock, doneMocks, avgMockPct, toggleBuildSubject, toggleBuildTopic, startCustomMock, finishCustomMock, sendQuestionToErrors, toggleFlagQuestion, toggleEliminateOption, addMockRun, renameMock, deleteMock, totalMockMinutes, mockTrendPoints };
+  return { mocks, setMocks, selectedMockId, setSelectedMockId, newMockCategory, setNewMockCategory, newMockBanca, setNewMockBanca, isNewMockOpen, setIsNewMockOpen, newMockTitle, setNewMockTitle, newMockCorrect, setNewMockCorrect, newMockTotal, setNewMockTotal, newMockDuration, setNewMockDuration, isBuildMockOpen, setIsBuildMockOpen, buildMockTitle, setBuildMockTitle, buildMockSubjects, setBuildMockSubjects, buildMockTopics, setBuildMockTopics, buildMockCount, setBuildMockCount, buildMockQuestionType, setBuildMockQuestionType, buildMockHours, setBuildMockHours, buildMockMinutes, setBuildMockMinutes, buildMockFocusMode, setBuildMockFocusMode, activeMock, setActiveMock, mockResult, setMockResult, sentErrorIds, setSentErrorIds, availableBuildTopics, selectedMock, doneMocks, avgMockPct, toggleBuildSubject, toggleBuildTopic, startCustomMock, finishCustomMock, sendQuestionToErrors, toggleFlagQuestion, toggleEliminateOption, addMockRun, renameMock, deleteMock, totalMockMinutes, mockTrendPoints };
 }
