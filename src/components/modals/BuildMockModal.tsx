@@ -4,16 +4,19 @@ import { formatMinutes } from '../../utils/format';
 import { useWorkspace } from '../../context/workspace';
 
 export function BuildMockModal() {
-  const { isBuildMockOpen, setIsBuildMockOpen, buildMockTitle, setBuildMockTitle, buildMockSubjects, subjects, questions, setBuildMockSubjects, setBuildMockTopics, toggleBuildSubject, availableBuildTopics, buildMockTopics, toggleBuildTopic, buildMockCount, setBuildMockCount, buildMockHours, buildMockMinutes, setBuildMockHours, setBuildMockMinutes, setBuildMockFocusMode, buildMockFocusMode, startCustomMock } = useWorkspace();
+  const { isBuildMockOpen, setIsBuildMockOpen, buildMockTitle, setBuildMockTitle, buildMockSubjects, subjects, questions, setBuildMockSubjects, setBuildMockTopics, toggleBuildSubject, availableBuildTopics, buildMockTopics, toggleBuildTopic, buildMockCount, setBuildMockCount, buildMockQuestionType, setBuildMockQuestionType, buildMockHours, buildMockMinutes, setBuildMockHours, setBuildMockMinutes, setBuildMockFocusMode, buildMockFocusMode, startCustomMock } = useWorkspace();
   const allSubjectsSelected =
     subjects.length > 0 && subjects.every((subject) => buildMockSubjects.includes(subject.name));
   const allTopicsSelected =
     availableBuildTopics.length > 0 && (buildMockTopics.length === 0 || availableBuildTopics.every((item) => buildMockTopics.includes(item.topic)));
-  const availableQuestionCount = questions.filter((question) =>
-    question.type !== 'flashcard' &&
-    buildMockSubjects.includes(question.subject) &&
-    (buildMockTopics.length === 0 || buildMockTopics.includes(question.topic))
-  ).length;
+  const availableQuestionCount = questions.filter((question) => {
+    const questionType = question.type || 'multiple-choice';
+    const matchesType = buildMockQuestionType === 'mixed' ||
+      (buildMockQuestionType === 'flashcard' && questionType === 'flashcard') ||
+      (buildMockQuestionType === 'multiple-choice' && questionType !== 'flashcard');
+    return matchesType && buildMockSubjects.includes(question.subject) &&
+      (buildMockTopics.length === 0 || buildMockTopics.includes(question.topic));
+  }).length;
   const requestedQuestionCount = Math.floor(Number(buildMockCount));
   const hasInsufficientQuestions = !Number.isFinite(requestedQuestionCount) || requestedQuestionCount < 1 || requestedQuestionCount > availableQuestionCount;
 
@@ -143,6 +146,26 @@ export function BuildMockModal() {
                 )}
               </div>
 
+              {/* Tipo de simulado */}
+              <div className="space-y-2">
+                <label className="text-[12px] font-semibold">Tipo de simulado</label>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  {[
+                    { value: 'mixed', label: 'Misto', description: 'Questões e flashcards' },
+                    { value: 'multiple-choice', label: 'Questões', description: 'Múltipla escolha' },
+                    { value: 'flashcard', label: 'Flashcards', description: 'Frente e verso' },
+                  ].map((option) => (
+                    <button key={option.value} type="button"
+                      onClick={() => setBuildMockQuestionType(option.value as 'mixed' | 'multiple-choice' | 'flashcard')}
+                      className="rounded-xl border p-3 text-left transition-colors cursor-pointer"
+                      style={{ backgroundColor: buildMockQuestionType === option.value ? 'var(--bg-subtle)' : 'var(--bg-card)', borderColor: buildMockQuestionType === option.value ? 'var(--accent)' : 'var(--border)' }}>
+                      <span className="block text-[12.5px] font-semibold">{option.label}</span>
+                      <span className="block text-[10.5px] mt-0.5" style={{ color: 'var(--ink-muted)' }}>{option.description}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               {/* Quantidade de questões + Tempo */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
@@ -157,7 +180,7 @@ export function BuildMockModal() {
                     style={{ borderColor: 'var(--border)' }}
                   />
                   <p className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-                    {availableQuestionCount} {availableQuestionCount === 1 ? 'questão disponível' : 'questões disponíveis'} para os filtros atuais. Apenas questões de múltipla escolha entram em simulados.
+                    {availableQuestionCount} {availableQuestionCount === 1 ? 'questão disponível' : 'questões disponíveis'} para os filtros atuais. A disponibilidade considera o tipo de simulado selecionado.
                   </p>
                   {hasInsufficientQuestions && (
                     <p role="alert" className="text-[11.5px] rounded-lg px-3 py-2" style={{ color: 'var(--danger-ink)', backgroundColor: 'var(--danger-bg)' }}>
