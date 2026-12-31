@@ -11,7 +11,7 @@ export function hydrateFSRSCard(snapshot?: FSRSCardSnapshot, now = new Date()): 
 }
 export function scheduleFSRSReview(snapshot: FSRSCardSnapshot | undefined, grade: ReviewGrade, now = new Date(), retention = 90) {
   const scheduler = fsrs({ request_retention: Math.min(0.97, Math.max(0.7, retention / 100)), maximum_interval: 36500 });
-  const result = scheduler.next(hydrateFSRSCard(snapshot, now), now, ratings[grade]);
+  const result = scheduler.next(hydrateFSRSCard(snapshot, now), now, ratings[grade] as Parameters<typeof scheduler.next>[2]);
   return {
     card: serializeFSRSCard(result.card), dueAt: result.card.due.toISOString(),
     stability: result.card.stability, difficulty: result.card.difficulty,
