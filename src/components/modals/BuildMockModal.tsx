@@ -35,7 +35,7 @@ export function BuildMockModal() {
               className="modal-surface w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border p-6 space-y-5"
               style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
             >
-              <div className="flex items-start justify-between gap-2">
+              <div className="flex w-full items-start justify-between gap-2">
                 <div>
                   <h3 className="text-[18px] font-bold tracking-tight">Criar simulado personalizado</h3>
                   <p className="text-[12.5px] mt-0.5" style={{ color: 'var(--ink-muted)' }}>
@@ -52,8 +52,8 @@ export function BuildMockModal() {
               </div>
 
               {/* Título */}
-              <div className="space-y-1.5">
-                <label className="text-[12px] font-semibold">Título do simulado</label>
+              <div className="w-full min-w-0 space-y-1.5">
+                <label className="block text-[12px] font-semibold leading-[18px]">Título do simulado</label>
                 <input
                   value={buildMockTitle}
                   onChange={(e) => setBuildMockTitle(e.target.value)}
@@ -64,7 +64,7 @@ export function BuildMockModal() {
               </div>
 
               {/* Matérias */}
-              <div className="space-y-2">
+              <div className="w-full min-w-0 space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="text-[12px] font-semibold">Matérias</label>
                   <button
@@ -107,7 +107,7 @@ export function BuildMockModal() {
               </div>
 
               {/* Assuntos */}
-              <div className="space-y-2">
+              <div className="w-full min-w-0 space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="text-[12px] font-semibold">Assuntos</label>
                   <button
@@ -148,8 +148,8 @@ export function BuildMockModal() {
               </div>
 
               {/* Tipo de simulado */}
-              <div className="space-y-2">
-                <label className="text-[12px] font-semibold">Tipo de simulado</label>
+              <div className="w-full min-w-0 space-y-2">
+                <label className="block text-[12px] font-semibold leading-[18px]">Tipo de simulado</label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {[
                     { value: 'mixed', label: 'Misto', description: 'Questões e flashcards' },
@@ -168,9 +168,9 @@ export function BuildMockModal() {
               </div>
 
               {/* Quantidade de questões + Tempo */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
-                <div className="space-y-2 min-w-0">
-                  <label className="block min-h-[18px] text-[12px] font-semibold leading-[18px]">Quantidade de questões</label>
+              <div className="grid w-full grid-cols-1 items-start gap-x-4 gap-y-4 sm:grid-cols-2">
+                <div className="flex min-w-0 w-full flex-col gap-2">
+                  <label className="block h-[18px] text-[12px] font-semibold leading-[18px]">Quantidade de questões</label>
                   <input
                     type="number"
                     min={1}
@@ -207,14 +207,14 @@ export function BuildMockModal() {
                   </div>
                 </div>
 
-                <div className="space-y-2 min-w-0">
-                  <div className="flex min-h-[18px] items-center justify-between gap-2">
+                <div className="flex min-w-0 w-full flex-col gap-2">
+                  <div className="flex h-[18px] items-center justify-between gap-2">
                     <label className="text-[12px] font-semibold leading-[18px]">Tempo de prova</label>
                     <span className="font-mono-code text-[11px]" style={{ color: 'var(--ink-muted)' }}>
                       {formatMinutes((Number(buildMockHours) || 0) * 60 + (Number(buildMockMinutes) || 0))}
                     </span>
                   </div>
-                  <div className="space-y-1.5">
+                  <div className="w-full space-y-1.5">
                     <TimePicker
                       label="Duração da prova"
                       value={`${String(buildMockHours).padStart(2, '0')}:${String(buildMockMinutes).padStart(2, '0')}`}
@@ -233,8 +233,8 @@ export function BuildMockModal() {
               </div>
 
               {/* Opção de Visualização ao iniciar */}
-              <div className="space-y-2">
-                <label className="text-[12px] font-semibold">Visualização ao iniciar</label>
+              <div className="w-full min-w-0 space-y-2">
+                <label className="block text-[12px] font-semibold leading-[18px]">Visualização ao iniciar</label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <button
                     type="button"
@@ -274,7 +274,7 @@ export function BuildMockModal() {
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t" style={{ borderColor: 'var(--border)' }}>
+              <div className="flex w-full justify-end gap-2 border-t pt-4" style={{ borderColor: 'var(--border)' }}>
                 <button
                   onClick={() => setIsBuildMockOpen(false)}
                   className="px-4 py-2 rounded-full border text-[12.5px] cursor-pointer"
