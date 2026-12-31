@@ -48,14 +48,14 @@ export function NewErrorModal() {
               <input
                 value={newErrWhere}
                 onChange={(e) => setNewErrWhere(e.target.value)}
-                placeholder="Onde errei?"
+                placeholder="Onde errei? (ex.: confundi dois conceitos)"
                 className="w-full px-3 py-2 rounded-xl border text-[13px] outline-none bg-transparent"
                 style={{ borderColor: 'var(--border)' }}
               />
               <textarea
                 value={newErrNote}
                 onChange={(e) => setNewErrNote(e.target.value)}
-                placeholder="Anotação / como evitar no futuro"
+                placeholder="O que preciso aprender para não repetir esse erro?"
                 rows={3}
                 className="w-full px-3 py-2 rounded-xl border text-[13px] outline-none bg-transparent resize-none"
                 style={{ borderColor: 'var(--border)' }}
