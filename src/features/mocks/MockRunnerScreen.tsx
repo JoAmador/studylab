@@ -156,58 +156,51 @@ export function MockRunnerScreen() {
 
                     <p className="text-[16px] leading-relaxed font-medium">{q.statement}</p>
 
-                    <div className="space-y-2.5">
-                      {q.options.map((opt, idx) => {
-                        const selected = pickedIdx === idx;
-                        const eliminated = eliminatedList.includes(idx);
-                        return (
-                          <div
-                            key={idx}
-                            className="w-full rounded-xl border flex items-center transition-colors"
-                            style={{
-                              backgroundColor: selected ? 'var(--bg-subtle)' : 'var(--bg-card)',
-                              borderColor: selected ? 'var(--ink)' : 'var(--border)',
-                              boxShadow: selected ? '0 0 0 1px var(--ink)' : 'none',
-                              opacity: eliminated && !selected ? 0.5 : 1,
-                            }}
-                          >
-                            <button
-                              onClick={() =>
-                                setActiveMock((prev) =>
-                                  prev
-                                    ? {
-                                        ...prev,
-                                        answers: { ...prev.answers, [prev.currentIdx]: idx },
-                                      }
-                                    : prev
-                                )
-                              }
-                              className="flex-1 text-left p-3.5 text-[13.5px] flex items-center gap-3 cursor-pointer"
-                            >
-                              <span
-                                className="w-6 h-6 rounded-full border flex items-center justify-center font-mono-code font-bold text-[11.5px] shrink-0"
-                                style={{
-                                  backgroundColor: selected ? 'var(--accent)' : 'transparent',
-                                  color: selected ? 'var(--accent-ink)' : 'var(--ink-secondary)',
-                                  borderColor: selected ? 'var(--accent)' : 'var(--border-strong)',
-                                }}
-                              >
-                                {String.fromCharCode(65 + idx)}
-                              </span>
-                              <span className={eliminated ? 'line-through' : ''}>{opt}</span>
-                            </button>
-                            <button
-                              onClick={() => toggleEliminateOption(idx)}
-                              className="p-3 mr-1 rounded-lg cursor-pointer hover:bg-black/5"
-                              style={{ color: eliminated ? 'var(--danger-ink)' : 'var(--ink-muted)' }}
-                              title={eliminated ? 'Desfazer eliminação' : 'Riscar alternativa'}
-                            >
-                              <Strikethrough className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        );
-                      })}
-                    </div>
+                    {q.type === 'flashcard' ? (
+                      <div className="space-y-3">
+                        {activeMock.revealed?.includes(activeMock.currentIdx) ? (
+                          <>
+                            <div className="rounded-xl border p-4 text-[14px] leading-relaxed whitespace-pre-wrap" style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)' }}>{q.rationale}</div>
+                            <p className="text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>Avalie sua lembrança com sinceridade:</p>
+                            <div className="grid grid-cols-2 gap-2">
+                              <button onClick={() => setActiveMock((prev) => prev ? { ...prev, answers: { ...prev.answers, [prev.currentIdx]: 1 } } : prev)}
+                                className="rounded-xl border px-4 py-3 text-[12.5px] font-semibold cursor-pointer"
+                                style={{ backgroundColor: pickedIdx === 1 ? 'var(--ok-bg)' : 'var(--bg-card)', borderColor: pickedIdx === 1 ? 'var(--ok-ink)' : 'var(--border)', color: pickedIdx === 1 ? 'var(--ok-ink)' : 'var(--ink)' }}>Acertei</button>
+                              <button onClick={() => setActiveMock((prev) => prev ? { ...prev, answers: { ...prev.answers, [prev.currentIdx]: 0 } } : prev)}
+                                className="rounded-xl border px-4 py-3 text-[12.5px] font-semibold cursor-pointer"
+                                style={{ backgroundColor: pickedIdx === 0 ? 'var(--danger-bg)' : 'var(--bg-card)', borderColor: pickedIdx === 0 ? 'var(--danger-border)' : 'var(--border)', color: pickedIdx === 0 ? 'var(--danger-ink)' : 'var(--ink)' }}>Errei</button>
+                            </div>
+                          </>
+                        ) : (
+                          <button onClick={() => setActiveMock((prev) => prev ? { ...prev, revealed: [...(prev.revealed || []), prev.currentIdx] } : prev)}
+                            className="w-full rounded-xl px-4 py-3 text-[12.5px] font-semibold cursor-pointer"
+                            style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}>Revelar resposta</button>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="space-y-2.5">
+                        {q.options.map((opt, idx) => {
+                          const selected = pickedIdx === idx;
+                          const eliminated = eliminatedList.includes(idx);
+                          return (
+                            <div key={idx} className="w-full rounded-xl border flex items-center transition-colors"
+                              style={{ backgroundColor: selected ? 'var(--bg-subtle)' : 'var(--bg-card)', borderColor: selected ? 'var(--ink)' : 'var(--border)', boxShadow: selected ? '0 0 0 1px var(--ink)' : 'none', opacity: eliminated && !selected ? 0.5 : 1 }}>
+                              <button onClick={() => setActiveMock((prev) => prev ? { ...prev, answers: { ...prev.answers, [prev.currentIdx]: idx } } : prev)}
+                                className="flex-1 text-left p-3.5 text-[13.5px] flex items-center gap-3 cursor-pointer">
+                                <span className="w-6 h-6 rounded-full border flex items-center justify-center font-mono-code font-bold text-[11.5px] shrink-0"
+                                  style={{ backgroundColor: selected ? 'var(--accent)' : 'transparent', color: selected ? 'var(--accent-ink)' : 'var(--ink-secondary)', borderColor: selected ? 'var(--accent)' : 'var(--border-strong)' }}>{String.fromCharCode(65 + idx)}</span>
+                                <span className={eliminated ? 'line-through' : ''}>{opt}</span>
+                              </button>
+                              <button onClick={() => toggleEliminateOption(idx)} className="p-3 mr-1 rounded-lg cursor-pointer hover:bg-black/5"
+                                style={{ color: eliminated ? 'var(--danger-ink)' : 'var(--ink-muted)' }} title={eliminated ? 'Desfazer eliminação' : 'Riscar alternativa'}>
+                                <Strikethrough className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
                     <div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
                       Atalhos: <span className="font-mono-code">A–E</span> marcar · <span className="font-mono-code">← / →</span> navegar · <span className="font-mono-code">F</span> marcar para revisar
                     </div>
