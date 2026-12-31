@@ -6,7 +6,7 @@ import { ActionModal } from '../../components/modals/ActionModal';
 import { useWorkspace } from '../../context/workspace';
 
 export function SubjectsScreen() {
-  const { setIsNewSubjOpen, subjects, setSubjects, questions, setQuestions, tasks, setTasks, errors, setErrors, mocks, setMocks, activeMock, setActiveMock, mockResult, setMockResult, reviewHistory, setReviewHistory, removeTopicFromSubject, topicInputs, setTopicInputs, addTopicToSubject, removeSubject, notify } = useWorkspace();
+  const { setIsNewSubjOpen, subjects, setSubjects, setQuestions, setTasks, setErrors, setMocks, setActiveMock, setMockResult, setReviewHistory, removeTopicFromSubject, topicInputs, setTopicInputs, addTopicToSubject, removeSubject, notify } = useWorkspace();
   const [editingSubjectId, setEditingSubjectId] = useState<string | null>(null);
   const [deletingSubjectId, setDeletingSubjectId] = useState<string | null>(null);
   const [pendingTopic, setPendingTopic] = useState<{ subjectId: string; subjectName: string; topic: string } | null>(null);
