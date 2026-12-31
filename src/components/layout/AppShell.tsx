@@ -41,7 +41,7 @@ export function AppShell() {
           ÁREA PRINCIPAL
       ====================================================================== */}
       <main className="flex-1 min-w-0 flex flex-col overflow-y-auto h-screen">
-        {!sidebarOpen && screen !== 'mock-runner' && (
+        {!sidebarOpen && (
           <button
             onClick={() => setSidebarOpen(true)}
             className="fixed top-4 left-4 z-30 p-2 rounded-xl border cursor-pointer"
