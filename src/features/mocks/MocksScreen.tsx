@@ -1,10 +1,16 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Plus, Play, ClipboardCheck, ChevronRight, Edit3 } from 'lucide-react';
 import { formatMinutes } from '../../utils/format';
 import { useWorkspace } from '../../context/workspace';
 
 export function MocksScreen() {
+  const [historyPage, setHistoryPage] = useState(1);
+  const [historyPageSize, setHistoryPageSize] = useState(5);
   const { setScreen, setIsNewMockOpen, setIsBuildMockOpen, setMockPhaseFilter, mockPhaseFilter, avgMockPct, doneMocks, totalMockMinutes, selectedMock, mocks, setSelectedMockId, questions } = useWorkspace();
+  const historyTotalPages = Math.max(1, Math.ceil(mocks.length / historyPageSize));
+  const safeHistoryPage = Math.min(historyPage, historyTotalPages);
+  const paginatedMocks = mocks.slice((safeHistoryPage - 1) * historyPageSize, safeHistoryPage * historyPageSize);
   if (!selectedMock) {
     return (
       <motion.div className="max-w-6xl mx-auto rounded-2xl border p-10 text-center space-y-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
@@ -211,7 +217,7 @@ export function MocksScreen() {
                             </tr>
                           </thead>
                           <tbody className="divide-y" style={{ borderColor: 'var(--border)' }}>
-                            {mocks.map((m) => {
+                            {paginatedMocks.map((m) => {
                               const isSel = selectedMock.id === m.id;
                               return (
                                 <tr
@@ -241,6 +247,38 @@ export function MocksScreen() {
                           </tbody>
                         </table>
                       </div>
+                      {mocks.length > 0 && (
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t px-4 py-3" style={{ borderColor: 'var(--border)' }}>
+                          <div className="flex flex-wrap items-center gap-2 text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>
+                            <label htmlFor="mock-history-page-size" className="font-medium">Simulados por página</label>
+                            <select
+                              id="mock-history-page-size"
+                              value={historyPageSize}
+                              onChange={(event) => { setHistoryPageSize(Number(event.target.value)); setHistoryPage(1); }}
+                              className="rounded-lg border px-2.5 py-1.5 text-[11.5px] outline-none"
+                              style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)', color: 'var(--ink)' }}
+                            >
+                              {[5, 10].map((size) => <option key={size} value={size}>{size}</option>)}
+                            </select>
+                            <span>Mostrando {(safeHistoryPage - 1) * historyPageSize + 1}–{Math.min(safeHistoryPage * historyPageSize, mocks.length)} de {mocks.length}</span>
+                          </div>
+                          <div className="flex items-center justify-between sm:justify-end gap-2">
+                            <button
+                              onClick={() => setHistoryPage((page) => Math.max(1, page - 1))}
+                              disabled={safeHistoryPage === 1}
+                              className="rounded-lg border px-3 py-2 text-[11.5px] font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                              style={{ borderColor: 'var(--border)', color: 'var(--ink-secondary)' }}
+                            >Anterior</button>
+                            <span className="min-w-[74px] text-center text-[11.5px] font-medium tabular-nums" style={{ color: 'var(--ink-secondary)' }}>{safeHistoryPage} de {historyTotalPages}</span>
+                            <button
+                              onClick={() => setHistoryPage((page) => Math.min(historyTotalPages, page + 1))}
+                              disabled={safeHistoryPage === historyTotalPages}
+                              className="rounded-lg border px-3 py-2 text-[11.5px] font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                              style={{ borderColor: 'var(--border)', color: 'var(--ink-secondary)' }}
+                            >Próxima</button>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
 
