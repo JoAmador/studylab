@@ -68,7 +68,8 @@ export function AppShell() {
             {screen === 'bank' && <Suspense key="bank" fallback={<ScreenLoading />}><BankScreen /></Suspense>}
             {screen === 'import' && <Suspense key="import" fallback={<ScreenLoading />}><ImportScreen /></Suspense>}
             {screen === 'settings' && <Suspense key="settings" fallback={<ScreenLoading />}><SettingsScreen /></Suspense>}
-          </AnimatePresence>       </div>
+          </AnimatePresence>
+        </div>
       </main>
 
       <BuildMockModal />
