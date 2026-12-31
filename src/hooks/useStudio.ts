@@ -10,7 +10,11 @@ export function useStudio({ questions, setQuestions, fsrsRetention }: Pick<Retur
   const [selectedOpt, setSelectedOpt] = useState<number | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [reviewHistory, setReviewHistory] = useState<ReviewHistory[]>(() => readSaved('reviewHistory', []));
-  const dueQuestions = questions.filter((question) => !question.fsrsCard || getFSRSDueAt(question.fsrsCard) <= Date.now()).sort((a, b) => getFSRSDueAt(a.fsrsCard) - getFSRSDueAt(b.fsrsCard));
+  const dueQuestions = questions.filter((question) => !question.fsrsCard || getFSRSDueAt(question.fsrsCard) <= Date.now()).sort((a, b) => {
+      if (!a.fsrsCard && b.fsrsCard) return 1;
+      if (a.fsrsCard && !b.fsrsCard) return -1;
+      return getFSRSDueAt(a.fsrsCard) - getFSRSDueAt(b.fsrsCard);
+    });
   const currentQuestion = dueQuestions[0];
   const reviewedTodayCount = reviewHistory.filter((item) => getLocalDateKey(new Date(item.reviewedAt)) === getLocalDateKey()).length;
   const submitReview = (requestedGrade: 'Again' | 'Hard' | 'Good' | 'Easy') => {
