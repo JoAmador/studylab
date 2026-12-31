@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { X, PanelLeftOpen, PanelLeftClose, Play } from 'lucide-react';
 import { formatMinutes } from '../../utils/format';
 import { useWorkspace } from '../../context/workspace';
+import { TimePicker } from '../ui/TimePicker';
 
 export function BuildMockModal() {
   const { isBuildMockOpen, setIsBuildMockOpen, buildMockTitle, setBuildMockTitle, buildMockSubjects, subjects, questions, setBuildMockSubjects, setBuildMockTopics, toggleBuildSubject, availableBuildTopics, buildMockTopics, toggleBuildTopic, buildMockCount, setBuildMockCount, buildMockQuestionType, setBuildMockQuestionType, buildMockHours, buildMockMinutes, setBuildMockHours, setBuildMockMinutes, setBuildMockFocusMode, buildMockFocusMode, startCustomMock } = useWorkspace();
@@ -31,7 +32,7 @@ export function BuildMockModal() {
             <motion.div
               initial={{ scale: 0.96, y: 8 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.96, y: 8 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border p-6 space-y-5"
+              className="modal-surface w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border p-6 space-y-5"
               style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
             >
               <div className="flex items-start justify-between gap-2">
@@ -213,24 +214,19 @@ export function BuildMockModal() {
                       {formatMinutes((Number(buildMockHours) || 0) * 60 + (Number(buildMockMinutes) || 0))}
                     </span>
                   </div>
-                  <div className="relative">
-                    <input
-                      type="time"
-                      min="00:01"
-                      max="10:59"
-                      step={60}
+                  <div className="space-y-1.5">
+                    <TimePicker
+                      label="Duração da prova"
                       value={`${String(buildMockHours).padStart(2, '0')}:${String(buildMockMinutes).padStart(2, '0')}`}
-                      onChange={(e) => {
-                        const [hours, minutes] = e.target.value.split(':').map(Number);
-                        setBuildMockHours(Math.min(10, hours || 0));
-                        setBuildMockMinutes(Math.min(59, minutes || 0));
+                      maxHour={10}
+                      onChange={(value) => {
+                        const [hours, minutes] = value.split(':').map(Number);
+                        setBuildMockHours(hours);
+                        setBuildMockMinutes(minutes);
                       }}
-                      aria-label="Duração da prova em horas e minutos"
-                      className="w-full px-3.5 py-2.5 rounded-xl border font-mono-code text-[15px] bg-transparent outline-none"
-                      style={{ borderColor: 'var(--border)', colorScheme: 'inherit' }}
                     />
-                    <span className="text-[11px] block mt-1" style={{ color: 'var(--ink-muted)' }}>
-                      Selecione a duração no relógio ou digite no formato HH:MM.
+                    <span className="text-[11px] block" style={{ color: 'var(--ink-muted)' }}>
+                      Selecione as horas e os minutos no relógio analógico.
                     </span>
                   </div>
                 </div>
