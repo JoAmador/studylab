@@ -18,6 +18,21 @@ Manter a interface e as regras de negócio independentes do mecanismo de persist
 
 A inicialização carrega o snapshot antes da montagem do React. Isso mantém a leitura síncrona usada pelos hooks sem expor o localStorage às telas. As gravações são serializadas para evitar que atualizações assíncronas sejam persistidas fora de ordem.
 
+## Versionamento do snapshot
+
+O snapshot local é salvo em um envelope com `schemaVersion` e `data`. A versão atual é **1**. Na primeira leitura de um snapshot legado sem versão, o repositório:
+
+1. valida que o conteúdo é um objeto;
+2. cria uma cópia de segurança integral com sufixo `.backup.v0` (sem sobrescrever um backup existente);
+3. grava o mesmo conteúdo dentro do envelope v1;
+4. entrega os dados ao workspace sem renomear ou regenerar IDs existentes.
+
+Snapshots inválidos ou de versões futuras geram erro e não são sobrescritos. A inicialização também deixou de remover automaticamente chaves legadas, evitando exclusões sem uma migração confirmada. As futuras transformações de modelo devem ser adicionadas como migrações sequenciais e cobertas por fixtures/testes de cada versão.
+
+## Identificadores
+
+Novos registros usam `createId()`, baseado em UUID v4, com prefixos legíveis opcionais. A alteração não modifica os IDs já persistidos, preservando referências entre questões, histórico, erros e simulados.
+
 ## Caminho para Supabase
 
 1. Criar um adaptador `SupabaseWorkspaceRepository` que implemente `WorkspaceRepository`.
@@ -39,4 +54,4 @@ A inicialização carrega o snapshot antes da montagem do React. Isso mantém a 
 
 ## Limite atual
 
-O repositório ainda persiste o workspace como um único snapshot JSON local. A abstração prepara a substituição do adaptador, mas não configura autenticação Supabase, tabelas, Storage ou sincronização remota.
+O repositório ainda persiste o workspace como um único snapshot JSON local. A abstração prepara a substituição do adaptador, e o snapshot agora possui versão e migração inicial de dados legados. Ainda não configura autenticação Supabase, tabelas, Storage, sincronização remota nem resolução de conflitos.
