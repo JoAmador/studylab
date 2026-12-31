@@ -141,10 +141,10 @@ export function MocksScreen() {
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-                  <div className="xl:col-span-8 space-y-4">
+                <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+                  <div className="xl:col-span-8 flex flex-col gap-4 h-full">
                     <div
-                      className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-[var(--border)] rounded-2xl border p-4"
+                      className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-[var(--border)] rounded-2xl border p-5 min-h-[144px] items-center shrink-0"
                       style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
                     >
                       <div className="pr-3">
@@ -172,8 +172,8 @@ export function MocksScreen() {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="rounded-2xl border p-5" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1 items-stretch">
+                      <div className="rounded-2xl border p-5 h-full min-h-[220px]" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
                         <div className="flex items-center justify-between text-[12px] mb-1">
                           <span className="font-semibold">Evolução do desempenho</span>
                           <span style={{ color: 'var(--ink-muted)' }}>Últimos {chartPoints.length} simulados</span>
@@ -192,7 +192,7 @@ export function MocksScreen() {
                         ) : <p className="py-8 text-center text-[12px]" style={{ color: 'var(--ink-muted)' }}>Sem resultados nesse filtro.</p>}
                       </div>
 
-                      <div className="rounded-2xl border p-5 flex flex-col justify-between" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+                      <div className="rounded-2xl border p-5 flex flex-col justify-between h-full min-h-[220px]" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
                         <div>
                           <div className="text-[12px] font-semibold mb-1">Tempo por simulado</div>
                           <div className="text-[26px] font-bold tabular-nums mb-4">{chartPoints.length ? formatMinutes(chartPoints[chartPoints.length - 1].durationMin) : '—'}</div>
@@ -210,91 +210,13 @@ export function MocksScreen() {
                       </div>
                     </div>
 
-                    <div className="rounded-2xl border overflow-hidden" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
-                      <div className="px-5 py-3.5 border-b flex items-center justify-between" style={{ borderColor: 'var(--border)' }}>
-                        <span className="text-[14px] font-bold">Histórico</span>
-                        <span className="text-[12px]" style={{ color: 'var(--ink-muted)' }}>{filteredMocks.length} simulados</span>
-                      </div>
-                      <div className="overflow-x-auto">
-                        {filteredMocks.length === 0 ? <p className="px-5 py-8 text-center text-[12px]" style={{ color: 'var(--ink-muted)' }}>Nenhum simulado encontrado com esses filtros. Ajuste o período, tipo ou banca.</p> : <table className="w-full text-[12.5px]">
-                          <thead className="border-b" style={{ borderColor: 'var(--border)' }}>
-                            <tr className="text-left text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-                              <th className="px-5 py-3 font-semibold whitespace-nowrap">Data</th>
-                              <th className="px-3 py-3 font-semibold whitespace-nowrap">Prova</th>
-                              <th className="px-3 py-3 font-semibold whitespace-nowrap">Tipo</th>
-                              <th className="px-3 py-3 font-semibold whitespace-nowrap">Banca</th>
-                              <th className="px-3 py-3 font-semibold whitespace-nowrap">Acertos</th>
-                              <th className="px-3 py-3 font-semibold whitespace-nowrap">%</th>
-                              <th className="px-3 py-3 font-semibold whitespace-nowrap">Δ</th>
-                              <th className="px-5 py-2.5 font-medium text-right">Tempo</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {paginatedMocks.map((m, index) => {
-                              const isSel = displayMock?.id === m.id;
-                              return (
-                                <tr
-                                  key={m.id}
-                                  onClick={() => m.status === 'done' && setSelectedMockId(m.id)}
-                                  className="cursor-pointer transition-colors"
-                                  style={{ backgroundColor: isSel ? 'var(--bg-hover)' : 'transparent' }}
-                                >
-                                  <td className="px-5 py-3 font-mono-code text-[12px]" style={{ color: 'var(--ink-muted)', borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }}>{m.date}</td>
-                                  <td style={{ borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }} className="px-3 py-3 font-semibold">{m.title}</td>
-                                  <td className="px-3 py-3" style={{ color: 'var(--ink-secondary)', borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }}>{categoryOf(m)}</td>
-                                  <td className="px-3 py-3" style={{ color: 'var(--ink-secondary)', borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }}>{m.banca}</td>
-                                  <td style={{ borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }} className="px-3 py-3 font-mono-code">
-                                    {m.status === 'pending' ? 'Corrigir' : `${m.correct}/${m.total}`}
-                                  </td>
-                                  <td style={{ borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }} className="px-3 py-3 font-mono-code font-semibold">
-                                    {m.status === 'pending' ? '—' : `${m.pct.toFixed(1).replace('.', ',')}%`}
-                                  </td>
-                                  <td className="px-3 py-3 font-mono-code text-[12px]" style={{ color: (deltaOf(m) || 0) >= 0 ? 'var(--ok-ink)' : 'var(--danger-ink)', borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }}>
-                                    {deltaOf(m) !== undefined ? `${deltaOf(m)! >= 0 ? '+' : ''}${deltaOf(m)!.toFixed(1).replace('.', ',')}` : '—'}
-                                  </td>
-                                  <td className="px-5 py-3 text-right font-mono-code" style={{ color: 'var(--ink-secondary)', borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }}>
-                                    {formatMinutes(m.durationMin)}
-                                  </td>
-                                </tr>
-                              );
-                            })}
-                          </tbody>
-                        </table>}
-                      </div>
-                      {filteredMocks.length > historyPageSize && (
-                        <div className="border-t px-4 py-2.5 flex items-center justify-between gap-2" style={{ borderColor: 'var(--border)' }}>
-                          <span className="text-[11px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>
-                            Página {safeHistoryPage} de {historyTotalPages}
-                          </span>
-                          <div className="flex items-center gap-3">
-                            {safeHistoryPage > 1 && (
-                              <button
-                                onClick={() => setHistoryPage((page) => Math.max(1, page - 1))}
-                                className="inline-flex items-center gap-1 text-[11.5px] font-semibold cursor-pointer transition-colors hover:underline"
-                                style={{ color: 'var(--ink-secondary)' }}
-                              >
-                                <ChevronLeft className="w-3.5 h-3.5" /> Anterior
-                              </button>
-                            )}
-                            {safeHistoryPage < historyTotalPages && (
-                              <button
-                                onClick={() => setHistoryPage((page) => Math.min(historyTotalPages, page + 1))}
-                                className="inline-flex items-center gap-1 text-[11.5px] font-semibold cursor-pointer transition-colors hover:underline"
-                                style={{ color: 'var(--ink-secondary)' }}
-                              >
-                                Próxima <ChevronRight className="w-3.5 h-3.5" />
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      )}
-                    </div>
+
                   </div>
 
                   {/* Painel Lateral Direito: Resultado do Simulado */}
                   {displayMock ? (
                   <div
-                    className="xl:col-span-4 rounded-2xl border p-5 space-y-5"
+                    className="xl:col-span-4 rounded-2xl border p-5 space-y-5 h-full"
                     style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
                   >
                     <div className="flex items-start justify-between">
@@ -387,6 +309,87 @@ export function MocksScreen() {
                       <p className="text-[12px]" style={{ color: 'var(--ink-muted)' }}>Nenhum resultado corresponde aos filtros selecionados.</p>
                     </div>
                   )}
+                  <div className="xl:col-span-8 min-w-0">
+                    <div className="rounded-2xl border overflow-hidden" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+                      <div className="px-5 py-3.5 border-b flex items-center justify-between" style={{ borderColor: 'var(--border)' }}>
+                        <span className="text-[14px] font-bold">Histórico</span>
+                        <span className="text-[12px]" style={{ color: 'var(--ink-muted)' }}>{filteredMocks.length} simulados</span>
+                      </div>
+                      <div className="overflow-x-auto">
+                        {filteredMocks.length === 0 ? <p className="px-5 py-8 text-center text-[12px]" style={{ color: 'var(--ink-muted)' }}>Nenhum simulado encontrado com esses filtros. Ajuste o período, tipo ou banca.</p> : <table className="w-full text-[12.5px]">
+                          <thead className="border-b" style={{ borderColor: 'var(--border)' }}>
+                            <tr className="text-left text-[11px]" style={{ color: 'var(--ink-muted)' }}>
+                              <th className="px-5 py-3 font-semibold whitespace-nowrap">Data</th>
+                              <th className="px-3 py-3 font-semibold whitespace-nowrap">Prova</th>
+                              <th className="px-3 py-3 font-semibold whitespace-nowrap">Tipo</th>
+                              <th className="px-3 py-3 font-semibold whitespace-nowrap">Banca</th>
+                              <th className="px-3 py-3 font-semibold whitespace-nowrap">Acertos</th>
+                              <th className="px-3 py-3 font-semibold whitespace-nowrap">%</th>
+                              <th className="px-3 py-3 font-semibold whitespace-nowrap">Δ</th>
+                              <th className="px-5 py-2.5 font-medium text-right">Tempo</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {paginatedMocks.map((m, index) => {
+                              const isSel = displayMock?.id === m.id;
+                              return (
+                                <tr
+                                  key={m.id}
+                                  onClick={() => m.status === 'done' && setSelectedMockId(m.id)}
+                                  className="cursor-pointer transition-colors"
+                                  style={{ backgroundColor: isSel ? 'var(--bg-hover)' : 'transparent' }}
+                                >
+                                  <td className="px-5 py-3 font-mono-code text-[12px]" style={{ color: 'var(--ink-muted)', borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }}>{m.date}</td>
+                                  <td style={{ borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }} className="px-3 py-3 font-semibold">{m.title}</td>
+                                  <td className="px-3 py-3" style={{ color: 'var(--ink-secondary)', borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }}>{categoryOf(m)}</td>
+                                  <td className="px-3 py-3" style={{ color: 'var(--ink-secondary)', borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }}>{m.banca}</td>
+                                  <td style={{ borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }} className="px-3 py-3 font-mono-code">
+                                    {m.status === 'pending' ? 'Corrigir' : `${m.correct}/${m.total}`}
+                                  </td>
+                                  <td style={{ borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }} className="px-3 py-3 font-mono-code font-semibold">
+                                    {m.status === 'pending' ? '—' : `${m.pct.toFixed(1).replace('.', ',')}%`}
+                                  </td>
+                                  <td className="px-3 py-3 font-mono-code text-[12px]" style={{ color: (deltaOf(m) || 0) >= 0 ? 'var(--ok-ink)' : 'var(--danger-ink)', borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }}>
+                                    {deltaOf(m) !== undefined ? `${deltaOf(m)! >= 0 ? '+' : ''}${deltaOf(m)!.toFixed(1).replace('.', ',')}` : '—'}
+                                  </td>
+                                  <td className="px-5 py-3 text-right font-mono-code" style={{ color: 'var(--ink-secondary)', borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }}>
+                                    {formatMinutes(m.durationMin)}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>}
+                      </div>
+                      {filteredMocks.length > historyPageSize && (
+                        <div className="border-t px-4 py-2.5 flex items-center justify-between gap-2" style={{ borderColor: 'var(--border)' }}>
+                          <span className="text-[11px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>
+                            Página {safeHistoryPage} de {historyTotalPages}
+                          </span>
+                          <div className="flex items-center gap-3">
+                            {safeHistoryPage > 1 && (
+                              <button
+                                onClick={() => setHistoryPage((page) => Math.max(1, page - 1))}
+                                className="inline-flex items-center gap-1 text-[11.5px] font-semibold cursor-pointer transition-colors hover:underline"
+                                style={{ color: 'var(--ink-secondary)' }}
+                              >
+                                <ChevronLeft className="w-3.5 h-3.5" /> Anterior
+                              </button>
+                            )}
+                            {safeHistoryPage < historyTotalPages && (
+                              <button
+                                onClick={() => setHistoryPage((page) => Math.min(historyTotalPages, page + 1))}
+                                className="inline-flex items-center gap-1 text-[11.5px] font-semibold cursor-pointer transition-colors hover:underline"
+                                style={{ color: 'var(--ink-secondary)' }}
+                              >
+                                Próxima <ChevronRight className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </motion.div>
       {isRenameOpen && displayMock && (
