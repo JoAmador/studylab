@@ -5,6 +5,7 @@ import { SUBJECT_COLOR_PALETTE } from '../data/constants';
 import type { useUi } from './useUi';
 import { readSaved } from '../utils/storage';
 import { archiveSubject } from '../domain/subjects';
+import { createId } from '../utils/createId';
 
 export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>) {
   // Estados principais
@@ -41,7 +42,7 @@ export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>
     setSubjects((prev) => [
       ...prev,
       {
-        id: `s-${Date.now()}`,
+        id: createId('s'),
         name: newSubjName.trim(),
         color: pick.color,
         pillBg: pick.pillBg,
@@ -73,7 +74,7 @@ export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>
         item.id === subject.id ? { ...item, topics: [...item.topics, topic] } : item
       ));
     }
-    const created: Question = { ...input, id: `Q-${Date.now()}`, topic };
+    const created: Question = { ...input, id: createId('Q'), topic };
     setQuestions((prev) => [created, ...prev]);
     notify('Questão cadastrada com sucesso');
     return true;
