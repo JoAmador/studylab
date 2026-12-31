@@ -79,12 +79,13 @@ describe('LocalStorageWorkspaceRepository', () => {
   });
 
   it('removes only the workspace snapshot when cleared', async () => {
-    const { storage, values } = mockLocalStorage({ [STORAGE_KEY]: '{}', unrelated: 'keep' });
+    const { storage, values } = mockLocalStorage({ [STORAGE_KEY]: '{}', [`${STORAGE_KEY}${SNAPSHOT_BACKUP_SUFFIX}`]: '{}', unrelated: 'keep' });
 
     await new LocalStorageWorkspaceRepository().clear();
 
     expect(storage.removeItem).toHaveBeenCalledWith(STORAGE_KEY);
     expect(values.has(STORAGE_KEY)).toBe(false);
+    expect(values.has(`${STORAGE_KEY}${SNAPSHOT_BACKUP_SUFFIX}`)).toBe(false);
     expect(values.get('unrelated')).toBe('keep');
   });
 });
