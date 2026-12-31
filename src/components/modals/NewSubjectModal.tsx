@@ -16,7 +16,7 @@ export function NewSubjectModal() {
             <motion.div
               initial={{ scale: 0.96 }} animate={{ scale: 1 }} exit={{ scale: 0.96 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md rounded-2xl border p-5 space-y-3"
+              className="modal-surface w-full max-w-md rounded-2xl border p-5 space-y-3"
               style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
             >
               <div className="flex items-center justify-between">
