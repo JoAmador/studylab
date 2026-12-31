@@ -5,7 +5,7 @@ export function StudioScreen() {
   const { currentQuestion, getSubjectStyle, selectedOpt, revealed, setSelectedOpt, setRevealed, setStudioIdx, notify, setScreen } = useWorkspace();
   if (!currentQuestion) {
     return (
-      <motion.div className="max-w-2xl mx-auto rounded-2xl border p-10 text-center space-y-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+      <motion.div className="max-w-5xl mx-auto rounded-2xl border p-10 text-center space-y-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
         <h1 className="text-[22px] font-bold">Ainda não há questões para revisar</h1>
         <p className="text-[13px]" style={{ color: 'var(--ink-muted)' }}>Cadastre questões no banco para iniciar suas revisões.</p>
         <button onClick={() => setScreen('bank')} className="px-4 py-2 rounded-full text-[12.5px] font-semibold cursor-pointer" style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}>Ir para o banco de questões</button>
@@ -18,7 +18,7 @@ export function StudioScreen() {
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
-                className="max-w-2xl mx-auto space-y-5"
+                className="max-w-5xl mx-auto space-y-5"
               >
                 <div className="flex items-center justify-between">
                   <h1 className="text-[24px] font-bold tracking-tight">Revisões FSRS</h1>
