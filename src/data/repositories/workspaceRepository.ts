@@ -10,6 +10,7 @@ export type WorkspaceSnapshot = Record<string, unknown>;
 export interface WorkspaceRepository {
   load(): Promise<WorkspaceSnapshot>;
   save(snapshot: WorkspaceSnapshot): Promise<void>;
+  clear(): Promise<void>;
 }
 
 export class LocalStorageWorkspaceRepository implements WorkspaceRepository {
@@ -28,6 +29,10 @@ export class LocalStorageWorkspaceRepository implements WorkspaceRepository {
 
   async save(snapshot: WorkspaceSnapshot): Promise<void> {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+  }
+
+  async clear(): Promise<void> {
+    localStorage.removeItem(STORAGE_KEY);
   }
 }
 
