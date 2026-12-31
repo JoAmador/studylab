@@ -8,7 +8,7 @@ export function BuildMockModal() {
   const allSubjectsSelected =
     subjects.length > 0 && subjects.every((subject) => buildMockSubjects.includes(subject.name));
   const allTopicsSelected =
-    availableBuildTopics.length > 0 && availableBuildTopics.every((item) => buildMockTopics.includes(item.topic));
+    availableBuildTopics.length > 0 && (buildMockTopics.length === 0 || availableBuildTopics.every((item) => buildMockTopics.includes(item.topic)));
 
   return (
     <AnimatePresence>
@@ -111,7 +111,7 @@ export function BuildMockModal() {
                 {availableBuildTopics.length > 0 ? (
                   <div className="flex flex-wrap gap-1.5">
                     {availableBuildTopics.map((item) => {
-                      const active = buildMockTopics.includes(item.topic);
+                      const active = buildMockTopics.length === 0 || buildMockTopics.includes(item.topic);
                       return (
                         <button
                           key={`${item.subject}-${item.topic}`}
