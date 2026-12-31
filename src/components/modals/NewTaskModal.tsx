@@ -33,7 +33,7 @@ export function NewTaskModal() {
                     value={newTaskDate}
                     onChange={(e) => setNewTaskDate(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border font-mono-code text-[12.5px] bg-transparent"
-                    style={{ borderColor: 'var(--border)', colorScheme: 'var(--color-scheme, light)' }}
+                    style={{ borderColor: 'var(--border)' }}
                   />
                 </label>
                 <label className="space-y-1">
