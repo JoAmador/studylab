@@ -52,7 +52,7 @@ export function AppShell() {
           </button>
         )}
 
-        <div className="flex-1 p-5 sm:p-7 max-w-[1440px] w-full mx-auto">
+        <div className="flex-1 p-5 sm:p-7 max-w-5xl w-full mx-auto">
           <AnimatePresence mode="wait">
             {/* ===============================================================
                 1. TELA: PLANEJAMENTO
