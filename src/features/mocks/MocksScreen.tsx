@@ -27,6 +27,7 @@ export function MocksScreen() {
     );
   }
   return (
+    <>
     <motion.div
                 key="mocks"
                 initial={{ opacity: 0, y: 6 }}
@@ -410,5 +411,6 @@ export function MocksScreen() {
           </form>
         </div>
       )}
+    </>
   );
 }
