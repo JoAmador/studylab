@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Plus, Play, ClipboardCheck, ChevronLeft, ChevronRight, Edit3 } from 'lucide-react';
+import { Plus, Play, ChevronLeft, ChevronRight, Edit3 } from 'lucide-react';
 import { formatMinutes } from '../../utils/format';
 import { useWorkspace } from '../../context/workspace';
 
@@ -8,11 +8,46 @@ export function MocksScreen() {
   const [historyPage, setHistoryPage] = useState(1);
   const [isRenameOpen, setIsRenameOpen] = useState(false);
   const [editedTitle, setEditedTitle] = useState('');
+  const [periodFilter, setPeriodFilter] = useState('6m');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [bankFilter, setBankFilter] = useState('all');
   const historyPageSize = 5;
-  const { setScreen, setIsNewMockOpen, setIsBuildMockOpen, setMockPhaseFilter, mockPhaseFilter, avgMockPct, doneMocks, totalMockMinutes, selectedMock, mocks, setSelectedMockId, questions, renameMock } = useWorkspace();
-  const historyTotalPages = Math.max(1, Math.ceil(mocks.length / historyPageSize));
+  const { setScreen, setIsNewMockOpen, setIsBuildMockOpen, selectedMock, mocks, setSelectedMockId, questions, renameMock } = useWorkspace();
+  const categoryOf = (mock: typeof mocks[number]) => mock.category || (mock.banca === 'Personalizado' ? 'Personalizado' : ['ENEM', 'ENARE'].includes(mock.banca) ? mock.banca : 'Outro');
+  const dateOf = (mock: typeof mocks[number]) => {
+    if (mock.createdAt) return new Date(mock.createdAt);
+    const [day, month] = mock.date.split('/').map(Number);
+    const date = new Date();
+    date.setMonth(month - 1, day);
+    date.setHours(23, 59, 59, 999);
+    return date;
+  };
+  const now = new Date();
+  const periodMonths = periodFilter === '30d' ? 1 : periodFilter === '3m' ? 3 : periodFilter === '6m' ? 6 : periodFilter === '12m' ? 12 : null;
+  const periodStart = periodFilter === '30d' ? new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000) : periodMonths ? new Date(now.getFullYear(), now.getMonth() - periodMonths, now.getDate()) : null;
+  const filteredMocks = mocks.filter((mock) => {
+    const dateMatches = !periodStart || dateOf(mock) >= periodStart;
+    const categoryMatches = categoryFilter === 'all' || categoryOf(mock) === categoryFilter;
+    const bankMatches = bankFilter === 'all' || mock.banca === bankFilter;
+    return dateMatches && categoryMatches && bankMatches;
+  });
+  const filteredDoneMocks = filteredMocks.filter((mock) => mock.status === 'done');
+  const filteredAverage = filteredDoneMocks.length ? filteredDoneMocks.reduce((sum, mock) => sum + mock.pct, 0) / filteredDoneMocks.length : 0;
+  const filteredMinutes = filteredDoneMocks.reduce((sum, mock) => sum + mock.durationMin, 0);
+  const filteredBest = Math.max(...filteredDoneMocks.map((mock) => mock.pct), 0);
+  const chartMocks = [...filteredDoneMocks].slice(0, 5).reverse();
+  const chartPoints = chartMocks.map((mock, index) => ({
+    ...mock,
+    x: chartMocks.length === 1 ? 140 : 10 + (index * 260) / (chartMocks.length - 1),
+    y: 76 - (mock.pct / 100) * 62,
+    height: Math.max(8, (mock.durationMin / Math.max(1, ...chartMocks.map((item) => item.durationMin))) * 72),
+  }));
+  const chartLine = chartPoints.map((point) => `${point.x},${point.y}`).join(' ');
+  const categories = [...new Set(mocks.map(categoryOf))];
+  const banks = [...new Set(mocks.map((mock) => mock.banca).filter(Boolean))];
+  const historyTotalPages = Math.max(1, Math.ceil(filteredMocks.length / historyPageSize));
   const safeHistoryPage = Math.min(historyPage, historyTotalPages);
-  const paginatedMocks = mocks.slice((safeHistoryPage - 1) * historyPageSize, safeHistoryPage * historyPageSize);
+  const paginatedMocks = filteredMocks.slice((safeHistoryPage - 1) * historyPageSize, safeHistoryPage * historyPageSize);
   if (!selectedMock) {
     return (
       <motion.div className="max-w-6xl mx-auto rounded-2xl border p-10 text-center space-y-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
@@ -72,45 +107,31 @@ export function MocksScreen() {
                   </div>
                 </div>
 
-                {/* Banner Simulado para corrigir */}
-                <div
-                  className="px-4 py-3 rounded-2xl border flex items-center justify-between"
-                  style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)' }}
-                >
-                  <div className="flex items-center gap-3">
-                    <ClipboardCheck className="w-4 h-4" />
-                    <div>
-                      <div className="text-[13px] font-semibold">Simulado para corrigir</div>
-                      <div className="text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>
-                        Simulado semanal · ENEM · 17/12
-                      </div>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => setIsNewMockOpen(true)}
-                    className="text-[12px] font-semibold flex items-center gap-1 cursor-pointer"
-                  >
-                    Corrigir <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-
-                {/* Filtros */}
                 <div className="flex flex-wrap items-center gap-2 text-[12px]">
-                  <span className="px-3 py-1 rounded-full border" style={{ borderColor: 'var(--border)' }}>6 meses</span>
-                  {(['1ª fase', '2ª fase'] as const).map((ph) => (
-                    <button
-                      key={ph}
-                      onClick={() => setMockPhaseFilter(ph)}
-                      className="px-3 py-1 rounded-full border cursor-pointer font-medium"
-                      style={{
-                        borderColor: mockPhaseFilter === ph ? 'var(--ink)' : 'var(--border)',
-                        backgroundColor: mockPhaseFilter === ph ? 'var(--bg-subtle)' : 'transparent',
-                      }}
-                    >
-                      {ph}
-                    </button>
-                  ))}
-                  <span className="px-3 py-1 rounded-full border" style={{ borderColor: 'var(--border)' }}>Todas as bancas</span>
+                  <label className="flex items-center gap-2">
+                    <span style={{ color: 'var(--ink-muted)' }}>Período</span>
+                    <select value={periodFilter} onChange={(event) => { setPeriodFilter(event.target.value); setHistoryPage(1); }} className="px-3 py-2 rounded-xl border bg-transparent outline-none" style={{ borderColor: 'var(--border)', color: 'var(--ink)' }}>
+                      <option value="30d">Últimos 30 dias</option>
+                      <option value="3m">Últimos 3 meses</option>
+                      <option value="6m">Últimos 6 meses</option>
+                      <option value="12m">Últimos 12 meses</option>
+                      <option value="all">Todo o período</option>
+                    </select>
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <span style={{ color: 'var(--ink-muted)' }}>Tipo</span>
+                    <select value={categoryFilter} onChange={(event) => { setCategoryFilter(event.target.value); setHistoryPage(1); }} className="px-3 py-2 rounded-xl border bg-transparent outline-none" style={{ borderColor: 'var(--border)', color: 'var(--ink)' }}>
+                      <option value="all">Todos os tipos</option>
+                      {categories.map((category) => <option key={category} value={category}>{category}</option>)}
+                    </select>
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <span style={{ color: 'var(--ink-muted)' }}>Banca</span>
+                    <select value={bankFilter} onChange={(event) => { setBankFilter(event.target.value); setHistoryPage(1); }} className="px-3 py-2 rounded-xl border bg-transparent outline-none" style={{ borderColor: 'var(--border)', color: 'var(--ink)' }}>
+                      <option value="all">Todas as bancas</option>
+                      {banks.map((bank) => <option key={bank} value={bank}>{bank}</option>)}
+                    </select>
+                  </label>
                 </div>
 
                 <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
@@ -121,24 +142,24 @@ export function MocksScreen() {
                     >
                       <div className="pr-3">
                         <div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>Média</div>
-                        <div className="text-[18px] font-bold tabular-nums mt-0.5">{avgMockPct}%</div>
-                        <div className="text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>{doneMocks.length} simulados</div>
+                        <div className="text-[18px] font-bold tabular-nums mt-0.5">{filteredAverage.toFixed(1).replace('.', ',')}%</div>
+                        <div className="text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>{filteredDoneMocks.length} simulados</div>
                       </div>
                       <div className="px-3" style={{ borderColor: 'var(--border)' }}>
                         <div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>Total questões</div>
-                        <div className="text-[18px] font-bold tabular-nums mt-0.5">{doneMocks.reduce((a, b) => a + b.total, 0)}</div>
+                        <div className="text-[18px] font-bold tabular-nums mt-0.5">{filteredDoneMocks.reduce((sum, mock) => sum + mock.total, 0)}</div>
                       </div>
                       <div className="px-3" style={{ borderColor: 'var(--border)' }}>
                         <div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>Tempo médio</div>
                         <div className="text-[18px] font-bold tabular-nums mt-0.5">
-                          {formatMinutes(Math.round(totalMockMinutes / Math.max(1, doneMocks.length)))}
+                          {formatMinutes(Math.round(filteredMinutes / Math.max(1, filteredDoneMocks.length)))}
                         </div>
                         <div className="text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>por simulado</div>
                       </div>
                       <div className="pl-3" style={{ borderColor: 'var(--border)' }}>
                         <div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>Melhor resultado</div>
                         <div className="text-[18px] font-bold tabular-nums mt-0.5">
-                          {Math.max(...doneMocks.map((m) => m.pct), 0).toFixed(1).replace('.', ',')}%
+                          {filteredBest.toFixed(1).replace('.', ',')}%
                         </div>
                         <div className="text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>Histórico</div>
                       </div>
@@ -147,71 +168,53 @@ export function MocksScreen() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="rounded-2xl border p-5" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
                         <div className="flex items-center justify-between text-[12px] mb-1">
-                          <span className="font-semibold">Acertos</span>
-                          <span style={{ color: 'var(--ink-muted)' }}>% | Qtd</span>
+                          <span className="font-semibold">Evolução do desempenho</span>
+                          <span style={{ color: 'var(--ink-muted)' }}>Últimos {chartPoints.length} simulados</span>
                         </div>
-                        <div className="text-[26px] font-bold tabular-nums mb-3">
-                          {selectedMock.pct.toFixed(1).replace('.', ',')}%
-                        </div>
-                        <svg viewBox="0 0 280 90" className="w-full h-24">
-                          <defs>
-                            <linearGradient id="mockGrad" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="0%" stopColor="currentColor" stopOpacity="0.16" />
-                              <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
-                            </linearGradient>
-                          </defs>
-                          <path d="M10 62 L75 56 L140 48 L205 38 L270 32 L270 84 L10 84 Z" fill="url(#mockGrad)" />
-                          <path d="M10 62 L75 56 L140 48 L205 38 L270 32" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-                          {[10, 75, 140, 205, 270].map((x, i) => (
-                            <circle key={x} cx={x} cy={[62, 56, 48, 38, 32][i]} r="3.5" fill="currentColor" />
-                          ))}
-                        </svg>
-                        <div className="flex justify-between text-[10.5px] mt-1 font-mono-code" style={{ color: 'var(--ink-muted)' }}>
-                          <span>26/06</span><span>31/07</span><span>02/10</span><span>03/12</span><span>11/12</span>
-                        </div>
+                        {chartPoints.length ? (
+                          <>
+                            <div className="text-[26px] font-bold tabular-nums mb-2">{chartPoints[chartPoints.length - 1].pct.toFixed(1).replace('.', ',')}%</div>
+                            <svg viewBox="0 0 280 90" className="w-full h-24" role="img" aria-label="Evolução percentual dos simulados">
+                              <polyline points={chartLine} fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                              {chartPoints.map((point) => <circle key={point.id} cx={point.x} cy={point.y} r="3.5" fill="var(--accent)" />)}
+                            </svg>
+                            <div className="flex justify-between gap-2 text-[10.5px] mt-1 font-mono-code" style={{ color: 'var(--ink-muted)' }}>
+                              {chartPoints.map((point) => <span key={point.id}>{point.date}</span>)}
+                            </div>
+                          </>
+                        ) : <p className="py-8 text-center text-[12px]" style={{ color: 'var(--ink-muted)' }}>Sem resultados nesse filtro.</p>}
                       </div>
 
                       <div className="rounded-2xl border p-5 flex flex-col justify-between" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
                         <div>
-                          <div className="text-[12px] font-semibold mb-1">Tempo de prova</div>
-                          <div className="text-[26px] font-bold tabular-nums mb-4">{formatMinutes(selectedMock.durationMin)}</div>
+                          <div className="text-[12px] font-semibold mb-1">Tempo por simulado</div>
+                          <div className="text-[26px] font-bold tabular-nums mb-4">{chartPoints.length ? formatMinutes(chartPoints[chartPoints.length - 1].durationMin) : '—'}</div>
                         </div>
-                        <div className="flex items-end justify-between gap-3 h-24 px-2">
-                          {[
-                            { d: '26/06', h: 78 },
-                            { d: '31/07', h: 48 },
-                            { d: '02/10', h: 86 },
-                            { d: '03/12', h: 82 },
-                            { d: '11/12', h: 80, active: true },
-                          ].map((b) => (
-                            <div key={b.d} className="flex flex-col items-center gap-2 flex-1">
-                              <div
-                                className="w-3 rounded-full transition-all"
-                                style={{
-                                  height: `${b.h}px`,
-                                  backgroundColor: b.active ? 'var(--accent)' : 'var(--border-strong)',
-                                }}
-                              />
-                              <span className="text-[10.5px] font-mono-code" style={{ color: 'var(--ink-muted)' }}>
-                                {b.d}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
+                        {chartPoints.length ? (
+                          <div className="flex items-end justify-between gap-3 h-24 px-2">
+                            {chartPoints.map((point) => (
+                              <div key={point.id} className="flex flex-col items-center gap-2 flex-1 min-w-0">
+                                <div className="w-3 rounded-full transition-all" style={{ height: `${point.height}px`, backgroundColor: point.id === chartPoints[chartPoints.length - 1].id ? 'var(--accent)' : 'var(--border-strong)' }} />
+                                <span className="text-[10.5px] font-mono-code" style={{ color: 'var(--ink-muted)' }}>{point.date}</span>
+                              </div>
+                            ))}
+                          </div>
+                        ) : <p className="py-8 text-center text-[12px]" style={{ color: 'var(--ink-muted)' }}>Sem resultados nesse filtro.</p>}
                       </div>
                     </div>
 
                     <div className="rounded-2xl border overflow-hidden" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
                       <div className="px-5 py-3.5 border-b flex items-center justify-between" style={{ borderColor: 'var(--border)' }}>
                         <span className="text-[14px] font-bold">Histórico</span>
-                        <span className="text-[12px]" style={{ color: 'var(--ink-muted)' }}>{mocks.length} simulados</span>
+                        <span className="text-[12px]" style={{ color: 'var(--ink-muted)' }}>{filteredMocks.length} simulados</span>
                       </div>
                       <div className="overflow-x-auto">
-                        <table className="w-full text-[12.5px]">
+                        {filteredMocks.length === 0 ? <p className="px-5 py-8 text-center text-[12px]" style={{ color: 'var(--ink-muted)' }}>Nenhum simulado encontrado com esses filtros. Ajuste o período, tipo ou banca.</p> : <table className="w-full text-[12.5px]">
                           <thead>
                             <tr className="text-left text-[11px]" style={{ color: 'var(--ink-muted)' }}>
                               <th className="px-5 py-2.5 font-medium">Data</th>
                               <th className="px-3 py-2.5 font-medium">Prova</th>
+                              <th className="px-3 py-2.5 font-medium">Tipo</th>
                               <th className="px-3 py-2.5 font-medium">Banca</th>
                               <th className="px-3 py-2.5 font-medium">Acertos</th>
                               <th className="px-3 py-2.5 font-medium">%</th>
@@ -221,7 +224,7 @@ export function MocksScreen() {
                           </thead>
                           <tbody>
                             {paginatedMocks.map((m, index) => {
-                              const isSel = selectedMock.id === m.id;
+                              const isSel = selectedMock?.id === m.id;
                               return (
                                 <tr
                                   key={m.id}
@@ -231,6 +234,7 @@ export function MocksScreen() {
                                 >
                                   <td className="px-5 py-3 font-mono-code text-[12px]" style={{ color: 'var(--ink-muted)', borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }}>{m.date}</td>
                                   <td style={{ borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }} className="px-3 py-3 font-semibold">{m.title}</td>
+                                  <td className="px-3 py-3" style={{ color: 'var(--ink-secondary)', borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }}>{categoryOf(m)}</td>
                                   <td className="px-3 py-3" style={{ color: 'var(--ink-secondary)', borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }}>{m.banca}</td>
                                   <td style={{ borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }} className="px-3 py-3 font-mono-code">
                                     {m.status === 'pending' ? 'Corrigir' : `${m.correct}/${m.total}`}
@@ -248,9 +252,9 @@ export function MocksScreen() {
                               );
                             })}
                           </tbody>
-                        </table>
+                        </table>}
                       </div>
-                      {mocks.length > historyPageSize && (
+                      {filteredMocks.length > historyPageSize && (
                         <div className="border-t px-4 py-2.5 flex items-center justify-between gap-2" style={{ borderColor: 'var(--border)' }}>
                           <span className="text-[11px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>
                             Página {safeHistoryPage} de {historyTotalPages}
@@ -290,7 +294,7 @@ export function MocksScreen() {
                         <div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>Resultado do simulado</div>
                         <h3 className="text-[18px] font-bold mt-0.5">{selectedMock.title}</h3>
                         <div className="text-[11.5px] mt-0.5" style={{ color: 'var(--ink-muted)' }}>
-                          {selectedMock.banca} · {selectedMock.phase} · {selectedMock.date}/2026
+                          {categoryOf(selectedMock)} · {selectedMock.banca} · {selectedMock.date}
                         </div>
                       </div>
                       <button
