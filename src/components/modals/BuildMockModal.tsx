@@ -7,6 +7,8 @@ export function BuildMockModal() {
   const { isBuildMockOpen, setIsBuildMockOpen, buildMockTitle, setBuildMockTitle, buildMockSubjects, subjects, setBuildMockSubjects, setBuildMockTopics, toggleBuildSubject, availableBuildTopics, buildMockTopics, toggleBuildTopic, buildMockCount, setBuildMockCount, buildMockHours, buildMockMinutes, setBuildMockHours, setBuildMockMinutes, setBuildMockFocusMode, buildMockFocusMode, startCustomMock } = useWorkspace();
   const allSubjectsSelected =
     subjects.length > 0 && subjects.every((subject) => buildMockSubjects.includes(subject.name));
+  const allTopicsSelected =
+    availableBuildTopics.length > 0 && availableBuildTopics.every((item) => buildMockTopics.includes(item.topic));
 
   return (
     <AnimatePresence>
@@ -99,11 +101,11 @@ export function BuildMockModal() {
                   <label className="text-[12px] font-semibold">Assuntos</label>
                   <button
                     type="button"
-                    onClick={() => setBuildMockTopics([])}
+                    onClick={() => setBuildMockTopics([...new Set(availableBuildTopics.map((item) => item.topic))])}
                     className="text-[11.5px] font-medium hover:underline cursor-pointer"
                     style={{ color: 'var(--ink-secondary)' }}
                   >
-                    Todos os assuntos
+                    {allTopicsSelected ? 'Todos selecionados' : 'Todos os assuntos'}
                   </button>
                 </div>
                 {availableBuildTopics.length > 0 ? (
