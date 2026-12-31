@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Search, Plus, ChevronLeft, ChevronRight, ChevronDown, CheckCircle2 } from 'lucide-react';
 import { useWorkspace } from '../../context/workspace';
@@ -12,11 +12,11 @@ export function ErrorsScreen() {
   const { setScreen, errorSearch, setErrorSearch, setIsNewErrorOpen, errors, setErrorTab, errorTab, setErrorSubjectFilter, errorSubjectFilter, subjects, filteredErrors, getSubjectStyle, selectedError, setSelectedErrorId, otherErrorsSameSubject, setErrors, notify } = useWorkspace();
   const reviewedErrorsCount = errors.filter((error) => error.reviewed).length;
   const pendingErrorsCount = errors.length - reviewedErrorsCount;
-  const annotationFilteredErrors = filteredErrors.filter((error) => {
+  const annotationFilteredErrors = useMemo(() => filteredErrors.filter((error) => {
     if (annotationReviewFilter === 'Revisadas') return error.reviewed;
     if (annotationReviewFilter === 'Pendentes') return !error.reviewed;
     return true;
-  });
+  }), [filteredErrors, annotationReviewFilter]);
   const activeSelectedError = annotationFilteredErrors.find((error) => error.id === selectedError?.id) ?? annotationFilteredErrors[0] ?? null;
   const annotationPageCount = Math.max(1, Math.ceil(annotationFilteredErrors.length / annotationsPerPage));
   const currentAnnotationPage = Math.min(annotationPage, annotationPageCount);
