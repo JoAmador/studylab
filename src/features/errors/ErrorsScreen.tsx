@@ -6,7 +6,8 @@ import { useWorkspace } from '../../context/workspace';
 export function ErrorsScreen() {
   const [annotationPage, setAnnotationPage] = useState(1);
   const [annotationReviewFilter, setAnnotationReviewFilter] = useState<'Todas' | 'Revisadas' | 'Pendentes'>('Todas');
-  const [relatedErrorsExpanded, setRelatedErrorsExpanded] = useState(false);\n  const [subjectsExpanded, setSubjectsExpanded] = useState(true);
+  const [relatedErrorsExpanded, setRelatedErrorsExpanded] = useState(false);
+  const [subjectsExpanded, setSubjectsExpanded] = useState(true);
   const annotationsPerPage = 10;
   const { setScreen, errorSearch, setErrorSearch, setIsNewErrorOpen, errors, setErrorTab, errorTab, setErrorSubjectFilter, errorSubjectFilter, subjects, filteredErrors, getSubjectStyle, selectedError, setSelectedErrorId, otherErrorsSameSubject, setErrors, notify } = useWorkspace();
   const reviewedErrorsCount = errors.filter((error) => error.reviewed).length;
