@@ -106,7 +106,11 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
     });
   };
   const startCustomMock = () => {
-    const requestedCount = Math.max(1, Math.min(60, Number(buildMockCount) || 4));
+    const requestedCount = Math.floor(Number(buildMockCount));
+    if (!Number.isFinite(requestedCount) || requestedCount < 1) {
+      notify('Informe uma quantidade válida de questões (mínimo: 1).');
+      return;
+    }
     const totalSec = Math.max(60, (Number(buildMockHours) || 0) * 3600 + (Number(buildMockMinutes) || 0) * 60);
 
     // Apenas matérias ainda cadastradas e explicitamente selecionadas podem entrar no simulado.
@@ -129,8 +133,8 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
       return matchSubject && matchTopic;
     });
 
-    if (pool.length === 0) {
-      notify('Nenhuma questão encontrada com os filtros selecionados. Ajuste as matérias ou os assuntos.');
+    if (pool.length < requestedCount) {
+      notify(`Você solicitou ${requestedCount} questões, mas há apenas ${pool.length} disponíveis com os filtros selecionados. Ajuste os filtros ou a quantidade.`);
       return;
     }
 
@@ -141,10 +145,7 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
       [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
     }
 
-    const generated = shuffled.slice(0, Math.min(requestedCount, shuffled.length));
-    if (generated.length < requestedCount) {
-      notify(`Há apenas ${generated.length} questões disponíveis com esses filtros. O simulado será criado com essa quantidade.`);
-    }
+    const generated = shuffled.slice(0, requestedCount);
 
     setActiveMock({
       title: buildMockTitle.trim() || 'Simulado personalizado',
