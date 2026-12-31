@@ -141,7 +141,7 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
       return;
     }
 
-    // Embaralha e seleciona sem reposição para nunca duplicar questões no mesmo simulado.
+    // Embaralha as questões com Fisher-Yates e seleciona sem reposição.
     const shuffled = [...pool];
     for (let i = shuffled.length - 1; i > 0; i -= 1) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -150,9 +150,39 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
 
     const generated = shuffled.slice(0, requestedCount);
 
+    // Evita repetir exatamente o mesmo início do último simulado concluído,
+    // quando há questões suficientes para variar a sequência.
+    const previousFirstTwo = mockResult?.questions.slice(0, 2).map((question) => question.id);
+    if (
+      generated.length > 2 &&
+      previousFirstTwo?.length === 2 &&
+      generated[0].id === previousFirstTwo[0] &&
+      generated[1].id === previousFirstTwo[1]
+    ) {
+      [generated[0], generated[2]] = [generated[2], generated[0]];
+    }
+
+    // Embaralha também as alternativas de cada questão, recalculando o índice
+    // da resposta correta para manter a correção e a pontuação consistentes.
+    const randomizedQuestions = generated.map((question) => {
+      if (question.type === 'flashcard' || question.options.length < 2) return question;
+
+      const options = question.options.map((text, originalIndex) => ({ text, originalIndex }));
+      for (let i = options.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [options[i], options[j]] = [options[j], options[i]];
+      }
+
+      return {
+        ...question,
+        options: options.map((option) => option.text),
+        correct: options.findIndex((option) => option.originalIndex === question.correct),
+      };
+    });
+
     setActiveMock({
       title: buildMockTitle.trim() || 'Simulado personalizado',
-      questions: generated,
+      questions: randomizedQuestions,
       answers: {},
       revealed: [],
       flagged: [],
