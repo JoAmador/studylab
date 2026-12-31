@@ -173,7 +173,6 @@ export function BuildMockModal() {
                   <label className="block h-[18px] text-[12px] font-semibold leading-[18px]">Quantidade de questões</label>
                   <input
                     type="number"
-                    min={1}
                     step={1}
                     value={buildMockCount}
                     onChange={(e) => setBuildMockCount(e.target.value === '' ? 0 : Number(e.target.value))}
