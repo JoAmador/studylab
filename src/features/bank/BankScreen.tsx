@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { BookOpen, Plus, Trash2, Layers3, CheckSquare } from 'lucide-react';
+import { BookOpen, Plus, Trash2, Layers3 } from 'lucide-react';
 import { useWorkspace } from '../../context/workspace';
 import { ActionModal } from '../../components/modals/ActionModal';
 
