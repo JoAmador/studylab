@@ -62,10 +62,16 @@ export function StudioScreen() {
               let border = 'var(--border)';
               if (revealed && right) { background = 'var(--ok-bg)'; border = '#10B981'; }
               else if (revealed && picked) { background = 'var(--danger-bg)'; border = '#EF4444'; }
-              return <button key={index} onClick={() => { if (!revealed) { setSelectedOpt(index); setRevealed(true); } }} className="w-full text-left p-3.5 rounded-xl border text-[13.5px] flex items-center gap-3 cursor-pointer disabled:cursor-default" disabled={revealed} style={{ backgroundColor: background, borderColor: border }}>
+              else if (!revealed && picked) { background = 'var(--accent-soft)'; border = 'var(--accent)'; }
+              return <button key={index} onClick={() => { if (!revealed) setSelectedOpt(index); }} className="w-full text-left p-3.5 rounded-xl border text-[13.5px] flex items-center gap-3 cursor-pointer disabled:cursor-default" disabled={revealed} style={{ backgroundColor: background, borderColor: border }}>
                 <span className="font-mono-code font-bold text-[12px]">{['A', 'B', 'C', 'D', 'E'][index]}</span><span>{option}</span>
               </button>;
             })}
+            {!revealed && (
+              <button onClick={() => setRevealed(true)} disabled={selectedOpt === null} className="w-full rounded-xl px-4 py-3 text-[13px] font-semibold cursor-pointer disabled:cursor-not-allowed" style={{ backgroundColor: selectedOpt === null ? 'var(--bg-subtle)' : 'var(--accent)', color: selectedOpt === null ? 'var(--ink-muted)' : 'var(--accent-ink)', opacity: selectedOpt === null ? 0.7 : 1 }}>
+                Conferir resposta
+              </button>
+            )}
           </div>
         )}
 
