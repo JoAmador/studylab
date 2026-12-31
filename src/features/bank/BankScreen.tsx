@@ -17,7 +17,7 @@ export function BankScreen() {
   const [tagFilter, setTagFilter] = useState('all');
   const [sourceFilter, setSourceFilter] = useState('all');
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [pageSize, setPageSize] = useState(10);
+  const pageSize = 10;
   const [currentPage, setCurrentPage] = useState(1);
   const topics = useMemo(() => [...new Set(questions.filter((q) => subjectFilter === 'all' || q.subject === subjectFilter).map((q) => q.topic).filter(Boolean))].sort(), [questions, subjectFilter]);
   const tags = useMemo(() => [...new Set(questions.flatMap((q) => q.tags || []))].sort(), [questions]);
