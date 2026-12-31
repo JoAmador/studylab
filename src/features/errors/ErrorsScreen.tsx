@@ -1,14 +1,19 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Search, Plus, ChevronRight, ChevronDown, ChevronUp } from 'lucide-react';
+import { Search, Plus, ChevronRight } from 'lucide-react';
 import { useWorkspace } from '../../context/workspace';
 
 export function ErrorsScreen() {
-  const [annotationVisibleCount, setAnnotationVisibleCount] = useState(5);
+  const [annotationPage, setAnnotationPage] = useState(1);
+  const annotationsPerPage = 5;
   const { setScreen, errorSearch, setErrorSearch, setIsNewErrorOpen, errors, setErrorTab, errorTab, setErrorSubjectFilter, errorSubjectFilter, subjects, filteredErrors, getSubjectStyle, selectedError, setSelectedErrorId, otherErrorsSameSubject, setErrors, notify } = useWorkspace();
-  const visibleErrors = filteredErrors.slice(0, annotationVisibleCount);
-  const hasMoreAnnotations = filteredErrors.length > annotationVisibleCount;
-  useEffect(() => { setAnnotationVisibleCount(5); }, [errorTab, errorSubjectFilter, errorSearch]);
+  const annotationPageCount = Math.max(1, Math.ceil(filteredErrors.length / annotationsPerPage));
+  const currentAnnotationPage = Math.min(annotationPage, annotationPageCount);
+  const visibleErrors = filteredErrors.slice(
+    (currentAnnotationPage - 1) * annotationsPerPage,
+    currentAnnotationPage * annotationsPerPage,
+  );
+  useEffect(() => { setAnnotationPage(1); }, [errorTab, errorSubjectFilter, errorSearch]);
   if (!selectedError) {
     return (
       <motion.div className="max-w-6xl mx-auto rounded-2xl border p-10 text-center space-y-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
@@ -189,17 +194,17 @@ export function ErrorsScreen() {
                           );
                         })}
                       </div>
-                      {filteredErrors.length > 5 && (
-                        <div className="border-t px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2" style={{ borderColor: 'var(--border)' }}>
+                      {filteredErrors.length > annotationsPerPage && (
+                        <div className="border-t px-4 py-2.5 flex items-center justify-between gap-2" style={{ borderColor: 'var(--border)' }}>
                           <span className="text-[11px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>
-                            Mostrando {Math.min(annotationVisibleCount, filteredErrors.length)} de {filteredErrors.length} anotações
+                            Página {currentAnnotationPage} de {annotationPageCount}
                           </span>
                           <button
-                            onClick={() => setAnnotationVisibleCount((count) => hasMoreAnnotations ? count + 5 : 5)}
-                            className="inline-flex items-center justify-center gap-1 self-start sm:self-auto text-[11.5px] font-semibold cursor-pointer transition-colors hover:underline"
+                            onClick={() => setAnnotationPage((page) => page < annotationPageCount ? page + 1 : 1)}
+                            className="inline-flex items-center justify-center gap-1 text-[11.5px] font-semibold cursor-pointer transition-colors hover:underline"
                             style={{ color: 'var(--ink-secondary)' }}
                           >
-                            {hasMoreAnnotations ? <>Ver mais anotações <ChevronDown className="w-3.5 h-3.5" /></> : <>Mostrar menos <ChevronUp className="w-3.5 h-3.5" /></>}
+                            {currentAnnotationPage < annotationPageCount ? <>Ver mais anotações <ChevronRight className="w-3.5 h-3.5" /></> : <>Voltar às anotações <ChevronRight className="w-3.5 h-3.5 rotate-180" /></>}
                           </button>
                         </div>
                       )}
