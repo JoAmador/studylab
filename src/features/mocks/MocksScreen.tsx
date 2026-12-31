@@ -217,15 +217,15 @@ export function MocksScreen() {
                       </div>
                       <div className="overflow-x-auto">
                         {filteredMocks.length === 0 ? <p className="px-5 py-8 text-center text-[12px]" style={{ color: 'var(--ink-muted)' }}>Nenhum simulado encontrado com esses filtros. Ajuste o período, tipo ou banca.</p> : <table className="w-full text-[12.5px]">
-                          <thead>
+                          <thead className="border-b" style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)' }}>
                             <tr className="text-left text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-                              <th className="px-5 py-2.5 font-medium">Data</th>
-                              <th className="px-3 py-2.5 font-medium">Prova</th>
-                              <th className="px-3 py-2.5 font-medium">Tipo</th>
-                              <th className="px-3 py-2.5 font-medium">Banca</th>
-                              <th className="px-3 py-2.5 font-medium">Acertos</th>
-                              <th className="px-3 py-2.5 font-medium">%</th>
-                              <th className="px-3 py-2.5 font-medium">Δ</th>
+                              <th className="px-5 py-3 font-semibold whitespace-nowrap">Data</th>
+                              <th className="px-3 py-3 font-semibold whitespace-nowrap">Prova</th>
+                              <th className="px-3 py-3 font-semibold whitespace-nowrap">Tipo</th>
+                              <th className="px-3 py-3 font-semibold whitespace-nowrap">Banca</th>
+                              <th className="px-3 py-3 font-semibold whitespace-nowrap">Acertos</th>
+                              <th className="px-3 py-3 font-semibold whitespace-nowrap">%</th>
+                              <th className="px-3 py-3 font-semibold whitespace-nowrap">Δ</th>
                               <th className="px-5 py-2.5 font-medium text-right">Tempo</th>
                             </tr>
                           </thead>
