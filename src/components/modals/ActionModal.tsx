@@ -19,7 +19,7 @@ export function ActionModal({ open, title, description, confirmLabel, danger = f
     <AnimatePresence>
       {open && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[70] flex items-center justify-center bg-black/45 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-          <motion.div initial={{ opacity: 0, y: 12, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8, scale: 0.98 }} role="dialog" aria-modal="true" aria-labelledby="action-modal-title" className="w-full max-w-lg overflow-hidden rounded-2xl border shadow-2xl" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+          <motion.div initial={{ opacity: 0, y: 12, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8, scale: 0.98 }} role="dialog" aria-modal="true" aria-labelledby="action-modal-title" className="modal-surface w-full max-w-lg overflow-hidden rounded-2xl border shadow-2xl" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
             <div className="flex items-start gap-3 p-5">
               <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: danger ? 'var(--danger-bg)' : 'var(--bg-subtle)', color: danger ? 'var(--danger-ink)' : 'var(--ink-secondary)' }}>
                 {danger ? <AlertTriangle className="h-4 w-4" /> : <span className="text-base font-semibold">✎</span>}
