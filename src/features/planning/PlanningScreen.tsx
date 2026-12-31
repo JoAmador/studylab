@@ -107,7 +107,7 @@ export function PlanningScreen() {
               <div>
                 <div className="text-[13px] font-semibold">Pendências</div>
                 <div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-                  ${overdueTasks.length + pendingErrors.length} itens precisam de atenção
+                  {overdueTasks.length + pendingErrors.length} itens precisam de atenção
                 </div>
               </div>
             </div>
