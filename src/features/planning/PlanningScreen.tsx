@@ -1,342 +1,162 @@
 import { motion } from 'framer-motion';
-import { List, LayoutGrid, Plus, ChevronLeft, ChevronRight, AlertCircle, ChevronDown, MoreHorizontal, Check } from 'lucide-react';
-import { CALENDAR_CELLS, INITIAL_PENDING } from '../../data/initialData';
+import { List, LayoutGrid, Plus, ChevronLeft, ChevronRight, AlertCircle, ChevronDown, Check } from 'lucide-react';
+import { INITIAL_PENDING } from '../../data/initialData';
+import { buildCalendarCells } from '../../domain/calendar';
 import { useWorkspace } from '../../context/workspace';
 
 export function PlanningScreen() {
-  const { setPlanGranularity, planGranularity, setPlanView, planView, setIsNewTaskOpen, setSelectedCalDay, selectedCalDay, completedTasks, activeTasks, getSubjectStyle, setNewTaskDate, toggleTask, toggleSubtask, setShowCompletedTasks, showCompletedTasks } = useWorkspace();
-  const now = new Date();
-  const selectedDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(selectedCalDay).padStart(2, '0')}`;
-  const visibleActiveTasks = activeTasks.filter((task) => !task.date || task.date === selectedDate);
-  const visibleCompletedTasks = completedTasks.filter((task) => !task.date || task.date === selectedDate);
-  const visibleTaskCount = visibleActiveTasks.length + visibleCompletedTasks.length;
-  const visibleCompletionPct = Math.round((visibleCompletedTasks.length / Math.max(1, visibleTaskCount)) * 100);
+  const {
+    setPlanGranularity, planGranularity, setPlanView, planView, setIsNewTaskOpen,
+    setSelectedCalDay, selectedCalDay, calendarMonth, setCalendarMonth,
+    completedTasks, activeTasks, tasks, getSubjectStyle, setNewTaskDate,
+    toggleTask, toggleSubtask, setShowCompletedTasks, showCompletedTasks,
+  } = useWorkspace();
+
+  const year = calendarMonth.getFullYear();
+  const month = calendarMonth.getMonth();
+  const selectedDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(selectedCalDay).padStart(2, '0')}`;
+  const calendarCells = buildCalendarCells(year, month);
+  const weekStart = new Date(year, month, selectedCalDay);
+  weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+  const weekEnd = new Date(weekStart);
+  weekEnd.setDate(weekEnd.getDate() + 6);
+  const inPeriod = (task: (typeof tasks)[number]) => {
+    if (!task.date) return true;
+    if (planGranularity === 'Diário') return task.date === selectedDate;
+    const date = new Date(`${task.date}T12:00:00`);
+    if (planGranularity === 'Semanal') return date >= weekStart && date <= weekEnd;
+    return date.getFullYear() === year && date.getMonth() === month;
+  };
+  const visibleActive = activeTasks.filter(inPeriod).sort((a, b) => a.time.localeCompare(b.time));
+  const visibleCompleted = completedTasks.filter(inPeriod).sort((a, b) => a.time.localeCompare(b.time));
+  const total = visibleActive.length + visibleCompleted.length;
+  const completion = total ? Math.round(visibleCompleted.length / total * 100) : 0;
+  const periodTitle = planGranularity === 'Diário'
+    ? new Date(year, month, selectedCalDay).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
+    : planGranularity === 'Semanal'
+      ? `Semana de ${weekStart.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} a ${weekEnd.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}`
+      : calendarMonth.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+
+  const goToToday = () => {
+    const today = new Date();
+    setCalendarMonth(new Date(today.getFullYear(), today.getMonth(), 1));
+    setSelectedCalDay(today.getDate());
+  };
+  const openTask = () => {
+    setNewTaskDate(selectedDate);
+    setIsNewTaskOpen(true);
+  };
+
   return (
-    <motion.div
-                key="planning"
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                className="space-y-6"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h1 className="text-[28px] font-bold tracking-tight">Planejamento</h1>
+    <motion.div key="planning" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-[28px] font-bold tracking-tight">Planejamento</h1>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="p-1 rounded-full border flex items-center text-[12px]" style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)' }}>
+            {(['Diário', 'Semanal', 'Mensal'] as const).map((item) => (
+              <button key={item} onClick={() => setPlanGranularity(item)} className="px-3.5 py-1.5 rounded-full font-medium cursor-pointer" style={{ backgroundColor: planGranularity === item ? 'var(--accent)' : 'transparent', color: planGranularity === item ? 'var(--accent-ink)' : 'var(--ink-secondary)' }}>{item}</button>
+            ))}
+          </div>
+          <div className="p-1 rounded-full border flex items-center text-[12px]" style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)' }}>
+            {(['Lista', 'Quadro'] as const).map((item) => (
+              <button key={item} onClick={() => setPlanView(item)} className="px-3 py-1.5 rounded-full font-medium flex items-center gap-1.5 cursor-pointer" style={{ backgroundColor: planView === item ? 'var(--accent)' : 'transparent', color: planView === item ? 'var(--accent-ink)' : 'var(--ink-secondary)' }}>
+                {item === 'Lista' ? <List className="w-3.5 h-3.5" /> : <LayoutGrid className="w-3.5 h-3.5" />}{item}
+              </button>
+            ))}
+          </div>
+          <button onClick={openTask} className="px-4 py-2 rounded-full text-[12.5px] font-semibold flex items-center gap-1.5 cursor-pointer" style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}><Plus className="w-3.5 h-3.5" /> Tarefa</button>
+        </div>
+      </div>
 
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <div
-                      className="p-1 rounded-full border flex items-center text-[12px]"
-                      style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)' }}
-                    >
-                      {(['Diário', 'Semanal', 'Mensal'] as const).map((g) => (
-                        <button
-                          key={g}
-                          onClick={() => setPlanGranularity(g)}
-                          className="px-3.5 py-1.5 rounded-full font-medium cursor-pointer transition-colors"
-                          style={{
-                            backgroundColor: planGranularity === g ? 'var(--accent)' : 'transparent',
-                            color: planGranularity === g ? 'var(--accent-ink)' : 'var(--ink-secondary)',
-                          }}
-                        >
-                          {g}
-                        </button>
-                      ))}
-                    </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-4 space-y-4">
+          <section className="rounded-2xl border p-5" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2 text-[13.5px] font-semibold">
+                <button aria-label="Mês anterior" onClick={() => { setCalendarMonth(new Date(year, month - 1, 1)); setSelectedCalDay(1); }} className="p-1 rounded-lg hover:bg-black/5 cursor-pointer"><ChevronLeft className="w-4 h-4" /></button>
+                <span className="capitalize">{calendarMonth.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</span>
+                <button aria-label="Próximo mês" onClick={() => { setCalendarMonth(new Date(year, month + 1, 1)); setSelectedCalDay(1); }} className="p-1 rounded-lg hover:bg-black/5 cursor-pointer"><ChevronRight className="w-4 h-4" /></button>
+              </div>
+              <button onClick={goToToday} className="px-3 py-1 rounded-full border text-[11.5px] font-medium cursor-pointer" style={{ borderColor: 'var(--border)' }}>Hoje</button>
+            </div>
+            <div className="grid grid-cols-7 text-center text-[11px] font-medium mb-2" style={{ color: 'var(--ink-muted)' }}>
+              {['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'].map((day) => <div key={day}>{day}</div>)}
+            </div>
+            <div className="grid grid-cols-7 gap-y-1.5 text-center">
+              {calendarCells.map((cell, index) => {
+                const selected = cell.current && cell.day === selectedCalDay;
+                const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(cell.day).padStart(2, '0')}`;
+                const hasTasks = cell.current && tasks.some((task) => task.date === dateKey);
+                return (
+                  <button key={index} disabled={!cell.current} onClick={() => setSelectedCalDay(cell.day)} className="mx-auto w-8 h-9 rounded-full flex flex-col items-center justify-center text-[12px] font-medium cursor-pointer disabled:cursor-default" style={{ backgroundColor: selected ? 'var(--accent)' : 'transparent', color: selected ? 'var(--accent-ink)' : cell.current ? 'var(--ink)' : 'var(--ink-muted)', opacity: cell.current ? 1 : 0.35 }}>
+                    <span className="tabular-nums leading-none">{cell.day}</span>
+                    {hasTasks && <span className="w-1 h-1 rounded-full mt-0.5" style={{ backgroundColor: selected ? 'var(--accent-ink)' : 'var(--accent)' }} />}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-3 text-[11px]" style={{ color: 'var(--ink-muted)' }}>O ponto indica dias com tarefas cadastradas.</p>
+          </section>
 
-                    <div
-                      className="p-1 rounded-full border flex items-center text-[12px]"
-                      style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)' }}
-                    >
-                      {(['Lista', 'Quadro'] as const).map((v) => (
-                        <button
-                          key={v}
-                          onClick={() => setPlanView(v)}
-                          className="px-3 py-1.5 rounded-full font-medium flex items-center gap-1.5 cursor-pointer"
-                          style={{
-                            backgroundColor: planView === v ? 'var(--accent)' : 'transparent',
-                            color: planView === v ? 'var(--accent-ink)' : 'var(--ink-secondary)',
-                          }}
-                        >
-                          {v === 'Lista' ? <List className="w-3.5 h-3.5" /> : <LayoutGrid className="w-3.5 h-3.5" />}
-                          {v}
-                        </button>
-                      ))}
-                    </div>
+          <section className="rounded-2xl border p-4 space-y-2.5" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+            <div className="flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-rose-500" />
+              <div><div className="text-[13px] font-semibold">Pendências</div><div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>{INITIAL_PENDING.length ? INITIAL_PENDING.length + ' pendências' : 'Nenhuma pendência cadastrada'}</div></div>
+            </div>
+            <p className="text-[12px] py-1" style={{ color: 'var(--ink-muted)' }}>Erros e tarefas vencidas serão exibidos aqui quando existirem.</p>
+          </section>
+        </div>
 
-                    <button
-                      onClick={() => { setNewTaskDate(selectedDate); setIsNewTaskOpen(true); }}
-                      className="px-4 py-2 rounded-full text-[12.5px] font-semibold flex items-center gap-1.5 cursor-pointer"
-                      style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>Tarefa</span>
-                    </button>
-                  </div>
-                </div>
+        <div className="lg:col-span-8 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div><h2 className="text-[16px] font-bold capitalize">{periodTitle}</h2><p className="text-[12px]" style={{ color: 'var(--ink-muted)' }}>{visibleCompleted.length} de {total} tarefas concluídas</p></div>
+            <div className="flex items-center gap-2.5 text-[12px]"><div className="w-24 h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--bg-subtle)' }}><div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: `${completion}%` }} /></div><span className="font-mono-code font-semibold tabular-nums">{completion}%</span></div>
+          </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                  {/* Coluna Esquerda: Calendário + Pendências */}
-                  <div className="lg:col-span-4 space-y-4">
-                    <div
-                      className="rounded-2xl border p-5"
-                      style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
-                    >
-                      <div className="flex items-center justify-between mb-4">
-                        <div className="flex items-center gap-2 text-[13.5px] font-semibold">
-                          <ChevronLeft className="w-4 h-4 cursor-pointer" style={{ color: 'var(--ink-muted)' }} />
-                          <span>{new Date().toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</span>
-                          <ChevronRight className="w-4 h-4 cursor-pointer" style={{ color: 'var(--ink-muted)' }} />
-                        </div>
-                        <button
-                          onClick={() => setSelectedCalDay(new Date().getDate())}
-                          className="px-3 py-1 rounded-full border text-[11.5px] font-medium cursor-pointer"
-                          style={{ borderColor: 'var(--border)' }}
-                        >
-                          Hoje
-                        </button>
-                      </div>
-
-                      <div className="grid grid-cols-7 text-center text-[11px] font-medium mb-2" style={{ color: 'var(--ink-muted)' }}>
-                        {['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'].map((d) => (
-                          <div key={d}>{d}</div>
-                        ))}
-                      </div>
-                      <div className="grid grid-cols-7 gap-y-1.5 text-center">
-                        {CALENDAR_CELLS.map((cell, i) => {
-                          const selected = cell.curr && cell.d === selectedCalDay;
-                          return (
-                            <button
-                              key={i}
-                              disabled={!cell.curr}
-                              onClick={() => cell.curr && setSelectedCalDay(cell.d)}
-                              className="mx-auto w-8 h-8 rounded-full flex flex-col items-center justify-center text-[12px] font-medium cursor-pointer disabled:cursor-default"
-                              style={{
-                                backgroundColor: selected ? 'var(--accent)' : 'transparent',
-                                color: selected ? 'var(--accent-ink)' : cell.curr ? 'var(--ink)' : 'var(--ink-muted)',
-                                opacity: cell.curr ? 1 : 0.4,
-                              }}
-                            >
-                              <span className="tabular-nums leading-none">{cell.d}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    <div
-                      className="rounded-2xl border p-4 space-y-2.5"
-                      style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <AlertCircle className="w-4 h-4 text-rose-500" />
-                          <div>
-                            <div className="text-[13px] font-semibold">Pendências</div>
-                            <div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-                              {INITIAL_PENDING.length === 0 ? 'Nenhuma pendência cadastrada' : `${INITIAL_PENDING.length} pendências`}
-                            </div>
-                          </div>
-                        </div>
-                        <ChevronDown className="w-4 h-4" style={{ color: 'var(--ink-muted)' }} />
-                      </div>
-
-                      <div className="space-y-2 pt-1">
-                        {INITIAL_PENDING.length === 0 ? (
-                          <p className="text-[12px] py-2" style={{ color: 'var(--ink-muted)' }}>Suas pendências aparecerão aqui quando forem cadastradas.</p>
-                        ) : INITIAL_PENDING.map((p) => (
-                          <div
-                            key={p.id}
-                            className="p-3 rounded-xl border flex items-center justify-between gap-2"
-                            style={{
-                              backgroundColor: p.overdue ? 'var(--danger-bg)' : 'var(--bg-subtle)',
-                              borderColor: p.overdue ? 'var(--danger-border)' : 'var(--border)',
-                            }}
-                          >
-                            <div>
-                              <div className="text-[12.5px] font-semibold">{p.title}</div>
-                              <div className="text-[11px] flex items-center gap-1.5 mt-0.5" style={{ color: 'var(--ink-secondary)' }}>
-                                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: p.color }} />
-                                {p.subject}
-                              </div>
-                            </div>
-                            <span
-                              className="text-[11px] font-semibold shrink-0"
-                              style={{ color: p.overdue ? 'var(--danger-ink)' : 'var(--ink-muted)' }}
-                            >
-                              {p.when}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
+          {visibleActive.length === 0 && visibleCompleted.length === 0 ? (
+            <div className="rounded-2xl border p-10 text-center" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+              <p className="text-[14px] font-semibold">Nenhuma tarefa neste período</p>
+              <p className="text-[12px] mt-1" style={{ color: 'var(--ink-muted)' }}>Adicione uma tarefa ou selecione outra data no calendário.</p>
+              <button onClick={openTask} className="mt-4 px-4 py-2 rounded-full text-[12px] font-semibold cursor-pointer" style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}>Adicionar tarefa</button>
+            </div>
+          ) : planView === 'Lista' ? (
+            <div className="space-y-3">
+              {visibleActive.map((task) => {
+                const subject = getSubjectStyle(task.subject);
+                return <article key={task.id} className="rounded-2xl border p-4" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+                  <div className="flex items-start gap-3">
+                    <button onClick={() => toggleTask(task.id)} aria-label="Concluir tarefa" className="mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 cursor-pointer" style={{ borderColor: 'var(--border-strong)' }} />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-3"><div className="text-[14px] font-semibold">{task.title}</div><span className="text-[12px] font-mono-code shrink-0" style={{ color: 'var(--ink-muted)' }}>{task.time}</span></div>
+                      {task.description && <p className="text-[12.5px] mt-1" style={{ color: 'var(--ink-secondary)' }}>{task.description}</p>}
+                      <div className="flex flex-wrap gap-1.5 mt-3"><span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style={{ backgroundColor: subject.pillBg, color: subject.pillInk }}>{task.subject}</span><span className="px-2.5 py-0.5 rounded-full text-[11px] border" style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)', color: 'var(--ink-secondary)' }}>{task.topic}</span></div>
+                      {task.subtasks?.length ? <div className="mt-3 pt-3 border-t space-y-2" style={{ borderColor: 'var(--border)' }}>{task.subtasks.map((subtask) => <button key={subtask.id} onClick={() => toggleSubtask(task.id, subtask.id)} className="flex items-center gap-2.5 text-[12.5px] cursor-pointer"><span className="w-4 h-4 rounded border flex items-center justify-center" style={{ borderColor: subtask.done ? 'var(--ink)' : 'var(--border-strong)', backgroundColor: subtask.done ? 'var(--ink)' : 'transparent', color: 'var(--bg-app)' }}>{subtask.done && <Check className="w-3 h-3" />}</span><span className={subtask.done ? 'line-through opacity-50' : ''}>{subtask.text}</span></button>)}</div> : null}
                     </div>
                   </div>
+                </article>;
+              })}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {visibleActive.map((task) => {
+                const subject = getSubjectStyle(task.subject);
+                return <article key={task.id} className="rounded-2xl border p-4 space-y-2" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+                  <div className="flex justify-between text-[11px]" style={{ color: 'var(--ink-muted)' }}><span className="font-mono-code">{task.time}</span><button onClick={() => toggleTask(task.id)} className="cursor-pointer hover:underline">Concluir</button></div>
+                  <div className="text-[14px] font-semibold">{task.title}</div>
+                  <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style={{ backgroundColor: subject.pillBg, color: subject.pillInk }}>{task.subject}</span>
+                </article>;
+              })}
+            </div>
+          )}
 
-                  {/* Coluna Direita: Timeline Vertical */}
-                  <div className="lg:col-span-8 space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <h2 className="text-[16px] font-bold">{new Date(new Date().getFullYear(), new Date().getMonth(), selectedCalDay).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</h2>
-                        <p className="text-[12px]" style={{ color: 'var(--ink-muted)' }}>
-                          {visibleCompletedTasks.length} de {visibleActiveTasks.length + visibleCompletedTasks.length} tarefas concluídas
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2.5 text-[12px]">
-                        <div className="w-24 h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--bg-subtle)' }}>
-                          <div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: `${visibleCompletionPct}%` }} />
-                        </div>
-                        <span className="font-mono-code font-semibold tabular-nums">{visibleCompletionPct}%</span>
-                      </div>
-                    </div>
-
-                    {planView === 'Lista' ? (
-                      <div className="relative space-y-3 pl-7">
-                        <div
-                          className="absolute left-[11px] top-5 bottom-6 border-l border-dashed"
-                          style={{ borderColor: 'var(--border-strong)' }}
-                        />
-
-                        {visibleActiveTasks.map((task, idx) => {
-                          const s = getSubjectStyle(task.subject);
-                          const isCurrent = idx === 0;
-                          return (
-                            <div key={task.id} className="relative">
-                              <button
-                                onClick={() => toggleTask(task.id)}
-                                className="absolute -left-7 top-4 w-[22px] h-[22px] rounded-full border-2 flex items-center justify-center cursor-pointer transition-colors"
-                                style={{
-                                  borderColor: isCurrent ? 'var(--ink)' : 'var(--border-strong)',
-                                  backgroundColor: 'var(--bg-app)',
-                                }}
-                                title="Concluir tarefa"
-                              >
-                                {isCurrent && (
-                                  <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: 'var(--ink)' }} />
-                                )}
-                              </button>
-
-                              <div
-                                className="rounded-2xl border p-4 transition-colors"
-                                style={{
-                                  backgroundColor: isCurrent ? 'var(--bg-subtle)' : 'var(--bg-card)',
-                                  borderColor: isCurrent ? 'var(--ink-muted)' : 'var(--border)',
-                                }}
-                              >
-                                <div className="flex items-start justify-between gap-2">
-                                  <div>
-                                    <div className="text-[14px] font-semibold">{task.title}</div>
-                                    {task.description && (
-                                      <p className="text-[12.5px] mt-0.5" style={{ color: 'var(--ink-secondary)' }}>
-                                        {task.description}
-                                      </p>
-                                    )}
-                                  </div>
-                                  <div className="flex items-center gap-2 shrink-0 text-[12px] font-mono-code" style={{ color: 'var(--ink-muted)' }}>
-                                    <span>{task.time}</span>
-                                    <MoreHorizontal className="w-4 h-4 cursor-pointer" />
-                                  </div>
-                                </div>
-
-                                <div className="flex flex-wrap items-center gap-1.5 mt-3">
-                                  <span
-                                    className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
-                                    style={{ backgroundColor: s.pillBg, color: s.pillInk }}
-                                  >
-                                    {task.subject}
-                                  </span>
-                                  <span
-                                    className="px-2.5 py-0.5 rounded-full text-[11px] font-medium border"
-                                    style={{ backgroundColor: 'var(--bg-app)', borderColor: 'var(--border)', color: 'var(--ink-secondary)' }}
-                                  >
-                                    {task.topic}
-                                  </span>
-                                </div>
-
-                                {task.subtasks && (
-                                  <div className="mt-3 pt-3 border-t space-y-2" style={{ borderColor: 'var(--border)' }}>
-                                    {task.subtasks.map((st) => (
-                                      <button
-                                        key={st.id}
-                                        onClick={() => toggleSubtask(task.id, st.id)}
-                                        className="flex items-center gap-2.5 text-[12.5px] cursor-pointer"
-                                      >
-                                        <span
-                                          className="w-4 h-4 rounded border flex items-center justify-center"
-                                          style={{
-                                            borderColor: st.done ? 'var(--ink)' : 'var(--border-strong)',
-                                            backgroundColor: st.done ? 'var(--ink)' : 'transparent',
-                                            color: 'var(--bg-app)',
-                                          }}
-                                        >
-                                          {st.done && <Check className="w-3 h-3" />}
-                                        </span>
-                                        <span className={st.done ? 'line-through opacity-50' : ''}>{st.text}</span>
-                                      </button>
-                                    ))}
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {visibleActiveTasks.map((task) => {
-                          const s = getSubjectStyle(task.subject);
-                          return (
-                            <div
-                              key={task.id}
-                              className="rounded-2xl border p-4 space-y-2"
-                              style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
-                            >
-                              <div className="flex items-center justify-between text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-                                <span className="font-mono-code">{task.time}</span>
-                                <button onClick={() => toggleTask(task.id)} className="cursor-pointer hover:underline">
-                                  Concluir
-                                </button>
-                              </div>
-                              <div className="text-[14px] font-semibold">{task.title}</div>
-                              <span
-                                className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
-                                style={{ backgroundColor: s.pillBg, color: s.pillInk }}
-                              >
-                                {task.subject}
-                              </span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-
-                    <div className="pt-2">
-                      <button
-                        onClick={() => setShowCompletedTasks(!showCompletedTasks)}
-                        className="w-full flex items-center justify-between py-2 text-[12.5px] font-semibold cursor-pointer"
-                        style={{ color: 'var(--ink-secondary)' }}
-                      >
-                        <span className="flex items-center gap-2">
-                          <Check className="w-4 h-4 text-emerald-600" />
-                          Concluídas ({visibleCompletedTasks.length} tarefas)
-                        </span>
-                        <ChevronDown className={`w-4 h-4 transition-transform ${showCompletedTasks ? 'rotate-180' : ''}`} />
-                      </button>
-                      {showCompletedTasks && (
-                        <div className="space-y-2 mt-2">
-                          {visibleCompletedTasks.map((t) => (
-                            <div
-                              key={t.id}
-                              onClick={() => toggleTask(t.id)}
-                              className="px-4 py-2.5 rounded-xl border flex items-center justify-between text-[12.5px] opacity-65 cursor-pointer"
-                              style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)' }}
-                            >
-                              <span className="line-through">{t.title}</span>
-                              <span className="font-mono-code text-[11px]">{t.subject}</span>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
+          <div className="pt-2">
+            <button onClick={() => setShowCompletedTasks(!showCompletedTasks)} className="w-full flex items-center justify-between py-2 text-[12.5px] font-semibold cursor-pointer" style={{ color: 'var(--ink-secondary)' }}>
+              <span className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-600" />Concluídas ({visibleCompleted.length} tarefas)</span><ChevronDown className={`w-4 h-4 transition-transform ${showCompletedTasks ? 'rotate-180' : ''}`} />
+            </button>
+            {showCompletedTasks && <div className="space-y-2 mt-2">{visibleCompleted.map((task) => <div key={task.id} onClick={() => toggleTask(task.id)} className="px-4 py-2.5 rounded-xl border flex items-center justify-between text-[12.5px] opacity-65 cursor-pointer" style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)' }}><span className="line-through">{task.title}</span><span className="font-mono-code text-[11px]">{task.subject}</span></div>)}</div>}
+          </div>
+        </div>
+      </div>
+    </motion.div>
   );
 }

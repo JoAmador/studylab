@@ -17,9 +17,10 @@ export function useWorkspaceController() {
   const subjectsState = useSubjects({ notify: uiState.notify });
   const planningState = usePlanning({ getSubjectStyle: subjectsState.getSubjectStyle, notify: uiState.notify });
   const errorsState = useErrors({ getSubjectStyle: subjectsState.getSubjectStyle, notify: uiState.notify });
-  const mocksState = useMocks({ subjects: subjectsState.subjects, questions: subjectsState.questions, setSidebarOpen: uiState.setSidebarOpen, setScreen: uiState.setScreen, notify: uiState.notify, screen: uiState.screen, isCmdOpen: uiState.isCmdOpen, setErrors: errorsState.setErrors });
-  const studioState = useStudio({ questions: subjectsState.questions });
-  const statsState = useStats({ subjects: subjectsState.subjects, doneMocks: mocksState.doneMocks, errors: errorsState.errors, questions: subjectsState.questions });
+
+  const studioState = useStudio({ questions: subjectsState.questions, setQuestions: subjectsState.setQuestions, fsrsRetention: accountState.fsrsRetention });
+  const mocksState = useMocks({ subjects: subjectsState.subjects, questions: subjectsState.questions, setSidebarOpen: uiState.setSidebarOpen, setScreen: uiState.setScreen, notify: uiState.notify, screen: uiState.screen, isCmdOpen: uiState.isCmdOpen, setErrors: errorsState.setErrors, setReviewHistory: studioState.setReviewHistory });
+  const statsState = useStats({ subjects: subjectsState.subjects, errors: errorsState.errors, questions: subjectsState.questions, reviewHistory: studioState.reviewHistory });
 
   const all = { ...uiState, ...accountState, ...subjectsState, ...planningState, ...errorsState, ...mocksState, ...studioState, ...statsState };
   const { theme, screen, isAuthenticated, profileName, profileEmail, profileGoal, fsrsRetention, defaultMockDuration, defaultMockFocus, enableSounds, subjects, questions, tasks, mocks, errors, activeMock, mockResult, sentErrorIds, setIsAuthenticated, setActiveMock, setMockResult, setSentErrorIds, notify, setTheme, setSubjects, setQuestions, setTasks, setMocks, setErrors, setProfileName, setProfileEmail, setProfileGoal, setFsrsRetention, setDefaultMockDuration, setDefaultMockFocus, setEnableSounds } = all;
@@ -49,6 +50,7 @@ export function useWorkspaceController() {
           activeMock,
           mockResult,
           sentErrorIds,
+          reviewHistory: studioState.reviewHistory,
         })
       );
     } catch { /* ignore */ }
@@ -71,6 +73,7 @@ export function useWorkspaceController() {
     activeMock,
     mockResult,
     sentErrorIds,
+    studioState.reviewHistory,
   ]);
   const handleLogout = () => {
     setIsAuthenticated(false);
@@ -94,6 +97,7 @@ export function useWorkspaceController() {
     setActiveMock(null);
     setMockResult(null);
     setSentErrorIds([]);
+    studioState.setReviewHistory([]);
     setProfileName('');
     setProfileEmail('');
     setProfileGoal('');

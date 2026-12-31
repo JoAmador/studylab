@@ -1,9 +1,8 @@
 import { motion } from 'framer-motion';
-import { formatMinutes } from '../../utils/format';
 import { useWorkspace } from '../../context/workspace';
 
 export function StatsScreen() {
-  const { setStatsRange, statsRange, fsrsRetention, avgMockPct, doneMocks, totalMockMinutes, completionPct, completedTasks, tasks, activeTasks, errors, mockTrendPoints, difficultyBreakdown, subjects, subjectPerformanceStats, setErrorSubjectFilter, setScreen } = useWorkspace();
+  const { setStatsRange, statsRange, fsrsRetention, completionPct, completedTasks, tasks, activeTasks, errors, difficultyBreakdown, subjects, subjectPerformanceStats, reviewMetrics, reviewTrendPoints, filteredHistory, setErrorSubjectFilter, setScreen } = useWorkspace();
   return (
     <motion.div
                 key="stats"
@@ -16,7 +15,7 @@ export function StatsScreen() {
                   <div>
                     <h1 className="text-[28px] font-bold tracking-tight">Estatísticas</h1>
                     <p className="text-[13px]" style={{ color: 'var(--ink-muted)' }}>
-                      Visão consolidada de desempenho em simulados, retenção FSRS, erros e metas.
+                      Indicadores calculados a partir das respostas e revisões realmente registradas.
                     </p>
                   </div>
                   <div
@@ -46,16 +45,16 @@ export function StatsScreen() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                   {[
                     {
-                      label: 'Média em simulados',
-                      val: `${avgMockPct}%`,
-                      sub: `${doneMocks.length} provas concluídas`,
-                      badge: '—',
+                      label: 'Precisão nas respostas',
+                      val: reviewMetrics.accuracy === null ? '—' : `${reviewMetrics.accuracy}%`,
+                      sub: `${reviewMetrics.correct} acertos em ${reviewMetrics.total} respostas`,
+                      badge: 'Histórico real',
                     },
                     {
-                      label: 'Tempo total em prova',
-                      val: formatMinutes(totalMockMinutes),
-                      sub: `Média ${formatMinutes(Math.round(totalMockMinutes / Math.max(1, doneMocks.length)))}/prova`,
-                      badge: `${doneMocks.reduce((a, b) => a + b.total, 0)} q`,
+                      label: 'Respostas registradas',
+                      val: `${reviewMetrics.total}`,
+                      sub: `${reviewMetrics.incorrect} respostas incorretas no período`,
+                      badge: 'Revisões',
                     },
                     {
                       label: 'Tarefas concluídas',
@@ -97,15 +96,15 @@ export function StatsScreen() {
                   >
                     <div className="flex items-center justify-between mb-4">
                       <div>
-                        <h2 className="text-[15px] font-bold">Evolução de acertos em simulados</h2>
+                        <h2 className="text-[15px] font-bold">Evolução da precisão nas respostas</h2>
                         <p className="text-[12px]" style={{ color: 'var(--ink-muted)' }}>
-                          Progressão percentual entre provas concluídas
+                          Percentual de acertos por dia, com base no histórico
                         </p>
                       </div>
                       
                     </div>
 
-                    {mockTrendPoints.length > 0 ? (
+                    {reviewTrendPoints.length > 0 ? (
                       <svg viewBox="0 0 500 130" className="w-full h-40">
                         <defs>
                           <linearGradient id="statsArea" x1="0" y1="0" x2="0" y2="1">
@@ -117,13 +116,13 @@ export function StatsScreen() {
                           <line key={gy} x1="20" x2="480" y1={gy} y2={gy} stroke="var(--border)" strokeDasharray="3 3" />
                         ))}
                         <path
-                          d={`M ${mockTrendPoints[0].x} 115 ${mockTrendPoints
+                          d={`M ${reviewTrendPoints[0].x} 115 ${reviewTrendPoints
                             .map((p) => `L ${p.x} ${p.y}`)
-                            .join(' ')} L ${mockTrendPoints[mockTrendPoints.length - 1].x} 115 Z`}
+                            .join(' ')} L ${reviewTrendPoints[reviewTrendPoints.length - 1].x} 115 Z`}
                           fill="url(#statsArea)"
                         />
                         <path
-                          d={mockTrendPoints
+                          d={reviewTrendPoints
                             .map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`)
                             .join(' ')}
                           fill="none"
@@ -132,7 +131,7 @@ export function StatsScreen() {
                           strokeLinecap="round"
                           strokeLinejoin="round"
                         />
-                        {mockTrendPoints.map((p, i) => (
+                        {reviewTrendPoints.map((p, i) => (
                           <g key={p.date + p.title + i}>
                             <circle cx={p.x} cy={p.y} r="4" fill="var(--bg-card)" stroke="currentColor" strokeWidth="2.2" />
                             <text
@@ -160,7 +159,7 @@ export function StatsScreen() {
                       </svg>
                     ) : (
                       <div className="text-[13px]" style={{ color: 'var(--ink-muted)' }}>
-                        Registre simulados para visualizar o gráfico.
+                        Conclua revisões para começar a visualizar sua evolução.
                       </div>
                     )}
                   </div>
@@ -216,7 +215,7 @@ export function StatsScreen() {
                   <div className="px-5 py-3.5 border-b flex flex-wrap items-center justify-between gap-2" style={{ borderColor: 'var(--border)' }}>
                     <h2 className="text-[15px] font-bold">Desempenho detalhado por matéria</h2>
                     <span className="text-[12px]" style={{ color: 'var(--ink-muted)' }}>
-                      {subjects.length} matérias ativas
+                      {subjects.filter((subject) => !subject.archivedAt).length} matérias ativas
                     </span>
                   </div>
                   <div className="overflow-x-auto">
@@ -226,7 +225,7 @@ export function StatsScreen() {
                           <th className="px-5 py-2.5 font-medium">Matéria</th>
                           <th className="px-3 py-2.5 font-medium">Assuntos</th>
                           <th className="px-3 py-2.5 font-medium">Peso</th>
-                          <th className="px-3 py-2.5 font-medium">Acertos (simulados)</th>
+                          <th className="px-3 py-2.5 font-medium">Acertos (respostas)</th>
                           <th className="px-3 py-2.5 font-medium">Aproveitamento</th>
                           <th className="px-3 py-2.5 font-medium">Erros</th>
                           <th className="px-5 py-2.5 font-medium text-right">Ação</th>
@@ -295,6 +294,28 @@ export function StatsScreen() {
                     </table>
                   </div>
                 </div>
+      <section className="rounded-2xl border overflow-hidden" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+        <div className="px-5 py-3.5 border-b flex items-center justify-between gap-2" style={{ borderColor: 'var(--border)' }}>
+          <div><h2 className="text-[15px] font-bold">Histórico de respostas</h2><p className="text-[12px]" style={{ color: 'var(--ink-muted)' }}>Respostas de revisões e simulados no período selecionado.</p></div>
+          <span className="text-[11px] font-mono-code" style={{ color: 'var(--ink-muted)' }}>{filteredHistory.length} registros</span>
+        </div>
+        {filteredHistory.length ? (
+          <div className="overflow-x-auto"><table className="w-full text-[12px]">
+            <thead><tr className="text-left" style={{ color: 'var(--ink-muted)' }}>
+              <th className="px-5 py-2.5 font-medium">Data</th><th className="px-3 py-2.5 font-medium">Matéria / assunto</th><th className="px-3 py-2.5 font-medium">Origem</th><th className="px-3 py-2.5 font-medium">Avaliação</th><th className="px-5 py-2.5 font-medium">Resultado</th>
+            </tr></thead>
+            <tbody>{filteredHistory.slice(0, 20).map((item) => (
+              <tr key={item.id} className="border-t" style={{ borderColor: 'var(--border)' }}>
+                <td className="px-5 py-3 whitespace-nowrap font-mono-code">{new Date(item.reviewedAt).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</td>
+                <td className="px-3 py-3"><div className="font-semibold">{item.subject}</div><div style={{ color: 'var(--ink-muted)' }}>{item.topic}</div></td>
+                <td className="px-3 py-3">{item.source === 'mock' ? 'Simulado' : 'Revisão FSRS'}</td>
+                <td className="px-3 py-3">{({ Again: 'Errei', Hard: 'Difícil', Good: 'Bom', Easy: 'Fácil' } as const)[item.grade]}</td>
+                <td className="px-5 py-3"><span className="font-semibold" style={{ color: item.correct ? 'var(--ok-ink)' : 'var(--danger-ink)' }}>{item.correct ? 'Acertou' : 'Errou / em branco'}</span></td>
+              </tr>
+            ))}</tbody>
+          </table></div>
+        ) : <p className="px-5 py-8 text-center text-[12px]" style={{ color: 'var(--ink-muted)' }}>Nenhuma resposta registrada neste período. Os indicadores serão preenchidos conforme você estudar.</p>}
+      </section>
               </motion.div>
   );
 }

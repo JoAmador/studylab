@@ -104,7 +104,7 @@ export function NewQuestionModal() {
                   className="w-full px-3 py-2 rounded-xl border bg-transparent font-normal outline-none"
                   style={{ borderColor: 'var(--border)' }}>
                   <option value="" disabled>Selecione uma matéria</option>
-                  {subjects.map((item) => <option key={item.id} value={item.name}>{item.name}</option>)}
+                  {subjects.filter((item) => !item.archivedAt).map((item) => <option key={item.id} value={item.name}>{item.name}</option>)}
                 </select>
                 <span className="block text-[10px] font-normal" style={{ color: 'var(--ink-muted)' }}>
                   Escolha uma das matérias já cadastradas.

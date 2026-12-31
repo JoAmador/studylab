@@ -1,5 +1,5 @@
 import { useState, useRef, useMemo, useEffect } from 'react';
-import { type MockRun, type ActiveMockSession, type MockSessionResult, type Question, type MockSubjectScore, type ErrorNote } from '../types/index';
+import { type MockRun, type ActiveMockSession, type MockSessionResult, type Question, type MockSubjectScore, type ErrorNote, type ReviewHistory } from '../types/index';
 import { INITIAL_MOCKS } from '../data/initialData';
 import type { useSubjects } from './useSubjects';
 import type { useUi } from './useUi';
@@ -7,7 +7,7 @@ import type { useErrors } from './useErrors';
 import { readSaved } from '../utils/storage';
 import { formatDayMonth } from '../utils/date';
 
-export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notify, screen, isCmdOpen, setErrors }: Pick<ReturnType<typeof useSubjects>, 'subjects' | 'questions'> & Pick<ReturnType<typeof useUi>, 'setSidebarOpen' | 'setScreen' | 'notify' | 'screen' | 'isCmdOpen'> & Pick<ReturnType<typeof useErrors>, 'setErrors'>) {
+export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notify, screen, isCmdOpen, setErrors, setReviewHistory }: Pick<ReturnType<typeof useSubjects>, 'subjects' | 'questions'> & Pick<ReturnType<typeof useUi>, 'setSidebarOpen' | 'setScreen' | 'notify' | 'screen' | 'isCmdOpen'> & Pick<ReturnType<typeof useErrors>, 'setErrors'> & { setReviewHistory: (updater: ReviewHistory[] | ((previous: ReviewHistory[]) => ReviewHistory[])) => void }) {
   const [mocks, setMocks] = useState<MockRun[]>(() => readSaved('mocks', INITIAL_MOCKS));
   const [selectedMockId, setSelectedMockId] = useState<string>('SIM-02');
   const [newMockCategory, setNewMockCategory] = useState<'ENEM' | 'ENARE' | 'Residência' | 'Outro'>('Outro');
@@ -22,7 +22,7 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
   const [isBuildMockOpen, setIsBuildMockOpen] = useState(false);
   const [buildMockTitle, setBuildMockTitle] = useState('Simulado personalizado');
   const [buildMockSubjects, setBuildMockSubjects] = useState<string[]>(() =>
-    subjects.map((subject) => subject.name)
+    subjects.filter((subject) => !subject.archivedAt).map((subject) => subject.name)
   );
   const [buildMockTopics, setBuildMockTopics] = useState<string[]>([]);
   const [buildMockCount, setBuildMockCount] = useState(8);
@@ -38,7 +38,7 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
 
   // Mantém a seleção do construtor sincronizada com o cadastro atual.
   useEffect(() => {
-    const currentSubjects = new Set(subjects.map((subject) => subject.name));
+    const currentSubjects = new Set(subjects.filter((subject) => !subject.archivedAt).map((subject) => subject.name));
     setBuildMockSubjects((prev) => {
       const next = prev.filter((name) => currentSubjects.has(name));
       return next.length === prev.length ? prev : next;
@@ -117,7 +117,7 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
     // Apenas matérias ainda cadastradas e explicitamente selecionadas podem entrar no simulado.
     const selectedSubjects = new Set(
       subjects
-        .filter((subject) => buildMockSubjects.includes(subject.name))
+        .filter((subject) => !subject.archivedAt && buildMockSubjects.includes(subject.name))
         .map((subject) => subject.name)
     );
 
@@ -237,6 +237,22 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
       bySubject,
     };
 
+    const mockHistory: ReviewHistory[] = activeMock.questions.map((question, index) => {
+      const answer = activeMock.answers[index];
+      const wasCorrect = answer !== undefined && (question.type === 'flashcard' ? answer === 1 : answer === question.correct);
+      return {
+        id: `MOCK-${newId}-${question.id}-${index}`,
+        questionId: question.id,
+        subject: question.subject,
+        topic: question.topic,
+        reviewedAt: now.toISOString(),
+        correct: wasCorrect,
+        grade: wasCorrect ? 'Good' : 'Again',
+        source: 'mock',
+        userAnswer: answer,
+      };
+    });
+    setReviewHistory((previous) => [...mockHistory, ...previous]);
     setMocks((prev) => [mockRunRecord, ...prev]);
     setSelectedMockId(newId);
     setMockResult(resultObj);

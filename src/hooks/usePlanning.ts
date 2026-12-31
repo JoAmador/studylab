@@ -9,6 +9,7 @@ export function usePlanning({ getSubjectStyle, notify }: Pick<ReturnType<typeof 
   const [tasks, setTasks] = useState<PlanTask[]>(() => readSaved('tasks', INITIAL_TASKS));
   // Planejamento
   const [selectedCalDay, setSelectedCalDay] = useState(() => new Date().getDate());
+  const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [planGranularity, setPlanGranularity] = useState<'Diário' | 'Semanal' | 'Mensal'>('Diário');
   const [planView, setPlanView] = useState<'Lista' | 'Quadro'>('Lista');
   const [showCompletedTasks, setShowCompletedTasks] = useState(false);
@@ -61,5 +62,5 @@ export function usePlanning({ getSubjectStyle, notify }: Pick<ReturnType<typeof 
     notify('Tarefa adicionada ao planejamento');
   };
 
-  return { tasks, setTasks, selectedCalDay, setSelectedCalDay, planGranularity, setPlanGranularity, planView, setPlanView, showCompletedTasks, setShowCompletedTasks, isNewTaskOpen, setIsNewTaskOpen, newTaskTitle, setNewTaskTitle, newTaskTime, setNewTaskTime, newTaskDate, setNewTaskDate, newTaskSubject, setNewTaskSubject, activeTasks, completedTasks, completionPct, toggleTask, toggleSubtask, addTask };
+  return { tasks, setTasks, selectedCalDay, setSelectedCalDay, calendarMonth, setCalendarMonth, planGranularity, setPlanGranularity, planView, setPlanView, showCompletedTasks, setShowCompletedTasks, isNewTaskOpen, setIsNewTaskOpen, newTaskTitle, setNewTaskTitle, newTaskTime, setNewTaskTime, newTaskDate, setNewTaskDate, newTaskSubject, setNewTaskSubject, activeTasks, completedTasks, completionPct, toggleTask, toggleSubtask, addTask };
 }

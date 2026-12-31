@@ -4,6 +4,7 @@ import { INITIAL_SUBJECTS, INITIAL_QUESTIONS } from '../data/initialData';
 import { SUBJECT_COLOR_PALETTE } from '../data/constants';
 import type { useUi } from './useUi';
 import { readSaved } from '../utils/storage';
+import { archiveSubject } from '../domain/subjects';
 
 export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>) {
   // Estados principais
@@ -30,8 +31,8 @@ export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>
       topics: [],
     };
   const removeSubject = (subjectId: string) => {
-    setSubjects((prev) => prev.filter((subject) => subject.id !== subjectId));
-    notify('Matéria removida');
+    setSubjects((prev) => archiveSubject(prev, subjectId));
+    notify('Matéria arquivada. Questões e histórico foram preservados.');
   };
   const addSubject = () => {
     if (!newSubjName.trim()) return;
@@ -57,7 +58,7 @@ export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>
     notify('Matéria cadastrada com sucesso');
   };
   const addQuestion = (input: Omit<Question, 'id'>) => {
-    const subject = subjects.find((item) => item.name === input.subject);
+    const subject = subjects.find((item) => item.name === input.subject && !item.archivedAt);
     if (!subject) {
       notify('Cadastre ou selecione uma matéria válida antes de criar a questão.');
       return false;

@@ -1,12 +1,37 @@
 import { useState } from 'react';
+import type { ReviewHistory } from '../types';
+import { getFSRSDueAt, scheduleFSRSReview } from '../lib/fsrs';
+import { getLocalDateKey } from '../domain/metrics';
+import { readSaved } from '../utils/storage';
 import type { useSubjects } from './useSubjects';
 
-export function useStudio({ questions }: Pick<ReturnType<typeof useSubjects>, 'questions'>) {
+export function useStudio({ questions, setQuestions, fsrsRetention }: Pick<ReturnType<typeof useSubjects>, 'questions' | 'setQuestions'> & { fsrsRetention: number }) {
   // Revisões FSRS (Estúdio)
-  const [studioIdx, setStudioIdx] = useState(0);
   const [selectedOpt, setSelectedOpt] = useState<number | null>(null);
   const [revealed, setRevealed] = useState(false);
-  const currentQuestion = questions.length > 0 ? questions[studioIdx % questions.length] : undefined;
-
-  return { studioIdx, setStudioIdx, selectedOpt, setSelectedOpt, revealed, setRevealed, currentQuestion };
+  const [reviewHistory, setReviewHistory] = useState<ReviewHistory[]>(() => readSaved('reviewHistory', []));
+  const dueQuestions = questions.filter((question) => !question.fsrsCard || getFSRSDueAt(question.fsrsCard) <= Date.now()).sort((a, b) => getFSRSDueAt(a.fsrsCard) - getFSRSDueAt(b.fsrsCard));
+  const currentQuestion = dueQuestions[0];
+  const reviewedTodayCount = reviewHistory.filter((item) => getLocalDateKey(new Date(item.reviewedAt)) === getLocalDateKey()).length;
+  const submitReview = (requestedGrade: 'Again' | 'Hard' | 'Good' | 'Easy') => {
+    if (!currentQuestion) return false;
+    const now = new Date();
+    const correct = currentQuestion.type === 'flashcard' ? requestedGrade !== 'Again' : selectedOpt === currentQuestion.correct;
+    const grade = correct ? requestedGrade : 'Again';
+    const scheduled = scheduleFSRSReview(currentQuestion.fsrsCard, grade, now, fsrsRetention);
+    const item: ReviewHistory = {
+      id: `REV-${now.getTime()}-${currentQuestion.id}`, questionId: currentQuestion.id,
+      subject: currentQuestion.subject, topic: currentQuestion.topic, reviewedAt: now.toISOString(),
+      correct, grade, source: 'review', userAnswer: selectedOpt ?? undefined,
+      dueBefore: currentQuestion.fsrsCard?.due, dueAfter: scheduled.dueAt,
+      stability: scheduled.stability, difficulty: scheduled.difficulty, log: scheduled.log,
+    };
+    setQuestions((previous) => previous.map((question) => question.id === currentQuestion.id
+      ? { ...question, fsrsCard: scheduled.card, stability: scheduled.stability.toFixed(2), retrievability: Math.round(scheduled.retrievability * 100) }
+      : question));
+    setReviewHistory((previous) => [item, ...previous]);
+    setSelectedOpt(null); setRevealed(false);
+    return true;
+  };
+  return { selectedOpt, setSelectedOpt, revealed, setRevealed, currentQuestion, dueQuestions, dueCount: dueQuestions.length, reviewedTodayCount, reviewHistory, setReviewHistory, submitReview };
 }

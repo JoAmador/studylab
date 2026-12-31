@@ -6,7 +6,7 @@ import { ActionModal } from '../../components/modals/ActionModal';
 import { useWorkspace } from '../../context/workspace';
 
 export function SubjectsScreen() {
-  const { setIsNewSubjOpen, subjects, setSubjects, questions, setQuestions, tasks, setTasks, errors, setErrors, mocks, setMocks, activeMock, setActiveMock, mockResult, setMockResult, removeTopicFromSubject, topicInputs, setTopicInputs, addTopicToSubject, removeSubject, notify } = useWorkspace();
+  const { setIsNewSubjOpen, subjects, setSubjects, questions, setQuestions, tasks, setTasks, errors, setErrors, mocks, setMocks, activeMock, setActiveMock, mockResult, setMockResult, reviewHistory, setReviewHistory, removeTopicFromSubject, topicInputs, setTopicInputs, addTopicToSubject, removeSubject, notify } = useWorkspace();
   const [editingSubjectId, setEditingSubjectId] = useState<string | null>(null);
   const [deletingSubjectId, setDeletingSubjectId] = useState<string | null>(null);
   const [pendingTopic, setPendingTopic] = useState<{ subjectId: string; subjectName: string; topic: string } | null>(null);
@@ -28,6 +28,7 @@ export function SubjectsScreen() {
     setQuestions((previous) => previous.map((question) => question.subject === oldName ? { ...question, subject: nextName } : question));
     setTasks((previous) => previous.map((task) => task.subject === oldName ? { ...task, subject: nextName } : task));
     setErrors((previous) => previous.map((item) => item.subject === oldName ? { ...item, subject: nextName } : item));
+    setReviewHistory((previous) => previous.map((item) => item.subject === oldName ? { ...item, subject: nextName } : item));
     setMocks((previous) => previous.map((mock) => ({ ...mock, bySubject: mock.bySubject.map((item) => item.subject === oldName ? { ...item, subject: nextName } : item) })));
     setActiveMock((previous) => previous ? { ...previous, questions: previous.questions.map((question) => question.subject === oldName ? { ...question, subject: nextName } : question) } : null);
     setMockResult((previous) => previous ? { ...previous, questions: previous.questions.map((question) => question.subject === oldName ? { ...question, subject: nextName } : question), bySubject: previous.bySubject.map((item) => item.subject === oldName ? { ...item, subject: nextName } : item) } : null);
@@ -44,14 +45,7 @@ export function SubjectsScreen() {
 
   const confirmRemoveSubject = () => {
     if (!deletingSubject) return;
-    const name = deletingSubject.name;
     removeSubject(deletingSubject.id);
-    setQuestions((previous) => previous.filter((question) => question.subject !== name));
-    setTasks((previous) => previous.filter((task) => task.subject !== name));
-    setErrors((previous) => previous.filter((item) => item.subject !== name));
-    setMocks((previous) => previous.map((mock) => ({ ...mock, bySubject: mock.bySubject.filter((item) => item.subject !== name) })));
-    setActiveMock((previous) => previous ? { ...previous, questions: previous.questions.filter((question) => question.subject !== name) } : null);
-    setMockResult((previous) => previous ? { ...previous, questions: previous.questions.filter((question) => question.subject !== name), bySubject: previous.bySubject.filter((item) => item.subject !== name) } : null);
     setDeletingSubjectId(null);
   };
   return (
@@ -67,7 +61,7 @@ export function SubjectsScreen() {
                   <div>
                     <h1 className="text-[28px] font-bold tracking-tight">Matérias</h1>
                     <p className="text-[13px]" style={{ color: 'var(--ink-muted)' }}>
-                      Gerencie suas disciplinas, pesos e assuntos sincronizados com o planejamento e erros.
+                      Gerencie suas disciplinas, pesos e assuntos. Matérias arquivadas deixam de aparecer nas listas ativas.
                     </p>
                   </div>
                   <button
@@ -80,7 +74,7 @@ export function SubjectsScreen() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                  {subjects.map((s) => (
+                  {subjects.filter((subject) => !subject.archivedAt).map((s) => (
                     <div
                       key={s.id}
                       className="rounded-2xl border p-5 flex flex-col justify-between gap-4"
@@ -193,7 +187,7 @@ export function SubjectsScreen() {
         </div>
       </ActionModal>
       <ActionModal open={pendingTopic !== null} title="Remover assunto?" description={pendingTopic ? `O assunto "${pendingTopic.topic}" será removido da matéria "${pendingTopic.subjectName}". As questões já cadastradas com esse assunto serão mantidas no banco.` : ''} confirmLabel="Remover assunto" danger onClose={() => setPendingTopic(null)} onConfirm={confirmRemoveTopic} />
-      <ActionModal open={deletingSubject !== null} title="Excluir matéria?" description={deletingSubject ? `A matéria "${deletingSubject.name}" e suas questões, tarefas e erros associados serão removidos. Os registros gerais dos simulados serão mantidos, mas a distribuição por essa matéria será retirada.` : ''} confirmLabel="Excluir matéria" danger onClose={() => setDeletingSubjectId(null)} onConfirm={confirmRemoveSubject} />
+      <ActionModal open={deletingSubject !== null} title="Arquivar matéria?" description={deletingSubject ? `A matéria "${deletingSubject.name}" será arquivada. Questões, tarefas, simulados e históricos vinculados serão preservados; a matéria deixa apenas de aparecer nas listas ativas.` : ''} confirmLabel="Arquivar matéria" danger onClose={() => setDeletingSubjectId(null)} onConfirm={confirmRemoveSubject} />
     </>
   );
 }

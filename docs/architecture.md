@@ -14,6 +14,8 @@ O StudyLab é uma aplicação React + TypeScript + Vite. Atualmente, os dados de
 - `src/data/`: dados iniciais e constantes.
 - `src/types/`: contratos TypeScript compartilhados.
 - `src/utils/`: utilitários sem responsabilidade de interface.
+- `src/lib/fsrs.ts`: integração com `ts-fsrs`, serialização dos cartões e cálculo dos próximos vencimentos.
+- `src/domain/`: regras puras de métricas, calendário e arquivamento de matérias, com testes em `src/domain/__tests__/`.
 
 ## Fluxo de estado
 
@@ -28,7 +30,14 @@ A persistência atual é local ao navegador e ao dispositivo. Limpar os dados do
 
 A criação de simulados deve respeitar os filtros selecionados. Se não houver questões correspondentes, a aplicação informa isso em vez de ampliar os filtros silenciosamente. A seleção é aleatória e sem reposição: uma mesma questão não aparece duas vezes na mesma sessão. Quando o banco contém menos questões que a quantidade solicitada, o simulado é criado com todas as questões disponíveis e a interface informa a quantidade real.
 
-A sessão em andamento, o resultado mais recente e os identificadores de erros já enviados são persistidos. Ao recarregar a aplicação com uma sessão ativa, o workspace volta para a tela de execução do simulado.
+A sessão em andamento, o resultado mais recente, o histórico de respostas/revisões e os identificadores de erros já enviados são persistidos. Ao recarregar a aplicação com uma sessão ativa, o workspace volta para a tela de execução do simulado.
+
+## Revisão espaçada e histórico
+
+- Cada questão mantém um cartão FSRS serializado (`fsrsCard`) com estado, estabilidade, dificuldade e próxima data.
+- A tela Revisões usa `ts-fsrs` 5.x para calcular o próximo agendamento a partir da avaliação Errei/Difícil/Bom/Fácil e da retenção configurada.
+- Cada resposta em revisão ou simulado gera um registro imutável em `reviewHistory`; simulados registram o desempenho, mas não alteram o cartão FSRS.
+- Excluir uma matéria é uma operação de arquivamento (`archivedAt`). Questões, tarefas, resultados e histórico são preservados; a matéria deixa de aparecer nas listas ativas.
 
 ## Diretrizes para evoluções
 
@@ -45,8 +54,9 @@ Após clonar o repositório:
 ```bash
 npm install
 npm run lint
+npm run test
 npm run build
 npm run dev
 ```
 
-O projeto ainda não possui um script de testes automatizados configurado. `lint` e `build` são as verificações disponíveis no `package.json`.
+Os testes automatizados usam Vitest e cobrem métricas sem dados, calendário, arquivamento de matérias e agendamento FSRS. Após atualizar as dependências, execute `npm run test`.
