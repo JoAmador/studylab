@@ -100,6 +100,7 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
     }
 
     const pool = questions.filter((q) => {
+      if (q.type === 'flashcard') return false;
       const matchSubject = selectedSubjects.has(q.subject);
       const matchTopic =
         buildMockTopics.length === 0 || buildMockTopics.includes(q.topic);
