@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Plus, Play, ClipboardCheck, ChevronRight, Edit3 } from 'lucide-react';
+import { Plus, Play, ClipboardCheck, ChevronLeft, ChevronRight, Edit3 } from 'lucide-react';
 import { formatMinutes } from '../../utils/format';
 import { useWorkspace } from '../../context/workspace';
 
@@ -252,13 +252,26 @@ export function MocksScreen() {
                           <span className="text-[11px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>
                             Página {safeHistoryPage} de {historyTotalPages}
                           </span>
-                          <button
-                            onClick={() => setHistoryPage((page) => page < historyTotalPages ? page + 1 : 1)}
-                            className="inline-flex items-center justify-center gap-1 text-[11.5px] font-semibold cursor-pointer transition-colors hover:underline"
-                            style={{ color: 'var(--ink-secondary)' }}
-                          >
-                            {safeHistoryPage < historyTotalPages ? <>Próxima <ChevronRight className="w-3.5 h-3.5" /></> : <>Voltar <ChevronRight className="w-3.5 h-3.5 rotate-180" /></>}
-                          </button>
+                          <div className="flex items-center gap-3">
+                            {safeHistoryPage > 1 && (
+                              <button
+                                onClick={() => setHistoryPage((page) => Math.max(1, page - 1))}
+                                className="inline-flex items-center gap-1 text-[11.5px] font-semibold cursor-pointer transition-colors hover:underline"
+                                style={{ color: 'var(--ink-secondary)' }}
+                              >
+                                <ChevronLeft className="w-3.5 h-3.5" /> Anterior
+                              </button>
+                            )}
+                            {safeHistoryPage < historyTotalPages && (
+                              <button
+                                onClick={() => setHistoryPage((page) => Math.min(historyTotalPages, page + 1))}
+                                className="inline-flex items-center gap-1 text-[11.5px] font-semibold cursor-pointer transition-colors hover:underline"
+                                style={{ color: 'var(--ink-secondary)' }}
+                              >
+                                Próxima <ChevronRight className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
                         </div>
                       )}
                     </div>
