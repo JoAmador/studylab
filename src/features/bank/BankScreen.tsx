@@ -126,6 +126,10 @@ export function BankScreen() {
           <div className="rounded-2xl border p-8 text-center" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}><p className="text-[13px] font-semibold">Nenhuma questão encontrada</p><p className="text-[11.5px] mt-1" style={{ color: 'var(--ink-muted)' }}>Altere os filtros ou limpe a busca.</p><button onClick={clearFilters} className="mt-3 text-[11.5px] font-semibold" style={{ color: 'var(--accent)' }}>Limpar filtros</button></div>
         ) : (
           <div className="rounded-2xl border overflow-hidden" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b px-4 sm:px-5 py-3 text-[10.5px] font-semibold uppercase tracking-wide" style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)', color: 'var(--ink-muted)' }}>
+              <span>Questão e organização</span>
+              <span className="pr-1">Ações</span>
+            </div>
             {paginatedQuestions.map((q, index) => {
               const subjectStyle = subjects.find((subject) => subject.name === q.subject);
               return (
