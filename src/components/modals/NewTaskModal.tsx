@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useWorkspace } from '../../context/workspace';
+import { TimePicker } from '../ui/TimePicker';
 
 export function NewTaskModal() {
   const { isNewTaskOpen, setIsNewTaskOpen, newTaskTitle, setNewTaskTitle, newTaskTime, setNewTaskTime, newTaskDate, setNewTaskDate, newTaskSubject, setNewTaskSubject, subjects, addTask } = useWorkspace();
@@ -14,7 +15,7 @@ export function NewTaskModal() {
             <motion.div
               initial={{ scale: 0.96 }} animate={{ scale: 1 }} exit={{ scale: 0.96 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md rounded-2xl border p-5 space-y-3"
+              className="modal-surface w-full max-w-md rounded-2xl border p-5 space-y-3"
               style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
             >
               <h3 className="text-[16px] font-bold">Nova tarefa</h3>
@@ -38,13 +39,7 @@ export function NewTaskModal() {
                 </label>
                 <label className="space-y-1">
                   <span className="block text-[11px] font-medium" style={{ color: 'var(--ink-muted)' }}>Horário</span>
-                  <input
-                    type="time"
-                    value={newTaskTime}
-                    onChange={(e) => setNewTaskTime(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border font-mono-code text-[12.5px] bg-transparent"
-                    style={{ borderColor: 'var(--border)' }}
-                  />
+                  <TimePicker label="Horário da tarefa" value={newTaskTime} onChange={setNewTaskTime} />
                 </label>
               </div>
               <div>
