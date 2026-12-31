@@ -83,6 +83,7 @@ export interface Question {
   correct: number;
   rationale: string;
   source?: string;
+  image?: string;
   tags?: string[];
 }
 
