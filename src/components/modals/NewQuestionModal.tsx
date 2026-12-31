@@ -7,7 +7,7 @@ import type { Question } from '../../types';
 const EMPTY_OPTIONS = ['', ''];
 
 export function NewQuestionModal() {
-  const { isNewQuestionOpen, setIsNewQuestionOpen, addQuestion } = useWorkspace();
+  const { isNewQuestionOpen, setIsNewQuestionOpen, subjects, addQuestion } = useWorkspace();
   const [subject, setSubject] = useState('');
   const [topic, setTopic] = useState('');
   const [statement, setStatement] = useState('');
@@ -99,10 +99,16 @@ export function NewQuestionModal() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="space-y-1.5 text-[12px] font-semibold">
                 Matéria
-                <input required value={subject} onChange={(event) => setSubject(event.target.value)}
+                <input required list="existing-subjects" value={subject} onChange={(event) => setSubject(event.target.value)}
                   placeholder="Ex.: Nutrição Clínica"
                   className="w-full px-3 py-2 rounded-xl border bg-transparent font-normal outline-none"
                   style={{ borderColor: 'var(--border)' }} />
+                <datalist id="existing-subjects">
+                  {subjects.map((item) => <option key={item.id} value={item.name} />)}
+                </datalist>
+                <span className="block text-[10px] font-normal" style={{ color: 'var(--ink-muted)' }}>
+                  Digite uma nova matéria ou selecione uma já cadastrada.
+                </span>
               </label>
               <label className="space-y-1.5 text-[12px] font-semibold">
                 Assunto
