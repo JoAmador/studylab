@@ -9,6 +9,12 @@ let writeQueue: Promise<void> = Promise.resolve();
 /** Carrega os dados antes da montagem do React para manter a inicialização síncrona dos hooks. */
 export async function initializeStorage(): Promise<void> {
   cachedWorkspace = await workspaceRepository.load();
+  try {
+    localStorage.removeItem('studylab_study_workspace_v2');
+    localStorage.removeItem('provy_study_workspace_v2');
+  } catch {
+    // O navegador pode bloquear o acesso ao armazenamento.
+  }
 }
 
 /** Lê um campo do snapshot já carregado; devolve o padrão se não houver valor. */
