@@ -225,7 +225,7 @@ export function ImportScreen() {
   };
 
   return (
-    <motion.div key="import" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="max-w-5xl mx-auto space-y-6">
+    <motion.div key="import" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="max-w-6xl mx-auto space-y-6">
       <header>
         <h1 className="text-[28px] font-bold tracking-tight">Importar questões</h1>
         <p className="text-[13px] mt-1" style={{ color: 'var(--ink-muted)' }}>Importe múltipla escolha e flashcards usando arquivos JSON, CSV ou Excel.</p>
