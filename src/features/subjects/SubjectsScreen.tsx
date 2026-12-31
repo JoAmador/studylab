@@ -162,7 +162,7 @@ export function SubjectsScreen() {
           <input autoFocus value={draftName} onChange={(event) => setDraftName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') saveName(); }} className="w-full rounded-xl border px-3 py-2.5 text-[13px] font-normal outline-none bg-transparent" style={{ borderColor: 'var(--border)' }} placeholder="Ex.: Nutrição Clínica" />
         </label>
       </ActionModal>
-      <ActionModal open={pendingTopic !== null} title="Remover assunto?" description={pendingTopic ? \`O assunto "\${pendingTopic.topic}" será removido da matéria "\${pendingTopic.subjectName}". As questões já cadastradas com esse assunto serão mantidas no banco.\` : ''} confirmLabel="Remover assunto" danger onClose={() => setPendingTopic(null)} onConfirm={confirmRemoveTopic} />
+      <ActionModal open={pendingTopic !== null} title="Remover assunto?" description={pendingTopic ? `O assunto "${pendingTopic.topic}" será removido da matéria "${pendingTopic.subjectName}". As questões já cadastradas com esse assunto serão mantidas no banco.` : ''} confirmLabel="Remover assunto" danger onClose={() => setPendingTopic(null)} onConfirm={confirmRemoveTopic} />
       <ActionModal open={deletingSubject !== null} title="Excluir matéria?" description={deletingSubject ? `A matéria "${deletingSubject.name}" e suas questões, tarefas e erros associados serão removidos. Os registros gerais dos simulados serão mantidos, mas a distribuição por essa matéria será retirada.` : ''} confirmLabel="Excluir matéria" danger onClose={() => setDeletingSubjectId(null)} onConfirm={confirmRemoveSubject} />
     </>
   );
