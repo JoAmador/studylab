@@ -354,9 +354,6 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
     }
     setMocks((prev) => prev.map((mock) => mock.id === id ? { ...mock, title: normalizedTitle } : mock));
     setMockResult((prev) => prev?.id === id ? { ...prev, title: normalizedTitle } : prev);
-    if (activeMock && activeMock.title !== normalizedTitle) {
-      setActiveMock((prev) => prev ? { ...prev, title: prev.title } : prev);
-    }
     notify('Nome do simulado atualizado.');
   };
   const addMockRun = () => {
