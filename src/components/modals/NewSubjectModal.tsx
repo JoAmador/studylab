@@ -11,12 +11,12 @@ export function NewSubjectModal() {
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             onClick={() => setIsNewSubjOpen(false)}
-            className="fixed inset-0 z-50 bg-black/40 flex justify-end"
+            className="fixed inset-0 z-50 bg-black/40 flex items-center justify-end"
           >
             <motion.div
               initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ type: "tween", duration: 0.24, ease: "easeOut" }}
               onClick={(e) => e.stopPropagation()}
-              className="modal-surface h-full max-h-screen w-full max-w-[480px] overflow-y-auto rounded-l-2xl border border-r-0 p-5 sm:p-6 space-y-3 shadow-2xl"
+              className="modal-surface h-fit max-h-[calc(100dvh-2rem)] w-full max-w-[420px] overflow-y-auto rounded-l-2xl border border-r-0 p-5 sm:p-6 space-y-3 shadow-2xl"
               style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
             >
               <div className="flex items-center justify-between">
