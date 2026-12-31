@@ -203,7 +203,7 @@ export function PlanningScreen() {
             <div className="space-y-3">
               {visibleActive.map((task) => {
                 const subject = getSubjectStyle(task.subject);
-                return <article key={task.id} className="rounded-2xl border p-4" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+                return <article key={task.id} className="rounded-2xl border p-4" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)', borderLeft: `3px solid ${subject.color}` }}>
                   <div className="flex items-start gap-3">
                     <button onClick={() => toggleTask(task.id)} aria-label="Concluir tarefa" className="mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 cursor-pointer" style={{ borderColor: 'var(--border-strong)' }} />
                     <div className="min-w-0 flex-1">
@@ -220,7 +220,7 @@ export function PlanningScreen() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {visibleActive.map((task) => {
                 const subject = getSubjectStyle(task.subject);
-                return <article key={task.id} className="rounded-2xl border p-4 space-y-2" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+                return <article key={task.id} className="rounded-2xl border p-4 space-y-2" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)', borderLeft: `3px solid ${subject.color}` }}>
                   <div className="flex justify-between text-[11px]" style={{ color: 'var(--ink-muted)' }}><span className="font-mono-code">{task.time}</span><button onClick={() => toggleTask(task.id)} className="cursor-pointer hover:underline">Concluir</button></div>
                   <div className="text-[14px] font-semibold">{task.title}</div>
                   <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style={{ backgroundColor: subject.pillBg, color: subject.pillInk }}>{task.subject}</span>
@@ -233,7 +233,7 @@ export function PlanningScreen() {
             <button onClick={() => setShowCompletedTasks(!showCompletedTasks)} className="w-full flex items-center justify-between py-2 text-[12.5px] font-semibold cursor-pointer" style={{ color: 'var(--ink-secondary)' }}>
               <span className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-600" />Concluídas ({visibleCompleted.length} tarefas)</span><ChevronDown className={`w-4 h-4 transition-transform ${showCompletedTasks ? 'rotate-180' : ''}`} />
             </button>
-            {showCompletedTasks && <div className="space-y-2 mt-2">{visibleCompleted.map((task) => <div key={task.id} onClick={() => toggleTask(task.id)} className="px-4 py-2.5 rounded-xl border flex items-center justify-between text-[12.5px] opacity-65 cursor-pointer" style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)' }}><span className="line-through">{task.title}</span><span className="font-mono-code text-[11px]">{task.subject}</span></div>)}</div>}
+            {showCompletedTasks && <div className="space-y-2 mt-2">{visibleCompleted.map((task) => { const subject = getSubjectStyle(task.subject); return <div key={task.id} onClick={() => toggleTask(task.id)} className="px-4 py-2.5 rounded-xl border flex items-center justify-between text-[12.5px] opacity-65 cursor-pointer" style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)', borderLeft: `3px solid ${subject.color}` }}><span className="line-through">{task.title}</span><span className="font-mono-code text-[11px]">{task.subject}</span></div>; })}</div>}
           </div>
         </div>
       </div>
