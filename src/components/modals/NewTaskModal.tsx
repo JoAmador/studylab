@@ -10,12 +10,12 @@ export function NewTaskModal() {
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             onClick={() => setIsNewTaskOpen(false)}
-            className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-black/40 flex justify-end"
           >
             <motion.div
-              initial={{ scale: 0.96 }} animate={{ scale: 1 }} exit={{ scale: 0.96 }}
+              initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ type: "tween", duration: 0.24, ease: "easeOut" }}
               onClick={(e) => e.stopPropagation()}
-              className="modal-surface w-full max-w-md rounded-2xl border p-5 space-y-3"
+              className="modal-surface h-full max-h-screen w-full max-w-[480px] overflow-y-auto rounded-l-2xl border border-r-0 p-5 sm:p-6 space-y-3 shadow-2xl"
               style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
             >
               <h3 className="text-[16px] font-bold">Nova tarefa</h3>
