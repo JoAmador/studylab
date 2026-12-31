@@ -17,8 +17,7 @@ export function MocksScreen() {
   const dateOf = (mock: typeof mocks[number]) => {
     if (mock.createdAt) return new Date(mock.createdAt);
     const [day, month] = mock.date.split('/').map(Number);
-    const date = new Date();
-    date.setMonth(month - 1, day);
+    const date = new Date(now.getFullYear(), month - 1, day, 23, 59, 59, 999);
     date.setHours(23, 59, 59, 999);
     return date;
   };
@@ -48,6 +47,7 @@ export function MocksScreen() {
   const historyTotalPages = Math.max(1, Math.ceil(filteredMocks.length / historyPageSize));
   const safeHistoryPage = Math.min(historyPage, historyTotalPages);
   const paginatedMocks = filteredMocks.slice((safeHistoryPage - 1) * historyPageSize, safeHistoryPage * historyPageSize);
+  const displayMock = filteredMocks.find((mock) => mock.id === selectedMock?.id) || filteredMocks.find((mock) => mock.status === 'done') || filteredMocks[0] || null;
   if (!selectedMock) {
     return (
       <motion.div className="max-w-6xl mx-auto rounded-2xl border p-10 text-center space-y-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
@@ -80,7 +80,6 @@ export function MocksScreen() {
                       <span className="px-3 py-1 rounded-full font-semibold" style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}>
                         Simulados
                       </span>
-                      <span className="px-3 py-1" style={{ color: 'var(--ink-secondary)' }}>Provas antigas</span>
                       <button onClick={() => setScreen('bank')} className="px-3 py-1 cursor-pointer" style={{ color: 'var(--ink-secondary)' }}>
                         Questões
                       </button>
@@ -132,6 +131,9 @@ export function MocksScreen() {
                       {banks.map((bank) => <option key={bank} value={bank}>{bank}</option>)}
                     </select>
                   </label>
+                  {(periodFilter !== '6m' || categoryFilter !== 'all' || bankFilter !== 'all') && (
+                    <button type="button" onClick={() => { setPeriodFilter('6m'); setCategoryFilter('all'); setBankFilter('all'); setHistoryPage(1); }} className="px-2 py-1 font-semibold hover:underline" style={{ color: 'var(--ink-secondary)' }}>Limpar filtros</button>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
@@ -224,7 +226,7 @@ export function MocksScreen() {
                           </thead>
                           <tbody>
                             {paginatedMocks.map((m, index) => {
-                              const isSel = selectedMock?.id === m.id;
+                              const isSel = displayMock?.id === m.id;
                               return (
                                 <tr
                                   key={m.id}
@@ -285,6 +287,7 @@ export function MocksScreen() {
                   </div>
 
                   {/* Painel Lateral Direito: Resultado do Simulado */}
+                  {displayMock ? (
                   <div
                     className="xl:col-span-4 rounded-2xl border p-5 space-y-5"
                     style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
@@ -292,14 +295,14 @@ export function MocksScreen() {
                     <div className="flex items-start justify-between">
                       <div>
                         <div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>Resultado do simulado</div>
-                        <h3 className="text-[18px] font-bold mt-0.5">{selectedMock.title}</h3>
+                        <h3 className="text-[18px] font-bold mt-0.5">{displayMock.title}</h3>
                         <div className="text-[11.5px] mt-0.5" style={{ color: 'var(--ink-muted)' }}>
-                          {categoryOf(selectedMock)} · {selectedMock.banca} · {selectedMock.date}
+                          {categoryOf(selectedMock)} · {displayMock.banca} · {displayMock.date}
                         </div>
                       </div>
                       <button
                         type="button"
-                        onClick={() => { setEditedTitle(selectedMock.title); setIsRenameOpen(true); }}
+                        onClick={() => { setEditedTitle(displayMock.title); setIsRenameOpen(true); }}
                         aria-label="Editar nome do simulado"
                         title="Editar nome"
                         className="p-1.5 rounded-lg cursor-pointer transition-colors hover:bg-black/5"
@@ -311,14 +314,14 @@ export function MocksScreen() {
 
                     <div className="flex items-baseline justify-between">
                       <div>
-                        <span className="text-[28px] font-bold tabular-nums">{selectedMock.correct}/{selectedMock.total}</span>
+                        <span className="text-[28px] font-bold tabular-nums">{displayMock.correct}/{displayMock.total}</span>
                         <span className="text-[14px] font-semibold ml-2 tabular-nums" style={{ color: 'var(--ink-secondary)' }}>
-                          {selectedMock.pct.toFixed(1).replace('.', ',')}%
+                          {displayMock.pct.toFixed(1).replace('.', ',')}%
                         </span>
                       </div>
-                      {selectedMock.delta !== undefined && (
-                        <span className="text-[12px] font-mono-code font-semibold" style={{ color: selectedMock.delta >= 0 ? 'var(--ok-ink)' : 'var(--danger-ink)' }}>
-                          {selectedMock.delta >= 0 ? '+' : ''}{selectedMock.delta.toFixed(1).replace('.', ',')} p.p.
+                      {displayMock.delta !== undefined && (
+                        <span className="text-[12px] font-mono-code font-semibold" style={{ color: displayMock.delta >= 0 ? 'var(--ok-ink)' : 'var(--danger-ink)' }}>
+                          {displayMock.delta >= 0 ? '+' : ''}{displayMock.delta.toFixed(1).replace('.', ',')} p.p.
                         </span>
                       )}
                     </div>
@@ -326,21 +329,21 @@ export function MocksScreen() {
                     <div className="grid grid-cols-3 gap-2">
                       <div className="p-2.5 rounded-xl border text-[11px]" style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)' }}>
                         <div style={{ color: 'var(--ink-muted)' }}>Tempo</div>
-                        <div className="font-bold text-[13px] mt-0.5 tabular-nums">{formatMinutes(selectedMock.durationMin)}</div>
+                        <div className="font-bold text-[13px] mt-0.5 tabular-nums">{formatMinutes(displayMock.durationMin)}</div>
                       </div>
                       <div className="p-2.5 rounded-xl border text-[11px]" style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)' }}>
                         <div style={{ color: 'var(--ink-muted)' }}>Melhor</div>
                         <div className="font-bold text-[12px] mt-0.5 truncate">
-                          {selectedMock.bySubject.length > 0
-                            ? [...selectedMock.bySubject].sort((a, b) => (b.correct / b.total) - (a.correct / a.total))[0].subject
+                          {displayMock.bySubject.length > 0
+                            ? [...displayMock.bySubject].sort((a, b) => (b.correct / b.total) - (a.correct / a.total))[0].subject
                             : '—'}
                         </div>
                       </div>
                       <div className="p-2.5 rounded-xl border text-[11px]" style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)' }}>
                         <div style={{ color: 'var(--ink-muted)' }}>Pior</div>
                         <div className="font-bold text-[12px] mt-0.5 truncate">
-                          {selectedMock.bySubject.length > 0
-                            ? [...selectedMock.bySubject].sort((a, b) => (a.correct / a.total) - (b.correct / b.total))[0].subject
+                          {displayMock.bySubject.length > 0
+                            ? [...displayMock.bySubject].sort((a, b) => (a.correct / a.total) - (b.correct / b.total))[0].subject
                             : '—'}
                         </div>
                       </div>
@@ -348,7 +351,7 @@ export function MocksScreen() {
 
                     <div className="space-y-3">
                       <div className="text-[13px] font-bold">Desempenho por matéria</div>
-                      {(selectedMock.bySubject.length > 0 ? selectedMock.bySubject : []).map((row) => {
+                      {(displayMock.bySubject.length > 0 ? displayMock.bySubject : []).map((row) => {
                         const pct = Math.round((row.correct / Math.max(1, row.total)) * 100);
                         return (
                           <div key={row.subject} className="grid grid-cols-12 items-center gap-2 text-[12px]">
@@ -364,31 +367,29 @@ export function MocksScreen() {
                       })}
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 pt-2">
-                      <button
-                        onClick={() => setIsNewMockOpen(true)}
-                        className="py-2 rounded-full border text-[12px] font-semibold cursor-pointer"
-                        style={{ borderColor: 'var(--border)' }}
-                      >
-                        Editar resultado
-                      </button>
+                    <div className="flex justify-end pt-2">
                       <button
                         onClick={() => setScreen('errors')}
-                        className="py-2 rounded-full border text-[12px] font-semibold cursor-pointer"
+                        className="py-2 px-4 rounded-full border text-[12px] font-semibold cursor-pointer"
                         style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-subtle)' }}
                       >
-                        Ver erros
+                        Abrir Caderno de Erros
                       </button>
                     </div>
                   </div>
+                  ) : (
+                    <div className="xl:col-span-4 rounded-2xl border p-6 flex items-center justify-center text-center" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+                      <p className="text-[12px]" style={{ color: 'var(--ink-muted)' }}>Nenhum resultado corresponde aos filtros selecionados.</p>
+                    </div>
+                  )}
                 </div>
               </motion.div>
-      {isRenameOpen && (
+      {isRenameOpen && displayMock && (
         <div className="fixed inset-0 z-[60] bg-black/40 flex items-center justify-center p-4" onClick={() => setIsRenameOpen(false)}>
           <form
             onSubmit={(event) => {
               event.preventDefault();
-              renameMock(selectedMock.id, editedTitle);
+              renameMock(displayMock!.id, editedTitle);
               if (editedTitle.trim()) setIsRenameOpen(false);
             }}
             onClick={(event) => event.stopPropagation()}
