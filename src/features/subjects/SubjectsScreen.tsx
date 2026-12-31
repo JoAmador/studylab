@@ -8,6 +8,7 @@ export function SubjectsScreen() {
   const { setIsNewSubjOpen, subjects, setSubjects, questions, setQuestions, tasks, setTasks, errors, setErrors, mocks, setMocks, removeTopicFromSubject, topicInputs, setTopicInputs, addTopicToSubject, removeSubject, notify } = useWorkspace();
   const [editingSubjectId, setEditingSubjectId] = useState<string | null>(null);
   const [deletingSubjectId, setDeletingSubjectId] = useState<string | null>(null);
+  const [pendingTopic, setPendingTopic] = useState<{ subjectId: string; subjectName: string; topic: string } | null>(null);
   const [draftName, setDraftName] = useState('');
   const editingSubject = subjects.find((subject) => subject.id === editingSubjectId) || null;
   const deletingSubject = subjects.find((subject) => subject.id === deletingSubjectId) || null;
@@ -29,6 +30,13 @@ export function SubjectsScreen() {
     notify('Nome da matéria atualizado.');
   };
 
+  const confirmRemoveTopic = () => {
+    if (!pendingTopic) return;
+    removeTopicFromSubject(pendingTopic.subjectId, pendingTopic.topic);
+    setPendingTopic(null);
+    notify('Assunto removido.');
+  };
+
   const confirmRemoveSubject = () => {
     if (!deletingSubject) return;
     const name = deletingSubject.name;
@@ -41,6 +49,7 @@ export function SubjectsScreen() {
     notify('Matéria e dados associados removidos.');
   };
   return (
+    <>
     <motion.div
                 key="subjects"
                 initial={{ opacity: 0, y: 6 }}
@@ -92,7 +101,7 @@ export function SubjectsScreen() {
                             >
                               <span>{t}</span>
                               <button
-                                onClick={() => removeTopicFromSubject(s.id, t)}
+                                onClick={() => setPendingTopic({ subjectId: s.id, subjectName: s.name, topic: t })}
                                 className="rounded-full p-0.5 hover:bg-black/10 cursor-pointer"
                                 title={`Remover ${t}`}
                               >
@@ -153,6 +162,8 @@ export function SubjectsScreen() {
           <input autoFocus value={draftName} onChange={(event) => setDraftName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') saveName(); }} className="w-full rounded-xl border px-3 py-2.5 text-[13px] font-normal outline-none bg-transparent" style={{ borderColor: 'var(--border)' }} placeholder="Ex.: Nutrição Clínica" />
         </label>
       </ActionModal>
+      <ActionModal open={pendingTopic !== null} title="Remover assunto?" description={pendingTopic ? \`O assunto "\${pendingTopic.topic}" será removido da matéria "\${pendingTopic.subjectName}". As questões já cadastradas com esse assunto serão mantidas no banco.\` : ''} confirmLabel="Remover assunto" danger onClose={() => setPendingTopic(null)} onConfirm={confirmRemoveTopic} />
       <ActionModal open={deletingSubject !== null} title="Excluir matéria?" description={deletingSubject ? `A matéria "${deletingSubject.name}" e suas questões, tarefas e erros associados serão removidos. Os registros gerais dos simulados serão mantidos, mas a distribuição por essa matéria será retirada.` : ''} confirmLabel="Excluir matéria" danger onClose={() => setDeletingSubjectId(null)} onConfirm={confirmRemoveSubject} />
+    </>
   );
 }
