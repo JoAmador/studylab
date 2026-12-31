@@ -33,7 +33,7 @@ export function ActionModal({ open, title, description, confirmLabel, danger = f
             {children && <div className="px-5 pb-5">{children}</div>}
             <div className="flex justify-end gap-2 border-t p-4" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-subtle)' }}>
               <button onClick={onClose} className="rounded-full border px-4 py-2 text-[12.5px] font-medium cursor-pointer" style={{ borderColor: 'var(--border)', color: 'var(--ink-secondary)' }}>Cancelar</button>
-              <button onClick={onConfirm} disabled={confirmDisabled} className="rounded-full px-4 py-2 text-[12.5px] font-semibold cursor-pointer disabled:cursor-not-allowed disabled:opacity-40" style={{ backgroundColor: danger ? 'var(--danger-ink)' : 'var(--accent)', color: danger ? '#FFFFFF' : 'var(--accent-ink)' }}>{confirmLabel}</button>
+              <button onClick={onConfirm} disabled={confirmDisabled} className="rounded-full px-4 py-2 text-[12.5px] font-semibold cursor-pointer disabled:cursor-not-allowed disabled:opacity-40" style={{ backgroundColor: danger ? 'var(--danger-bg)' : 'var(--accent)', color: danger ? 'var(--danger-ink)' : 'var(--accent-ink)', border: danger ? '1px solid var(--danger-border)' : '1px solid transparent' }}>{confirmLabel}</button>
             </div>
           </motion.div>
         </motion.div>
