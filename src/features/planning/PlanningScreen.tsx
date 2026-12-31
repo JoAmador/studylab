@@ -150,10 +150,13 @@ export function PlanningScreen() {
               <button onClick={openTask} className="mt-4 px-4 py-2 rounded-full text-[12px] font-semibold cursor-pointer" style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}>Adicionar tarefa</button>
             </div>
           ) : planView === 'Lista' ? (
-            <div className="space-y-3">
-              {visibleActive.map((task) => {
+            <div className="rounded-2xl border overflow-hidden" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+              <div className="border-b px-4 sm:px-5 py-3 text-[10.5px] font-semibold uppercase tracking-wide" style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)', color: 'var(--ink-muted)' }}>
+                Tarefas do período · {visibleActive.length}
+              </div>
+              {visibleActive.map((task, index) => {
                 const subject = getSubjectStyle(task.subject);
-                return <article key={task.id} className="rounded-2xl border p-4" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+                return <article key={task.id} className="p-4" style={{ backgroundColor: 'var(--bg-card)', borderBottom: index < visibleActive.length - 1 ? '1px solid var(--border)' : 'none' }}>
                   <div className="flex items-start gap-3">
                     <button onClick={() => toggleTask(task.id)} aria-label="Concluir tarefa" className="mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 cursor-pointer" style={{ borderColor: 'var(--border-strong)' }} />
                     <div className="min-w-0 flex-1">
