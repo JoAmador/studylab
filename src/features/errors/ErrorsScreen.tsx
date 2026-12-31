@@ -189,7 +189,7 @@ export function ErrorsScreen() {
                       className="rounded-2xl border overflow-hidden"
                       style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
                     >
-                      <div className="px-4 py-3 border-b flex items-center justify-between text-[13px] font-bold" style={{ borderColor: 'var(--border)' }}>
+                      <div className="px-4 py-3 border-b flex items-center justify-between gap-3 text-[13px] font-bold" style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)' }}>
                         <span>Anotações ({annotationFilteredErrors.length})</span>
                         <select
                           aria-label="Filtrar anotações por revisão"
