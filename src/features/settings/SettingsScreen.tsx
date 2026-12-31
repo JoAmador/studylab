@@ -270,6 +270,38 @@ export function SettingsScreen() {
                   </div>
                 </div>
 
+                {/* Card: Modelo de importação para NotebookLM */}
+                <div className="rounded-2xl border p-6 space-y-4" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+                  <div>
+                    <h2 className="text-[15px] font-bold">Modelo de importação · NotebookLM</h2>
+                    <p className="text-[12px] mt-1" style={{ color: 'var(--ink-muted)' }}>Use estes formatos como referência ao pedir ao NotebookLM para gerar questões. Salve a resposta como arquivo .json e importe pela tela Importar questões.</p>
+                  </div>
+                  <div className="space-y-2">
+                    <h3 className="text-[13px] font-semibold">1. Flashcard</h3>
+                    <p className="text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>Obrigatórios: type, subject, topic, front e back.</p>
+                    <pre className="overflow-x-auto rounded-xl p-3 text-[11px] leading-relaxed" style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--ink-secondary)' }}>{JSON.stringify({ questions: [{ type: 'flashcard', subject: 'Nutrição', topic: 'Bioquímica', front: 'Qual é a função da insulina?', back: 'Favorece a captação de glicose pelas células.', difficulty: 'Fácil', source: 'Nome do material, página 10' }] }, null, 2)}</pre>
+                  </div>
+                  <div className="space-y-2">
+                    <h3 className="text-[13px] font-semibold">2. Múltipla escolha</h3>
+                    <p className="text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>Obrigatórios: type, subject, topic, statement, options e correct.</p>
+                    <pre className="overflow-x-auto rounded-xl p-3 text-[11px] leading-relaxed" style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--ink-secondary)' }}>{JSON.stringify({ questions: [{ type: 'multiple-choice', subject: 'Nutrição', topic: 'Bioquímica', statement: 'Qual é a função da insulina?', options: ['Aumentar a glicemia', 'Favorecer a captação de glicose', 'Estimular a lipólise'], correct: 'B', difficulty: 'Fácil', rationale: 'A insulina favorece a captação de glicose.', source: 'Nome do material, página 10' }] }, null, 2)}</pre>
+                  </div>
+                  <div className="rounded-xl p-3 space-y-1" style={{ backgroundColor: 'var(--bg-subtle)' }}>
+                    <p className="text-[12px] font-semibold">Regras para o arquivo</p>
+                    <ul className="list-disc pl-4 text-[11.5px] space-y-1" style={{ color: 'var(--ink-muted)' }}>
+                      <li>Coloque todas as questões dentro de uma lista chamada "questions".</li>
+                      <li>Use "flashcard" ou "multiple-choice" no campo type.</li>
+                      <li>Em múltipla escolha, correct deve ser a letra da alternativa (A, B, C...) ou o número correspondente.</li>
+                      <li>difficulty e source são opcionais. difficulty aceita Fácil, Média ou Difícil.</li>
+                      <li>Não inclua comentários ou texto antes/depois do JSON. Gere JSON válido.</li>
+                    </ul>
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="text-[13px] font-semibold">Prompt para o NotebookLM</h3>
+                    <pre className="overflow-x-auto whitespace-pre-wrap rounded-xl p-3 text-[11px] leading-relaxed" style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--ink-secondary)' }}>Com base exclusivamente nas fontes deste notebook, crie questões de estudo e retorne somente um JSON válido, sem markdown ou comentários. Organize todas em uma propriedade "questions". Para flashcards, use type "flashcard" e os campos subject, topic, front e back. Para múltipla escolha, use type "multiple-choice" e os campos subject, topic, statement, options (de 2 a 5 alternativas) e correct (letra da alternativa correta). Inclua difficulty e source quando possível. Não invente informações que não estejam nas fontes.</pre>
+                  </div>
+                </div>
+
                 {/* Card: Conta e Sessão */}
                 <div
                   className="rounded-2xl border p-6 space-y-4"
