@@ -323,7 +323,9 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
       whereIMissed:
         userAns === undefined
           ? 'Deixei a questão em branco no simulado.'
-          : `Marquei "${['A', 'B', 'C', 'D'][userAns]}) ${q.options[userAns]}".`,
+          : q.type === 'flashcard'
+            ? 'Não consegui lembrar a resposta do flashcard.'
+            : `Marquei "${['A', 'B', 'C', 'D', 'E'][userAns]}) ${q.options[userAns]}".`,
       note: q.rationale,
     };
     setErrors((prev) => [note, ...prev]);
