@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { List, LayoutGrid, Plus, ChevronLeft, ChevronRight, AlertCircle, ChevronDown, Check, Clock3, BookOpenCheck, ArrowUpRight } from 'lucide-react';
+import { List, LayoutGrid, Plus, ChevronLeft, ChevronRight, AlertCircle, ChevronDown, Check } from 'lucide-react';
 import { buildCalendarCells } from '../../domain/calendar';
 import { useWorkspace } from '../../context/workspace';
 
