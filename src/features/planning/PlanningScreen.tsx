@@ -1,6 +1,5 @@
 import { motion } from 'framer-motion';
 import { List, LayoutGrid, Plus, ChevronLeft, ChevronRight, AlertCircle, ChevronDown, Check } from 'lucide-react';
-import { INITIAL_PENDING } from '../../data/initialData';
 import { buildCalendarCells } from '../../domain/calendar';
 import { useWorkspace } from '../../context/workspace';
 
@@ -9,7 +8,7 @@ export function PlanningScreen() {
     setPlanGranularity, planGranularity, setPlanView, planView, setIsNewTaskOpen,
     setSelectedCalDay, selectedCalDay, calendarMonth, setCalendarMonth,
     completedTasks, activeTasks, tasks, getSubjectStyle, setNewTaskDate,
-    toggleTask, toggleSubtask, setShowCompletedTasks, showCompletedTasks,
+    toggleTask, toggleSubtask, setShowCompletedTasks, showCompletedTasks, errors, setScreen,
   } = useWorkspace();
 
   const year = calendarMonth.getFullYear();
@@ -29,6 +28,10 @@ export function PlanningScreen() {
   };
   const visibleActive = activeTasks.filter(inPeriod).sort((a, b) => a.time.localeCompare(b.time));
   const visibleCompleted = completedTasks.filter(inPeriod).sort((a, b) => a.time.localeCompare(b.time));
+  const today = new Date();
+  const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  const overdueTasks = tasks.filter((task) => !task.done && Boolean(task.date) && task.date! < todayKey);
+  const pendingErrors = errors.filter((error) => error.dueToday && !error.reviewed);
   const total = visibleActive.length + visibleCompleted.length;
   const completion = total ? Math.round(visibleCompleted.length / total * 100) : 0;
   const periodTitle = planGranularity === 'Diário'
@@ -98,12 +101,39 @@ export function PlanningScreen() {
             <p className="mt-3 text-[11px]" style={{ color: 'var(--ink-muted)' }}>O ponto indica dias com tarefas cadastradas.</p>
           </section>
 
-          <section className="rounded-2xl border p-4 space-y-2.5" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+          <section className="rounded-2xl border p-4 space-y-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
             <div className="flex items-center gap-2">
               <AlertCircle className="w-4 h-4 text-rose-500" />
-              <div><div className="text-[13px] font-semibold">Pendências</div><div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>{INITIAL_PENDING.length ? INITIAL_PENDING.length + ' pendências' : 'Nenhuma pendência cadastrada'}</div></div>
+              <div>
+                <div className="text-[13px] font-semibold">Pendências</div>
+                <div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
+                  ${overdueTasks.length + pendingErrors.length} itens precisam de atenção
+                </div>
+              </div>
             </div>
-            <p className="text-[12px] py-1" style={{ color: 'var(--ink-muted)' }}>Erros e tarefas vencidas serão exibidos aqui quando existirem.</p>
+            {overdueTasks.length === 0 && pendingErrors.length === 0 ? (
+              <p className="text-[12px] py-1" style={{ color: 'var(--ink-muted)' }}>Nenhuma tarefa vencida ou revisão de erro pendente.</p>
+            ) : (
+              <div className="space-y-2">
+                {overdueTasks.slice(0, 3).map((task) => (
+                  <div key={task.id} className="flex items-start justify-between gap-2 text-[12px]">
+                    <span className="min-w-0 truncate">{task.title}</span>
+                    <span className="shrink-0 text-rose-500">Tarefa vencida</span>
+                  </div>
+                ))}
+                {pendingErrors.slice(0, 3).map((error) => (
+                  <div key={error.id} className="flex items-start justify-between gap-2 text-[12px]">
+                    <span className="min-w-0 truncate">{error.title}</span>
+                    <span className="shrink-0" style={{ color: 'var(--ink-muted)' }}>Caderno de erros</span>
+                  </div>
+                ))}
+                {pendingErrors.length > 0 && (
+                  <button onClick={() => setScreen('errors')} className="pt-1 text-[11.5px] font-semibold hover:underline cursor-pointer" style={{ color: 'var(--accent)' }}>
+                    Abrir caderno de erros
+                  </button>
+                )}
+              </div>
+            )}
           </section>
         </div>
 
