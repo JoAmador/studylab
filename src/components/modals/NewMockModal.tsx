@@ -9,12 +9,13 @@ export function NewMockModal() {
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             onClick={() => setIsNewMockOpen(false)}
-            className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-black/40 flex justify-end"
           >
-            <form
+            <motion.form
+              initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ type: "tween", duration: 0.24, ease: "easeOut" }}
               onClick={(e) => e.stopPropagation()}
               onSubmit={(e) => { e.preventDefault(); addMockRun(); }}
-              className="modal-surface w-full max-w-sm rounded-2xl border p-5 space-y-3"
+              className="modal-surface h-full max-h-screen w-full max-w-[480px] overflow-y-auto rounded-l-2xl border border-r-0 p-5 sm:p-6 space-y-3 shadow-2xl"
               style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
             >
               <h3 className="text-[16px] font-bold">Registrar resultado</h3>
@@ -51,7 +52,7 @@ export function NewMockModal() {
                 <button type="button" onClick={() => setIsNewMockOpen(false)} className="px-4 py-2 rounded-full border text-[12.5px] cursor-pointer" style={{ borderColor: 'var(--border)' }}>Cancelar</button>
                 <button type="submit" className="px-4 py-2 rounded-full text-[12.5px] font-semibold cursor-pointer" style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}>Salvar</button>
               </div>
-            </form>
+            </motion.form>
           </motion.div>
         )}
       </AnimatePresence>
