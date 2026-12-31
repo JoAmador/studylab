@@ -175,7 +175,7 @@ export function BuildMockModal() {
                     type="number"
                     step={1}
                     value={buildMockCount}
-                    onChange={(e) => setBuildMockCount(e.target.value === '' ? 0 : Number(e.target.value))}
+                    onChange={(e) => setBuildMockCount(e.target.value)}
                     className="w-full h-[42px] px-3 rounded-xl border font-mono-code text-[13px] leading-normal bg-transparent outline-none"
                     style={{ borderColor: 'var(--border)' }}
                   />
@@ -192,12 +192,12 @@ export function BuildMockModal() {
                       <button
                         key={n}
                         type="button"
-                        onClick={() => setBuildMockCount(n)}
+                        onClick={() => setBuildMockCount(String(n))}
                         className="px-2.5 py-1 rounded-full border font-mono-code text-[11px] font-semibold cursor-pointer"
                         style={{
-                          backgroundColor: buildMockCount === n ? 'var(--accent)' : 'var(--bg-subtle)',
-                          color: buildMockCount === n ? 'var(--accent-ink)' : 'var(--ink-secondary)',
-                          borderColor: buildMockCount === n ? 'var(--accent)' : 'var(--border)',
+                          backgroundColor: buildMockCount === String(n) ? 'var(--accent)' : 'var(--bg-subtle)',
+                          color: buildMockCount === String(n) ? 'var(--accent-ink)' : 'var(--ink-secondary)',
+                          borderColor: buildMockCount === String(n) ? 'var(--accent)' : 'var(--border)',
                         }}
                       >
                         {n}
