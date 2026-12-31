@@ -17,12 +17,39 @@ export function ErrorsScreen() {
     currentAnnotationPage * annotationsPerPage,
   );
   useEffect(() => { setAnnotationPage(1); }, [errorTab, errorSubjectFilter, errorSearch]);
-  if (!selectedError) {
+  if (errors.length === 0) {
     return (
       <motion.div className="max-w-6xl mx-auto rounded-2xl border p-10 text-center space-y-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
         <h1 className="text-[22px] font-bold">Seu caderno de erros está vazio</h1>
         <p className="text-[13px]" style={{ color: 'var(--ink-muted)' }}>Os erros serão organizados aqui quando você responder questões ou registrar um erro.</p>
         <button onClick={() => setScreen('bank')} className="px-4 py-2 rounded-full text-[12.5px] font-semibold cursor-pointer" style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}>Ir para o banco de questões</button>
+      </motion.div>
+    );
+  }
+
+  if (filteredErrors.length === 0 || !selectedError) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="max-w-6xl mx-auto rounded-2xl border p-8 sm:p-10 text-center space-y-3"
+        style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
+      >
+        <h1 className="text-[22px] font-bold">Nenhum erro encontrado</h1>
+        <p className="text-[13px]" style={{ color: 'var(--ink-muted)' }}>
+          Não há erros que correspondam aos filtros ou à busca atual.
+        </p>
+        <button
+          onClick={() => {
+            setErrorSearch('');
+            setErrorSubjectFilter('Todas');
+            setErrorTab('Todas');
+          }}
+          className="px-4 py-2 rounded-full text-[12.5px] font-semibold cursor-pointer"
+          style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}
+        >
+          Limpar filtros
+        </button>
       </motion.div>
     );
   }
@@ -148,7 +175,7 @@ export function ErrorsScreen() {
                       </div>
                       <div className="rounded-2xl border p-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
                         <div className="text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>Pendentes</div>
-                        <div className="text-[21px] font-bold font-mono-code tabular-nums mt-1" style={{ color: dueErrorsCount > 0 ? 'var(--danger-ink)' : 'var(--ink)' }}>{pendingErrorsCount}</div>
+                        <div className="text-[21px] font-bold font-mono-code tabular-nums mt-1" style={{ color: pendingErrorsCount > 0 ? 'var(--danger-ink)' : 'var(--ink)' }}>{pendingErrorsCount}</div>
                       </div>
                     </div>
 
