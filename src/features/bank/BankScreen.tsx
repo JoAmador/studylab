@@ -99,12 +99,15 @@ export function BankScreen() {
           <div className="space-y-3">
             {filteredQuestions.map((q) => (
               <article key={q.id} className="rounded-2xl border p-4 space-y-2" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
-                <div className="flex flex-wrap items-center gap-2 text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>
-                  <span className="font-mono-code">{q.id}</span><span>·</span><span>{q.subject}</span><span>·</span><span>{q.topic}</span><span>·</span><span>{q.type === 'flashcard' ? 'Flashcard' : 'Múltipla escolha'}</span><span>·</span><span>{q.difficulty}</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono-code text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>{q.id}</span>
+                  <span className="rounded-full px-2.5 py-1 text-[10.5px] font-semibold" style={{ backgroundColor: subjects.find((subject) => subject.name === q.subject)?.pillBg || 'var(--bg-subtle)', color: subjects.find((subject) => subject.name === q.subject)?.pillInk || 'var(--ink-secondary)' }}>{q.subject || 'Sem matéria'}</span>
+                  <span className="rounded-full px-2.5 py-1 text-[10.5px] font-medium" style={{ backgroundColor: subjects.find((subject) => subject.name === q.subject)?.pillBg || 'var(--bg-subtle)', color: subjects.find((subject) => subject.name === q.subject)?.pillInk || 'var(--ink-secondary)' }}>{q.topic || 'Sem assunto'}</span>
+                  <span className="text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>{q.type === 'flashcard' ? 'Flashcard' : 'Múltipla escolha'} · {q.difficulty}</span>
                   <button onClick={() => setQuestionToDelete(q.id)} className="ml-auto p-1.5 rounded-lg cursor-pointer hover:bg-rose-50" style={{ color: 'var(--danger-ink)' }} title="Excluir questão" aria-label={`Excluir questão ${q.id}`}><Trash2 className="w-3.5 h-3.5" /></button>
                 </div>
                 <p className="text-[13.5px] font-medium whitespace-pre-wrap">{q.statement}</p>
-                {(q.tags || []).length > 0 && <div className="flex flex-wrap gap-1.5">{q.tags?.map((tag) => <span key={tag} className="rounded-full px-2 py-1 text-[10px]" style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--ink-secondary)' }}>#{tag}</span>)}</div>}
+                {(q.tags || []).length > 0 && <div className="flex flex-wrap gap-1.5">{q.tags?.map((tag) => <span key={tag} className="rounded-full px-2.5 py-1 text-[10px] font-medium" style={{ backgroundColor: subjects.find((subject) => subject.name === q.subject)?.pillBg || 'var(--bg-subtle)', color: subjects.find((subject) => subject.name === q.subject)?.pillInk || 'var(--ink-secondary)' }}>#{tag}</span>)}</div>}
                 <p className="text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>Resposta e justificativa ocultas na visualização do banco.</p>
               </article>
             ))}
