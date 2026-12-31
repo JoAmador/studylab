@@ -110,12 +110,6 @@ export function PlanningScreen() {
                               }}
                             >
                               <span className="tabular-nums leading-none">{cell.d}</span>
-                              {cell.dot && (
-                                <span
-                                  className="w-1 h-1 rounded-full mt-0.5"
-                                  style={{ backgroundColor: selected ? 'var(--accent-ink)' : 'var(--ink-muted)' }}
-                                />
-                              )}
                             </button>
                           );
                         })}
