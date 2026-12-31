@@ -161,8 +161,8 @@ export function ErrorsScreen() {
                         <span>Anotações ({filteredErrors.length})</span>
                         <span className="text-[11.5px] font-normal" style={{ color: 'var(--ink-muted)' }}>Mais recentes</span>
                       </div>
-                      <div className="divide-y" style={{ borderColor: 'var(--border)', ['--tw-divide-color' as string]: 'var(--border)' }}>
-                        {visibleErrors.map((e) => {
+                      <div>
+                        {visibleErrors.map((e, index) => {
                           const s = getSubjectStyle(e.subject);
                           const active = selectedError?.id === e.id;
                           return (
@@ -170,7 +170,7 @@ export function ErrorsScreen() {
                               key={e.id}
                               onClick={() => setSelectedErrorId(e.id)}
                               className="w-full text-left px-4 py-3.5 flex items-start justify-between gap-2 cursor-pointer transition-colors"
-                              style={{ backgroundColor: active ? 'var(--bg-subtle)' : 'transparent' }}
+                              style={{ backgroundColor: active ? 'var(--bg-subtle)' : 'transparent', borderBottom: index < visibleErrors.length - 1 ? '1px solid var(--border)' : 'none' }}
                             >
                               <div className="min-w-0">
                                 <div className="flex items-center gap-2">
