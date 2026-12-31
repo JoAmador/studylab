@@ -33,18 +33,18 @@ export function BankScreen() {
           {questions.map((q) => (
             <article key={q.id} className="rounded-2xl border p-4 space-y-2" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
               <div className="flex flex-wrap items-center gap-2 text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>
-                <span className="font-mono-code">{q.id}</span><span>·</span><span>{q.subject}</span><span>·</span><span>{q.topic}</span><span>·</span><span>{q.difficulty}</span>
+                <span className="font-mono-code">{q.id}</span><span>·</span><span>{q.subject}</span><span>·</span><span>{q.topic}</span><span>·</span><span>{q.type === 'flashcard' ? 'Flashcard' : 'Múltipla escolha'}</span><span>·</span><span>{q.difficulty}</span>
               </div>
               <p className="text-[13.5px] font-medium whitespace-pre-wrap">{q.statement}</p>
-              <div className="grid gap-1.5 pt-1">
+              {q.type === 'flashcard' ? <div className="rounded-xl p-3 text-[12.5px] whitespace-pre-wrap" style={{ backgroundColor: 'var(--bg-subtle)' }}>{q.rationale}</div> : <div className="grid gap-1.5 pt-1">
                 {q.options.map((option, index) => (
                   <div key={q.id + '-' + index} className="flex items-start gap-2 text-[12.5px]" style={{ color: index === q.correct ? 'var(--ok-ink)' : 'var(--ink-secondary)' }}>
                     <span className="font-mono-code font-bold">{String.fromCharCode(65 + index)}.</span>
                     <span>{option}{index === q.correct ? ' · Correta' : ''}</span>
                   </div>
                 ))}
-              </div>
-              {q.rationale && <p className="text-[12px] pt-2 border-t" style={{ color: 'var(--ink-muted)', borderColor: 'var(--border)' }}>{q.rationale}</p>}
+              </div>}
+              {q.type !== 'flashcard' && q.rationale && <p className="text-[12px] pt-2 border-t" style={{ color: 'var(--ink-muted)', borderColor: 'var(--border)' }}>{q.rationale}</p>}
               {q.source && <p className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>Fonte: {q.source}</p>}
             </article>
           ))}
