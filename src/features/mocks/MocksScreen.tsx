@@ -144,7 +144,7 @@ export function MocksScreen() {
                 <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
                   <div className="xl:col-span-8 space-y-4">
                     <div
-                      className="grid grid-cols-2 sm:grid-cols-4 divide-x rounded-2xl border p-4"
+                      className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-[var(--border)] rounded-2xl border p-4"
                       style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
                     >
                       <div className="pr-3">
