@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
-import { STORAGE_KEY } from '../data/constants';
-import { saveWorkspace } from '../utils/storage';
+import { clearWorkspace, saveWorkspace } from '../utils/storage';
 import { INITIAL_SUBJECTS, INITIAL_TASKS, INITIAL_MOCKS, INITIAL_ERRORS } from '../data/initialData';
 import { useUi } from '../hooks/useUi';
 import { useAccount } from '../hooks/useAccount';
@@ -79,9 +78,7 @@ export function useWorkspaceController() {
     notify('Você saiu da sua conta');
   };
   const handleResetLocalData = () => {
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch { /* ignore */ }
+    clearWorkspace();
     setTheme('light');
     uiState.setScreen('planning');
     setSubjects(INITIAL_SUBJECTS);
