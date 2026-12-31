@@ -236,7 +236,7 @@ export function ImportScreen() {
       ? previous.map((subject) => subject.id === selectedSubject.id ? updatedSubject : subject)
       : [...previous, updatedSubject]);
     setQuestions((previous) => [...newQuestions, ...previous]);
-    notify(`${newQuestions.length} ${newQuestions.length === 1 ? 'questão importada' : 'questões importadas'} com sucesso.${invalidRows ? ` ${invalidRows} linha(s) ignorada(s).` : ''}`);
+    notify(`${newQuestions.length} ${newQuestions.length === 1 ? 'questão importada' : 'questões importadas'} com sucesso.${duplicateRows ? ` ${duplicateRows} duplicada(s) bloqueada(s).` : ''}${invalidRows ? ` ${invalidRows} linha(s) ignorada(s).` : ''}`);
     setRows([]);
     setFileName('');
     setSelectedTopic('');
