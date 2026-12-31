@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { STORAGE_KEY } from '../constants';
 import { LocalStorageWorkspaceRepository } from './workspaceRepository';
+import { CURRENT_SCHEMA_VERSION, SNAPSHOT_BACKUP_SUFFIX } from './workspaceSnapshot';
 
 function mockLocalStorage(initial: Record<string, string> = {}) {
   const values = new Map(Object.entries(initial));
@@ -13,52 +14,74 @@ function mockLocalStorage(initial: Record<string, string> = {}) {
   return { storage, values };
 }
 
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
+afterEach(() => vi.unstubAllGlobals());
 
 describe('LocalStorageWorkspaceRepository', () => {
   it('returns an empty workspace when no snapshot exists', async () => {
     mockLocalStorage();
-    const repository = new LocalStorageWorkspaceRepository();
-
-    await expect(repository.load()).resolves.toEqual({});
+    await expect(new LocalStorageWorkspaceRepository().load()).resolves.toEqual({});
   });
 
-  it('loads a valid workspace snapshot', async () => {
+  it('migrates an unversioned snapshot and keeps an exact backup', async () => {
+    const legacy = { questions: [{ id: 'q-1' }], theme: 'light' };
+    const { values } = mockLocalStorage({ [STORAGE_KEY]: JSON.stringify(legacy) });
+    const repository = new LocalStorageWorkspaceRepository();
+
+    await expect(repository.load()).resolves.toEqual(legacy);
+    expect(JSON.parse(values.get(STORAGE_KEY) ?? '{}')).toEqual({
+      schemaVersion: CURRENT_SCHEMA_VERSION,
+      data: legacy,
+    });
+    expect(JSON.parse(values.get(`${STORAGE_KEY}${SNAPSHOT_BACKUP_SUFFIX}`) ?? '{}')).toEqual(legacy);
+  });
+
+  it('loads an already versioned snapshot without changing it', async () => {
     const snapshot = { questions: [{ id: 'q-1' }], theme: 'light' };
-    mockLocalStorage({ [STORAGE_KEY]: JSON.stringify(snapshot) });
-    const repository = new LocalStorageWorkspaceRepository();
+    const envelope = { schemaVersion: CURRENT_SCHEMA_VERSION, data: snapshot };
+    const { storage } = mockLocalStorage({ [STORAGE_KEY]: JSON.stringify(envelope) });
 
-    await expect(repository.load()).resolves.toEqual(snapshot);
+    await expect(new LocalStorageWorkspaceRepository().load()).resolves.toEqual(snapshot);
+    expect(storage.setItem).not.toHaveBeenCalled();
   });
 
-  it('ignores malformed or non-object snapshots safely', async () => {
-    mockLocalStorage({ [STORAGE_KEY]: '{invalid json' });
-    const repository = new LocalStorageWorkspaceRepository();
-    await expect(repository.load()).resolves.toEqual({});
+  it('rejects malformed JSON without overwriting the original value', async () => {
+    const original = '{invalid json';
+    const { values, storage } = mockLocalStorage({ [STORAGE_KEY]: original });
 
-    const secondStorage = mockLocalStorage({ [STORAGE_KEY]: JSON.stringify(['not', 'a', 'workspace']) });
-    await expect(repository.load()).resolves.toEqual({});
-    expect(secondStorage.storage.getItem).toHaveBeenCalledWith(STORAGE_KEY);
+    await expect(new LocalStorageWorkspaceRepository().load()).rejects.toThrow(/conteúdo original foi preservado/i);
+    expect(values.get(STORAGE_KEY)).toBe(original);
+    expect(storage.setItem).not.toHaveBeenCalled();
   });
 
-  it('serializes and saves the workspace snapshot', async () => {
+  it('rejects unsupported future schema versions without overwriting them', async () => {
+    const original = JSON.stringify({ schemaVersion: CURRENT_SCHEMA_VERSION + 1, data: { questions: [] } });
+    const { values, storage } = mockLocalStorage({ [STORAGE_KEY]: original });
+
+    await expect(new LocalStorageWorkspaceRepository().load()).rejects.toThrow(/versão mais recente/i);
+    expect(values.get(STORAGE_KEY)).toBe(original);
+    expect(storage.setItem).not.toHaveBeenCalled();
+  });
+
+  it('serializes and saves the workspace using the current schema version', async () => {
     const { storage, values } = mockLocalStorage();
-    const repository = new LocalStorageWorkspaceRepository();
     const snapshot = { profileName: 'Estudante', questions: [] };
 
-    await repository.save(snapshot);
+    await new LocalStorageWorkspaceRepository().save(snapshot);
 
-    expect(storage.setItem).toHaveBeenCalledWith(STORAGE_KEY, JSON.stringify(snapshot));
-    expect(JSON.parse(values.get(STORAGE_KEY) ?? '{}')).toEqual(snapshot);
+    expect(JSON.parse(values.get(STORAGE_KEY) ?? '{}')).toEqual({
+      schemaVersion: CURRENT_SCHEMA_VERSION,
+      data: snapshot,
+    });
+    expect(storage.setItem).toHaveBeenCalledWith(STORAGE_KEY, JSON.stringify({
+      schemaVersion: CURRENT_SCHEMA_VERSION,
+      data: snapshot,
+    }));
   });
 
   it('removes only the workspace snapshot when cleared', async () => {
     const { storage, values } = mockLocalStorage({ [STORAGE_KEY]: '{}', unrelated: 'keep' });
-    const repository = new LocalStorageWorkspaceRepository();
 
-    await repository.clear();
+    await new LocalStorageWorkspaceRepository().clear();
 
     expect(storage.removeItem).toHaveBeenCalledWith(STORAGE_KEY);
     expect(values.has(STORAGE_KEY)).toBe(false);
