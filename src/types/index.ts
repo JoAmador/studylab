@@ -69,6 +69,7 @@ export interface MockRun {
 
 export interface Question {
   id: string;
+  type?: 'multiple-choice' | 'flashcard';
   subject: string;
   topic: string;
   difficulty: 'Fácil' | 'Média' | 'Difícil';
