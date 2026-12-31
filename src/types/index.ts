@@ -58,7 +58,9 @@ export interface MockRun {
   date: string;
   title: string;
   banca: string;
-  phase: '1ª fase' | '2ª fase';
+  category?: 'Personalizado' | 'ENEM' | 'ENARE' | 'Residência' | 'Outro';
+  createdAt?: string;
+  phase?: '1ª fase' | '2ª fase';
   correct: number;
   total: number;
   pct: number;
