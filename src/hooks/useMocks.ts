@@ -6,6 +6,7 @@ import type { useUi } from './useUi';
 import type { useErrors } from './useErrors';
 import { readSaved } from '../utils/storage';
 import { formatDayMonth } from '../utils/date';
+import { createId } from '../utils/createId';
 
 export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notify, screen, isCmdOpen, setErrors, setReviewHistory }: Pick<ReturnType<typeof useSubjects>, 'subjects' | 'questions'> & Pick<ReturnType<typeof useUi>, 'setSidebarOpen' | 'setScreen' | 'notify' | 'screen' | 'isCmdOpen'> & Pick<ReturnType<typeof useErrors>, 'setErrors'> & { setReviewHistory: (updater: ReviewHistory[] | ((previous: ReviewHistory[]) => ReviewHistory[])) => void }) {
   const [mocks, setMocks] = useState<MockRun[]>(() => readSaved('mocks', INITIAL_MOCKS));
@@ -228,7 +229,7 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
     const pct = Number(((correct / Math.max(1, total)) * 100).toFixed(1));
     const now = new Date();
     const dateStr = formatDayMonth(now);
-    const newId = `SIM-${Date.now().toString().slice(-6)}`;
+    const newId = createId('SIM');
 
     const bySubject: MockSubjectScore[] = Object.entries(subjMap).map(([subject, v]) => ({
       subject,
@@ -360,7 +361,7 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
     const now = new Date();
     const dateStr = formatDayMonth(now);
     const note: ErrorNote = {
-      id: `e-${Date.now()}-${idx}`,
+      id: createId('e'),
       questionId: q.id,
       subject: q.subject,
       topic: q.topic,
@@ -429,7 +430,7 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
   const addMockRun = () => {
     const pct = Number(((newMockCorrect / Math.max(1, newMockTotal)) * 100).toFixed(1));
     const created: MockRun = {
-      id: `SIM-${Date.now().toString().slice(-6)}`,
+      id: createId('SIM'),
       date: formatDayMonth(new Date()),
       createdAt: new Date().toISOString(),
       title: newMockTitle.trim() || 'Simulado registrado',
