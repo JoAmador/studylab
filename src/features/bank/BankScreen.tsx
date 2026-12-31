@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { BookOpen, Plus, Trash2, Layers3, Search, SlidersHorizontal, X } from 'lucide-react';
+import { BookOpen, Plus, Trash2, Layers3, Search, SlidersHorizontal, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useWorkspace } from '../../context/workspace';
 import { ActionModal } from '../../components/modals/ActionModal';
 
@@ -125,11 +125,11 @@ export function BankScreen() {
         ) : filteredQuestions.length === 0 ? (
           <div className="rounded-2xl border p-8 text-center" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}><p className="text-[13px] font-semibold">Nenhuma questão encontrada</p><p className="text-[11.5px] mt-1" style={{ color: 'var(--ink-muted)' }}>Altere os filtros ou limpe a busca.</p><button onClick={clearFilters} className="mt-3 text-[11.5px] font-semibold" style={{ color: 'var(--accent)' }}>Limpar filtros</button></div>
         ) : (
-          <div className="rounded-2xl border overflow-hidden divide-y" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
-            {paginatedQuestions.map((q) => {
+          <div className="rounded-2xl border overflow-hidden" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+            {paginatedQuestions.map((q, index) => {
               const subjectStyle = subjects.find((subject) => subject.name === q.subject);
               return (
-                <div key={q.id} className="px-4 py-3.5 flex items-start gap-3 transition-colors hover:bg-[var(--bg-subtle)]/50">
+                <div key={q.id} className="px-4 py-3.5 flex items-start gap-3 transition-colors hover:bg-[var(--bg-subtle)]/50" style={{ borderBottom: index < paginatedQuestions.length - 1 ? '1px solid var(--border)' : 'none' }}>
                   <span className="w-2 h-2 mt-1.5 rounded-full shrink-0" style={{ backgroundColor: subjectStyle?.color || 'var(--ink-muted)' }} />
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -166,43 +166,32 @@ export function BankScreen() {
             })}
           </div>
         )}
-        {filteredQuestions.length > 0 && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border px-4 py-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
-            <div className="flex flex-wrap items-center gap-2 text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>
-              <label htmlFor="bank-page-size" className="font-medium">Questões por página</label>
-              <select
-                id="bank-page-size"
-                value={pageSize}
-                onChange={(event) => setPageSize(Number(event.target.value))}
-                className="rounded-lg border px-2.5 py-1.5 text-[11.5px] outline-none"
-                style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)', color: 'var(--ink)' }}
-              >
-                {[10, 15, 20].map((size) => <option key={size} value={size}>{size}</option>)}
-              </select>
-              <span>
-                Mostrando {(safeCurrentPage - 1) * pageSize + 1}–{Math.min(safeCurrentPage * pageSize, filteredQuestions.length)} de {filteredQuestions.length}
+        {filteredQuestions.length > 0 && totalPages > 1 && (
+          <div className="rounded-2xl border overflow-hidden" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+            <div className="px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+              <span className="text-[11.5px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>
+                Página {safeCurrentPage} de {totalPages} · Exibindo {paginatedQuestions.length} de {filteredQuestions.length} questões
               </span>
-            </div>
-            <div className="flex items-center justify-between sm:justify-end gap-2">
-              <button
-                onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
-                disabled={safeCurrentPage === 1}
-                className="rounded-lg border px-3 py-2 text-[11.5px] font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                style={{ borderColor: 'var(--border)', color: 'var(--ink-secondary)' }}
-              >
-                Anterior
-              </button>
-              <span className="min-w-[74px] text-center text-[11.5px] font-medium tabular-nums" style={{ color: 'var(--ink-secondary)' }}>
-                {safeCurrentPage} de {totalPages}
-              </span>
-              <button
-                onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
-                disabled={safeCurrentPage === totalPages}
-                className="rounded-lg border px-3 py-2 text-[11.5px] font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                style={{ borderColor: 'var(--border)', color: 'var(--ink-secondary)' }}
-              >
-                Próxima
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  disabled={safeCurrentPage === 1}
+                  onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                  className="inline-flex items-center gap-1 text-[11.5px] font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  style={{ color: 'var(--ink-secondary)' }}
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" /> Anterior
+                </button>
+                <button
+                  type="button"
+                  disabled={safeCurrentPage === totalPages}
+                  onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+                  className="inline-flex items-center gap-1 text-[11.5px] font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  style={{ color: 'var(--ink-secondary)' }}
+                >
+                  Próxima <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
           </div>
         )}
