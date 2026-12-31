@@ -6,8 +6,10 @@ import { useWorkspace } from '../../context/workspace';
 
 export function MocksScreen() {
   const [historyPage, setHistoryPage] = useState(1);
+  const [isRenameOpen, setIsRenameOpen] = useState(false);
+  const [editedTitle, setEditedTitle] = useState('');
   const historyPageSize = 5;
-  const { setScreen, setIsNewMockOpen, setIsBuildMockOpen, setMockPhaseFilter, mockPhaseFilter, avgMockPct, doneMocks, totalMockMinutes, selectedMock, mocks, setSelectedMockId, questions } = useWorkspace();
+  const { setScreen, setIsNewMockOpen, setIsBuildMockOpen, setMockPhaseFilter, mockPhaseFilter, avgMockPct, doneMocks, totalMockMinutes, selectedMock, mocks, setSelectedMockId, questions, renameMock } = useWorkspace();
   const historyTotalPages = Math.max(1, Math.ceil(mocks.length / historyPageSize));
   const safeHistoryPage = Math.min(historyPage, historyTotalPages);
   const paginatedMocks = mocks.slice((safeHistoryPage - 1) * historyPageSize, safeHistoryPage * historyPageSize);
@@ -290,7 +292,16 @@ export function MocksScreen() {
                           {selectedMock.banca} · {selectedMock.phase} · {selectedMock.date}/2026
                         </div>
                       </div>
-                      <Edit3 className="w-4 h-4 cursor-pointer" style={{ color: 'var(--ink-muted)' }} />
+                      <button
+                        type="button"
+                        onClick={() => { setEditedTitle(selectedMock.title); setIsRenameOpen(true); }}
+                        aria-label="Editar nome do simulado"
+                        title="Editar nome"
+                        className="p-1.5 rounded-lg cursor-pointer transition-colors hover:bg-black/5"
+                        style={{ color: 'var(--ink-muted)' }}
+                      >
+                        <Edit3 className="w-4 h-4" />
+                      </button>
                     </div>
 
                     <div className="flex items-baseline justify-between">
@@ -367,5 +378,37 @@ export function MocksScreen() {
                   </div>
                 </div>
               </motion.div>
+      {isRenameOpen && (
+        <div className="fixed inset-0 z-[60] bg-black/40 flex items-center justify-center p-4" onClick={() => setIsRenameOpen(false)}>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              renameMock(selectedMock.id, editedTitle);
+              if (editedTitle.trim()) setIsRenameOpen(false);
+            }}
+            onClick={(event) => event.stopPropagation()}
+            className="w-full max-w-sm rounded-2xl border p-5 space-y-4"
+            style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
+          >
+            <div>
+              <h3 className="text-[16px] font-bold">Editar nome do simulado</h3>
+              <p className="text-[12px] mt-1" style={{ color: 'var(--ink-muted)' }}>O novo nome também será atualizado no histórico e no resultado salvo.</p>
+            </div>
+            <input
+              autoFocus
+              value={editedTitle}
+              onChange={(event) => setEditedTitle(event.target.value)}
+              maxLength={100}
+              placeholder="Nome do simulado"
+              className="w-full px-3 py-2 rounded-xl border bg-transparent text-[13px] outline-none"
+              style={{ borderColor: 'var(--border)' }}
+            />
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setIsRenameOpen(false)} className="px-4 py-2 rounded-full border text-[12px] cursor-pointer" style={{ borderColor: 'var(--border)' }}>Cancelar</button>
+              <button type="submit" disabled={!editedTitle.trim()} className="px-4 py-2 rounded-full text-[12px] font-semibold cursor-pointer disabled:opacity-50" style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}>Salvar</button>
+            </div>
+          </form>
+        </div>
+      )}
   );
 }
