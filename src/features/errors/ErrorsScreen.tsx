@@ -5,17 +5,24 @@ import { useWorkspace } from '../../context/workspace';
 
 export function ErrorsScreen() {
   const [annotationPage, setAnnotationPage] = useState(1);
-  const annotationsPerPage = 5;
+  const [annotationReviewFilter, setAnnotationReviewFilter] = useState<'Todas' | 'Revisadas' | 'Pendentes'>('Todas');
+  const annotationsPerPage = 10;
   const { setScreen, errorSearch, setErrorSearch, setIsNewErrorOpen, errors, setErrorTab, errorTab, setErrorSubjectFilter, errorSubjectFilter, subjects, filteredErrors, getSubjectStyle, selectedError, setSelectedErrorId, otherErrorsSameSubject, setErrors, notify } = useWorkspace();
   const reviewedErrorsCount = errors.filter((error) => error.reviewed).length;
   const pendingErrorsCount = errors.length - reviewedErrorsCount;
-  const annotationPageCount = Math.max(1, Math.ceil(filteredErrors.length / annotationsPerPage));
+  const annotationFilteredErrors = filteredErrors.filter((error) => {
+    if (annotationReviewFilter === 'Revisadas') return error.reviewed;
+    if (annotationReviewFilter === 'Pendentes') return !error.reviewed;
+    return true;
+  });
+  const activeSelectedError = annotationFilteredErrors.find((error) => error.id === selectedError?.id) ?? annotationFilteredErrors[0] ?? null;
+  const annotationPageCount = Math.max(1, Math.ceil(annotationFilteredErrors.length / annotationsPerPage));
   const currentAnnotationPage = Math.min(annotationPage, annotationPageCount);
-  const visibleErrors = filteredErrors.slice(
+  const visibleErrors = annotationFilteredErrors.slice(
     (currentAnnotationPage - 1) * annotationsPerPage,
     currentAnnotationPage * annotationsPerPage,
   );
-  useEffect(() => { setAnnotationPage(1); }, [errorTab, errorSubjectFilter, errorSearch]);
+  useEffect(() => { setAnnotationPage(1); }, [errorTab, errorSubjectFilter, errorSearch, annotationReviewFilter]);
   if (errors.length === 0) {
     return (
       <motion.div className="max-w-6xl mx-auto rounded-2xl border p-10 text-center space-y-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
@@ -26,7 +33,7 @@ export function ErrorsScreen() {
     );
   }
 
-  if (filteredErrors.length === 0 || !selectedError) {
+  if (filteredErrors.length === 0) {
     return (
       <motion.div
         initial={{ opacity: 0, y: 6 }}
@@ -183,11 +190,25 @@ export function ErrorsScreen() {
                       style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
                     >
                       <div className="px-4 py-3 border-b flex items-center justify-between text-[13px] font-bold" style={{ borderColor: 'var(--border)' }}>
-                        <span>Anotações ({filteredErrors.length})</span>
-                        <span className="text-[11.5px] font-normal" style={{ color: 'var(--ink-muted)' }}>Mais recentes</span>
+                        <span>Anotações ({annotationFilteredErrors.length})</span>
+                        <select
+                          aria-label="Filtrar anotações por revisão"
+                          value={annotationReviewFilter}
+                          onChange={(event) => setAnnotationReviewFilter(event.target.value as 'Todas' | 'Revisadas' | 'Pendentes')}
+                          className="rounded-lg border bg-transparent px-2 py-1 text-[11.5px] font-medium outline-none cursor-pointer"
+                          style={{ borderColor: 'var(--border)', color: 'var(--ink-secondary)' }}
+                        >
+                          <option value="Todas">Todas</option>
+                          <option value="Revisadas">Revisadas</option>
+                          <option value="Pendentes">Não revisadas</option>
+                        </select>
                       </div>
                       <div>
-                        {visibleErrors.map((e, index) => {
+                        {visibleErrors.length === 0 ? (
+                          <p className="px-4 py-8 text-center text-[12px]" style={{ color: 'var(--ink-muted)' }}>
+                            Nenhuma anotação nesta categoria.
+                          </p>
+                        ) : visibleErrors.map((e, index) => {
                           const s = getSubjectStyle(e.subject);
                           const active = selectedError?.id === e.id;
                           return (
@@ -219,7 +240,7 @@ export function ErrorsScreen() {
                           );
                         })}
                       </div>
-                      {filteredErrors.length > annotationsPerPage && (
+                      {annotationFilteredErrors.length > annotationsPerPage && (
                         <div className="border-t px-4 py-2.5 flex items-center justify-between gap-2" style={{ borderColor: 'var(--border)' }}>
                           <span className="text-[11px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>
                             Página {currentAnnotationPage} de {annotationPageCount}
@@ -249,44 +270,44 @@ export function ErrorsScreen() {
                     </div>
                   </div>
 
-                  {selectedError && (
+                  {activeSelectedError && (
                     <div
                       className="xl:col-span-4 rounded-2xl border p-5 space-y-4"
                       style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
                         <span className="flex items-center gap-1.5 font-medium min-w-0">
-                          <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: getSubjectStyle(selectedError.subject).color }} />
-                          <span className="truncate">{selectedError.subject} · {selectedError.topic}</span>
+                          <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: getSubjectStyle(activeSelectedError.subject).color }} />
+                          <span className="truncate">{activeSelectedError.subject} · {activeSelectedError.topic}</span>
                         </span>
                         <div className="flex items-center gap-2 shrink-0">
                           <span className="px-2 py-0.5 rounded-full" style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--ink-secondary)' }}>
-                            {selectedError.tag}
+                            {activeSelectedError.tag}
                           </span>
                           <button
                             type="button"
                             onClick={() => {
-                              setErrors((prev) => prev.map((x) => (x.id === selectedError.id ? { ...x, reviewed: !x.reviewed } : x)));
-                              notify(selectedError.reviewed ? 'Revisão desmarcada' : 'Erro marcado como revisado');
+                              setErrors((prev) => prev.map((x) => (x.id === activeSelectedError.id ? { ...x, reviewed: !x.reviewed } : x)));
+                              notify(activeSelectedError.reviewed ? 'Revisão desmarcada' : 'Erro marcado como revisado');
                             }}
-                            aria-label={selectedError.reviewed ? 'Desmarcar como revisado' : 'Marcar como revisado'}
-                            aria-pressed={selectedError.reviewed}
+                            aria-label={activeSelectedError.reviewed ? 'Desmarcar como revisado' : 'Marcar como revisado'}
+                            aria-pressed={activeSelectedError.reviewed}
                             className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-semibold transition-colors cursor-pointer"
                             style={{
-                              borderColor: selectedError.reviewed ? 'var(--ok-ink)' : 'var(--border)',
-                              color: selectedError.reviewed ? 'var(--ok-ink)' : 'var(--ink-secondary)',
-                              backgroundColor: selectedError.reviewed ? 'var(--bg-subtle)' : 'transparent',
+                              borderColor: activeSelectedError.reviewed ? 'var(--ok-ink)' : 'var(--border)',
+                              color: activeSelectedError.reviewed ? 'var(--ok-ink)' : 'var(--ink-secondary)',
+                              backgroundColor: activeSelectedError.reviewed ? 'var(--bg-subtle)' : 'transparent',
                             }}
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" />
-                            {selectedError.reviewed ? 'Revisado' : 'Marcar revisão'}
+                            {activeSelectedError.reviewed ? 'Revisado' : 'Marcar revisão'}
                           </button>
                         </div>
                       </div>
 
-                      <h3 className="text-[20px] font-bold tracking-tight leading-snug">{selectedError.title}</h3>
+                      <h3 className="text-[20px] font-bold tracking-tight leading-snug">{activeSelectedError.title}</h3>
                       <p className="text-[13px] leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
-                        {selectedError.note}
+                        {activeSelectedError.note}
                       </p>
 
                       <div
@@ -296,18 +317,18 @@ export function ErrorsScreen() {
                         <div className="text-[10px] font-bold tracking-wider uppercase" style={{ color: 'var(--ink-muted)' }}>
                           ONDE ERREI
                         </div>
-                        <div className="text-[12.5px] font-semibold">{selectedError.refLabel}</div>
+                        <div className="text-[12.5px] font-semibold">{activeSelectedError.refLabel}</div>
                         <div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-                          {selectedError.date} · {selectedError.accuracyLabel}
+                          {activeSelectedError.date} · {activeSelectedError.accuracyLabel}
                         </div>
                         <p className="text-[12.5px] italic pt-1 leading-relaxed">
-                          “{selectedError.whereIMissed}”
+                          “{activeSelectedError.whereIMissed}”
                         </p>
                       </div>
 
                       {otherErrorsSameSubject.length > 0 && (
                         <div className="pt-2 space-y-2">
-                          <div className="text-[12px] font-bold">Outras em {selectedError.subject}</div>
+                          <div className="text-[12px] font-bold">Outras em {activeSelectedError.subject}</div>
                           {otherErrorsSameSubject.map((oe) => (
                             <button
                               key={oe.id}
