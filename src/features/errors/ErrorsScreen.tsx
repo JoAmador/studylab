@@ -7,6 +7,9 @@ export function ErrorsScreen() {
   const [annotationPage, setAnnotationPage] = useState(1);
   const annotationsPerPage = 5;
   const { setScreen, errorSearch, setErrorSearch, setIsNewErrorOpen, errors, setErrorTab, errorTab, setErrorSubjectFilter, errorSubjectFilter, subjects, filteredErrors, getSubjectStyle, selectedError, setSelectedErrorId, otherErrorsSameSubject, setErrors, notify } = useWorkspace();
+  const reviewedErrorsCount = errors.filter((error) => error.reviewed).length;
+  const pendingErrorsCount = errors.length - reviewedErrorsCount;
+  const dueErrorsCount = errors.filter((error) => error.dueToday && !error.reviewed).length;
   const annotationPageCount = Math.max(1, Math.ceil(filteredErrors.length / annotationsPerPage));
   const currentAnnotationPage = Math.min(annotationPage, annotationPageCount);
   const visibleErrors = filteredErrors.slice(
@@ -134,23 +137,19 @@ export function ErrorsScreen() {
                   </div>
 
                   <div className="xl:col-span-5 space-y-4">
-                    <div
-                      className="rounded-2xl border p-4 flex items-center justify-between gap-4"
-                      style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
-                    >
-                      <div className="space-y-1">
-                        <div className="text-[12.5px] font-semibold">Erros em queda: 24 nesta semana</div>
-                        <div className="flex items-center gap-2 text-[11.5px]">
-                          <span className="px-2 py-0.5 rounded-full font-semibold" style={{ backgroundColor: 'var(--ok-bg)', color: 'var(--ok-ink)' }}>
-                            73,5% acerto
-                          </span>
-                          <span style={{ color: 'var(--ink-muted)' }}>8 sem.</span>
-                        </div>
+                    <div className="grid grid-cols-3 gap-2">
+                      <div className="rounded-2xl border p-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+                        <div className="text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>Total de erros</div>
+                        <div className="text-[21px] font-bold font-mono-code tabular-nums mt-1">{errors.length}</div>
                       </div>
-                      <svg width="96" height="34" viewBox="0 0 96 34">
-                        <path d="M2 8 C22 10, 38 14, 56 18 C74 22, 84 26, 94 28" fill="none" stroke="#10B981" strokeWidth="2.2" strokeLinecap="round" />
-                        <path d="M2 14 C24 18, 42 15, 62 22 C78 26, 86 24, 94 31" fill="none" stroke="#B91C1C" strokeWidth="1.4" strokeDasharray="3 3" />
-                      </svg>
+                      <div className="rounded-2xl border p-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+                        <div className="text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>Revisados</div>
+                        <div className="text-[21px] font-bold font-mono-code tabular-nums mt-1" style={{ color: 'var(--ok-ink)' }}>{reviewedErrorsCount}</div>
+                      </div>
+                      <div className="rounded-2xl border p-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+                        <div className="text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>Pendentes</div>
+                        <div className="text-[21px] font-bold font-mono-code tabular-nums mt-1" style={{ color: dueErrorsCount > 0 ? 'var(--danger-ink)' : 'var(--ink)' }}>{pendingErrorsCount}</div>
+                      </div>
                     </div>
 
                     <div
