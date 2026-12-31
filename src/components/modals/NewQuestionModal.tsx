@@ -21,6 +21,7 @@ export function NewQuestionModal() {
   const [imageName, setImageName] = useState('');
 
   const resetForm = () => {
+    setSubject('');
     setTopic('');
     setStatement('');
     setOptions(EMPTY_OPTIONS);
@@ -99,15 +100,14 @@ export function NewQuestionModal() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="space-y-1.5 text-[12px] font-semibold">
                 Matéria
-                <input required list="existing-subjects" value={subject} onChange={(event) => setSubject(event.target.value)}
-                  placeholder="Ex.: Nutrição Clínica"
+                <select required value={subject} onChange={(event) => setSubject(event.target.value)}
                   className="w-full px-3 py-2 rounded-xl border bg-transparent font-normal outline-none"
-                  style={{ borderColor: 'var(--border)' }} />
-                <datalist id="existing-subjects">
-                  {subjects.map((item) => <option key={item.id} value={item.name} />)}
-                </datalist>
+                  style={{ borderColor: 'var(--border)' }}>
+                  <option value="" disabled>Selecione uma matéria</option>
+                  {subjects.map((item) => <option key={item.id} value={item.name}>{item.name}</option>)}
+                </select>
                 <span className="block text-[10px] font-normal" style={{ color: 'var(--ink-muted)' }}>
-                  Digite uma nova matéria ou selecione uma já cadastrada.
+                  Escolha uma das matérias já cadastradas.
                 </span>
               </label>
               <label className="space-y-1.5 text-[12px] font-semibold">
