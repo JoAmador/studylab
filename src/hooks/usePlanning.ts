@@ -15,6 +15,13 @@ export function usePlanning({ getSubjectStyle, notify }: Pick<ReturnType<typeof 
   const [isNewTaskOpen, setIsNewTaskOpen] = useState(false);
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [newTaskTime, setNewTaskTime] = useState('16:00');
+  const [newTaskDate, setNewTaskDate] = useState(() => {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  });
   const [newTaskSubject, setNewTaskSubject] = useState('');
   const activeTasks = useMemo(() => tasks.filter((t) => !t.done), [tasks]);
   const completedTasks = useMemo(() => tasks.filter((t) => t.done), [tasks]);
@@ -42,6 +49,7 @@ export function usePlanning({ getSubjectStyle, notify }: Pick<ReturnType<typeof 
         id: `t-${Date.now()}`,
         title: newTaskTitle.trim(),
         time: newTaskTime,
+        date: newTaskDate,
         subject: subj.name,
         topic: subj.topics[0] || 'Geral',
         done: false,
@@ -53,5 +61,5 @@ export function usePlanning({ getSubjectStyle, notify }: Pick<ReturnType<typeof 
     notify('Tarefa adicionada ao planejamento');
   };
 
-  return { tasks, setTasks, selectedCalDay, setSelectedCalDay, planGranularity, setPlanGranularity, planView, setPlanView, showCompletedTasks, setShowCompletedTasks, isNewTaskOpen, setIsNewTaskOpen, newTaskTitle, setNewTaskTitle, newTaskTime, setNewTaskTime, newTaskSubject, setNewTaskSubject, activeTasks, completedTasks, completionPct, toggleTask, toggleSubtask, addTask };
+  return { tasks, setTasks, selectedCalDay, setSelectedCalDay, planGranularity, setPlanGranularity, planView, setPlanView, showCompletedTasks, setShowCompletedTasks, isNewTaskOpen, setIsNewTaskOpen, newTaskTitle, setNewTaskTitle, newTaskTime, setNewTaskTime, newTaskDate, setNewTaskDate, newTaskSubject, setNewTaskSubject, activeTasks, completedTasks, completionPct, toggleTask, toggleSubtask, addTask };
 }
