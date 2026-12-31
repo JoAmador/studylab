@@ -101,89 +101,39 @@ export function PlanningScreen() {
             <p className="mt-3 text-[11px]" style={{ color: 'var(--ink-muted)' }}>O ponto indica dias com tarefas cadastradas.</p>
           </section>
 
-          <section className="rounded-2xl border overflow-hidden" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
-            <div className="flex items-center justify-between gap-3 px-4 py-3.5" style={{ backgroundColor: 'var(--bg-subtle)' }}>
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: overdueTasks.length + pendingErrors.length > 0 ? 'rgba(225, 75, 75, 0.10)' : 'rgba(34, 160, 110, 0.10)' }}>
-                  {overdueTasks.length + pendingErrors.length > 0
-                    ? <AlertCircle className="w-4 h-4 text-rose-500" />
-                    : <Check className="w-4 h-4 text-emerald-600" />}
-                </div>
-                <div className="min-w-0">
-                  <h3 className="text-[13px] font-semibold">Pendências</h3>
-                  <p className="text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>
-                    {overdueTasks.length + pendingErrors.length > 0 ? 'Acompanhe o que precisa de atenção' : 'Tudo em dia por aqui'}
-                  </p>
+          <section className="rounded-2xl border p-4 space-y-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+            <div className="flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-rose-500" />
+              <div>
+                <div className="text-[13px] font-semibold">Pendências</div>
+                <div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
+                  {overdueTasks.length + pendingErrors.length} itens precisam de atenção
                 </div>
               </div>
-              <span className="text-[12px] font-semibold tabular-nums px-2.5 py-1 rounded-full" style={{ backgroundColor: 'var(--bg-card)', color: overdueTasks.length + pendingErrors.length > 0 ? 'var(--ink)' : 'var(--ink-secondary)', border: '1px solid var(--border)' }}>
-                {overdueTasks.length + pendingErrors.length}
-              </span>
             </div>
-
-            <div className="p-3.5 space-y-3">
-              <div className="grid grid-cols-2 gap-2">
-                <div className="rounded-xl p-3 min-w-0" style={{ backgroundColor: 'var(--bg-subtle)' }}>
-                  <div className="flex items-center gap-1.5 mb-1.5">
-                    <Clock3 className="w-3.5 h-3.5 text-rose-500" />
-                    <span className="text-[10px] font-medium" style={{ color: 'var(--ink-muted)' }}>Tarefas vencidas</span>
+            {overdueTasks.length === 0 && pendingErrors.length === 0 ? (
+              <p className="text-[12px] py-1" style={{ color: 'var(--ink-muted)' }}>Nenhuma tarefa vencida ou revisão de erro pendente.</p>
+            ) : (
+              <div className="space-y-2">
+                {overdueTasks.slice(0, 3).map((task) => (
+                  <div key={task.id} className="flex items-start justify-between gap-2 text-[12px]">
+                    <span className="min-w-0 truncate">{task.title}</span>
+                    <span className="shrink-0 text-rose-500">Tarefa vencida</span>
                   </div>
-                  <div className="text-[20px] leading-none font-semibold tabular-nums">{overdueTasks.length}</div>
-                </div>
-                <div className="rounded-xl p-3 min-w-0" style={{ backgroundColor: 'var(--bg-subtle)' }}>
-                  <div className="flex items-center gap-1.5 mb-1.5">
-                    <BookOpenCheck className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
-                    <span className="text-[10px] font-medium" style={{ color: 'var(--ink-muted)' }}>Revisões pendentes</span>
+                ))}
+                {pendingErrors.slice(0, 3).map((error) => (
+                  <div key={error.id} className="flex items-start justify-between gap-2 text-[12px]">
+                    <span className="min-w-0 truncate">{error.title}</span>
+                    <span className="shrink-0" style={{ color: 'var(--ink-muted)' }}>Caderno de erros</span>
                   </div>
-                  <div className="text-[20px] leading-none font-semibold tabular-nums">{pendingErrors.length}</div>
-                </div>
+                ))}
+                {pendingErrors.length > 0 && (
+                  <button onClick={() => setScreen('errors')} className="pt-1 text-[11.5px] font-semibold hover:underline cursor-pointer" style={{ color: 'var(--accent)' }}>
+                    Abrir caderno de erros
+                  </button>
+                )}
               </div>
-
-              {overdueTasks.length === 0 && pendingErrors.length === 0 ? (
-                <div className="flex items-center gap-2 px-1 py-1">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <p className="text-[11.5px]" style={{ color: 'var(--ink-secondary)' }}>Nenhuma tarefa vencida ou revisão de erro pendente.</p>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {overdueTasks.length > 0 && (
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between px-1">
-                        <span className="text-[10px] font-semibold uppercase tracking-wide" style={{ color: 'var(--ink-muted)' }}>Tarefas atrasadas</span>
-                        {overdueTasks.length > 3 && <span className="text-[10px]" style={{ color: 'var(--ink-muted)' }}>+{overdueTasks.length - 3}</span>}
-                      </div>
-                      {overdueTasks.slice(0, 3).map((task) => (
-                        <div key={task.id} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2" style={{ backgroundColor: 'var(--bg-subtle)' }}>
-                          <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
-                          <span className="text-[11.5px] min-w-0 flex-1 truncate">{task.title}</span>
-                          <span className="text-[10px] shrink-0 tabular-nums" style={{ color: 'var(--ink-muted)' }}>
-                            {task.date ? new Date(`${task.date}T12:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : ''}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {pendingErrors.length > 0 && (
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between px-1">
-                        <span className="text-[10px] font-semibold uppercase tracking-wide" style={{ color: 'var(--ink-muted)' }}>Revisões do caderno de erros</span>
-                        {pendingErrors.length > 3 && <span className="text-[10px]" style={{ color: 'var(--ink-muted)' }}>+{pendingErrors.length - 3}</span>}
-                      </div>
-                      {pendingErrors.slice(0, 3).map((error) => (
-                        <div key={error.id} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2" style={{ backgroundColor: 'var(--bg-subtle)' }}>
-                          <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: 'var(--accent)' }} />
-                          <span className="text-[11.5px] min-w-0 flex-1 truncate">{error.title}</span>
-                        </div>
-                      ))}
-                      <button onClick={() => setScreen('errors')} className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-[11.5px] font-semibold cursor-pointer transition-colors hover:opacity-80" style={{ color: 'var(--accent)', backgroundColor: 'var(--bg-subtle)' }}>
-                        Abrir caderno de erros <ArrowUpRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
+            )}
           </section>
         </div>
 
