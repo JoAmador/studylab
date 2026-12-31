@@ -70,9 +70,6 @@ export function useWorkspaceController() {
     sentErrorIds,
     studioState.reviewHistory,
   ]);
-entErrorIds,
-    studioState.reviewHistory,
-  ]);
   const handleLogout = () => {
     setIsAuthenticated(false);
     uiState.setScreen('planning');
