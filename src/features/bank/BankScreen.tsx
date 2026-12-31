@@ -164,11 +164,8 @@ export function BankScreen() {
                 </div>
               );
             })}
-          </div>
-        )}
-        {filteredQuestions.length > 0 && totalPages > 1 && (
-          <div className="rounded-2xl border overflow-hidden" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
-            <div className="px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+            {totalPages > 1 && (
+              <div className="border-t px-5 py-3 flex flex-wrap items-center justify-between gap-3" style={{ borderColor: 'var(--border)' }}>
               <span className="text-[11.5px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>
                 Página {safeCurrentPage} de {totalPages} · Exibindo {paginatedQuestions.length} de {filteredQuestions.length} questões
               </span>
@@ -192,7 +189,8 @@ export function BankScreen() {
                   Próxima <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               </div>
-            </div>
+              </div>
+            )}
           </div>
         )}
       </motion.div>
