@@ -1,18 +1,19 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Plus, Play, ChevronLeft, ChevronRight, Edit3 } from 'lucide-react';
+import { Plus, Play, ChevronLeft, ChevronRight, Edit3, Trash2 } from 'lucide-react';
 import { formatMinutes } from '../../utils/format';
 import { useWorkspace } from '../../context/workspace';
 
 export function MocksScreen() {
   const [historyPage, setHistoryPage] = useState(1);
   const [isRenameOpen, setIsRenameOpen] = useState(false);
+  const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
   const [editedTitle, setEditedTitle] = useState('');
   const [periodFilter, setPeriodFilter] = useState('6m');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [bankFilter, setBankFilter] = useState('all');
   const historyPageSize = 5;
-  const { setScreen, setIsNewMockOpen, setIsBuildMockOpen, selectedMock, mocks, setSelectedMockId, questions, renameMock } = useWorkspace();
+  const { setScreen, setIsNewMockOpen, setIsBuildMockOpen, selectedMock, mocks, setSelectedMockId, questions, renameMock, deleteMock } = useWorkspace();
   const categoryOf = (mock: typeof mocks[number]) => mock.category || (mock.banca === 'Personalizado' ? 'Personalizado' : ['ENEM', 'ENARE'].includes(mock.banca) ? mock.banca : 'Outro');
   const now = new Date();
   const dateOf = (mock: typeof mocks[number]) => {
@@ -413,11 +414,42 @@ export function MocksScreen() {
               className="w-full px-3 py-2 rounded-xl border bg-transparent text-[13px] outline-none"
               style={{ borderColor: 'var(--border)' }}
             />
-            <div className="flex justify-end gap-2">
+            <div className="flex items-center justify-between gap-2 pt-2 border-t" style={{ borderColor: 'var(--border)' }}>
+              <button type="button" onClick={() => setIsDeleteConfirmOpen(true)} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-[12px] font-semibold cursor-pointer" style={{ color: 'var(--danger-ink)', backgroundColor: 'var(--danger-bg, transparent)' }}>
+                <Trash2 className="w-3.5 h-3.5" /> Excluir simulado
+              </button>
+              <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setIsRenameOpen(false)} className="px-4 py-2 rounded-full border text-[12px] cursor-pointer" style={{ borderColor: 'var(--border)' }}>Cancelar</button>
               <button type="submit" disabled={!editedTitle.trim()} className="px-4 py-2 rounded-full text-[12px] font-semibold cursor-pointer disabled:opacity-50" style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}>Salvar</button>
+              </div>
             </div>
           </form>
+        </div>
+      )}
+      {isDeleteConfirmOpen && displayMock && (
+        <div className="fixed inset-0 z-[70] bg-black/50 flex items-center justify-center p-4" onClick={() => setIsDeleteConfirmOpen(false)}>
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="delete-mock-title"
+            onClick={(event) => event.stopPropagation()}
+            className="w-full max-w-sm rounded-2xl border p-5 space-y-4"
+            style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
+          >
+            <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ backgroundColor: 'var(--danger-bg, var(--bg-subtle))', color: 'var(--danger-ink)' }}>
+              <Trash2 className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 id="delete-mock-title" className="text-[16px] font-bold">Excluir simulado?</h3>
+              <p className="text-[12px] mt-1" style={{ color: 'var(--ink-muted)' }}>
+                O resultado “{displayMock.title}” será removido permanentemente do histórico. Essa ação não pode ser desfeita.
+              </p>
+            </div>
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setIsDeleteConfirmOpen(false)} className="px-4 py-2 rounded-full border text-[12px] cursor-pointer" style={{ borderColor: 'var(--border)' }}>Cancelar</button>
+              <button type="button" onClick={() => { deleteMock(displayMock.id); setIsDeleteConfirmOpen(false); setIsRenameOpen(false); setHistoryPage(1); }} className="px-4 py-2 rounded-full text-[12px] font-semibold cursor-pointer" style={{ backgroundColor: 'var(--danger-ink)', color: 'white' }}>Excluir definitivamente</button>
+            </div>
+          </div>
         </div>
       )}
     </>
