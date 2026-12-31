@@ -204,7 +204,7 @@ export function ErrorsScreen() {
                             className="inline-flex items-center justify-center gap-1 text-[11.5px] font-semibold cursor-pointer transition-colors hover:underline"
                             style={{ color: 'var(--ink-secondary)' }}
                           >
-                            {currentAnnotationPage < annotationPageCount ? <>Ver mais anotações <ChevronRight className="w-3.5 h-3.5" /></> : <>Voltar às anotações <ChevronRight className="w-3.5 h-3.5 rotate-180" /></>}
+                            {currentAnnotationPage < annotationPageCount ? <>Próxima <ChevronRight className="w-3.5 h-3.5" /></> : <>Voltar <ChevronRight className="w-3.5 h-3.5 rotate-180" /></>}
                           </button>
                         </div>
                       )}
