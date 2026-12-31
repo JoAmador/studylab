@@ -1,8 +1,21 @@
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useWorkspace } from '../../context/workspace';
 
 export function StatsScreen() {
+  const [historyPage, setHistoryPage] = useState(1);
+  const historyPerPage = 10;
   const { setStatsRange, statsRange, fsrsRetention, completionPct, completedTasks, tasks, activeTasks, errors, difficultyBreakdown, subjects, subjectPerformanceStats, reviewMetrics, reviewTrendPoints, filteredHistory, setErrorSubjectFilter, setScreen } = useWorkspace();
+  const historyPageCount = Math.max(1, Math.ceil(filteredHistory.length / historyPerPage));
+  const currentHistoryPage = Math.min(historyPage, historyPageCount);
+  const visibleHistory = filteredHistory.slice(
+    (currentHistoryPage - 1) * historyPerPage,
+    currentHistoryPage * historyPerPage,
+  );
+  useEffect(() => { setHistoryPage(1); }, [statsRange]);
+  useEffect(() => { setHistoryPage((page) => Math.min(page, historyPageCount)); }, [historyPageCount]);
+
   return (
     <motion.div
                 key="stats"
@@ -304,7 +317,7 @@ export function StatsScreen() {
             <thead><tr className="text-left" style={{ color: 'var(--ink-muted)' }}>
               <th className="px-5 py-2.5 font-medium">Data</th><th className="px-3 py-2.5 font-medium">Matéria / assunto</th><th className="px-3 py-2.5 font-medium">Origem</th><th className="px-3 py-2.5 font-medium">Avaliação</th><th className="px-5 py-2.5 font-medium">Resultado</th>
             </tr></thead>
-            <tbody>{filteredHistory.slice(0, 20).map((item) => (
+            <tbody>{visibleHistory.map((item) => (
               <tr key={item.id} className="border-t" style={{ borderColor: 'var(--border)' }}>
                 <td className="px-5 py-3 whitespace-nowrap font-mono-code">{new Date(item.reviewedAt).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</td>
                 <td className="px-3 py-3"><div className="font-semibold">{item.subject}</div><div style={{ color: 'var(--ink-muted)' }}>{item.topic}</div></td>
@@ -315,6 +328,33 @@ export function StatsScreen() {
             ))}</tbody>
           </table></div>
         ) : <p className="px-5 py-8 text-center text-[12px]" style={{ color: 'var(--ink-muted)' }}>Nenhuma resposta registrada neste período. Os indicadores serão preenchidos conforme você estudar.</p>}
+        {filteredHistory.length > historyPerPage && (
+          <div className="border-t px-5 py-3 flex items-center justify-between gap-3" style={{ borderColor: 'var(--border)' }}>
+            <span className="text-[11.5px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>
+              Página {currentHistoryPage} de {historyPageCount} · Exibindo {visibleHistory.length} de {filteredHistory.length} registros
+            </span>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                disabled={currentHistoryPage === 1}
+                onClick={() => setHistoryPage((page) => Math.max(1, page - 1))}
+                className="inline-flex items-center gap-1 text-[11.5px] font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                style={{ color: 'var(--ink-secondary)' }}
+              >
+                <ChevronLeft className="w-3.5 h-3.5" /> Anterior
+              </button>
+              <button
+                type="button"
+                disabled={currentHistoryPage === historyPageCount}
+                onClick={() => setHistoryPage((page) => Math.min(historyPageCount, page + 1))}
+                className="inline-flex items-center gap-1 text-[11.5px] font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                style={{ color: 'var(--ink-secondary)' }}
+              >
+                Próxima <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
       </section>
               </motion.div>
   );
