@@ -74,7 +74,7 @@ export function NewQuestionModal() {
             initial={{ scale: 0.97, y: 8 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.97, y: 8 }}
             onClick={(event) => event.stopPropagation()}
             onSubmit={handleSubmit}
-            className="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl border p-6 space-y-5"
+            className="modal-surface w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl border p-6 space-y-5"
             style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
           >
             <div className="flex items-start justify-between gap-3">
