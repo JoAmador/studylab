@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Plus, Trash2, X } from 'lucide-react';
+import { ImagePlus, Plus, Trash2, X } from 'lucide-react';
 import { useWorkspace } from '../../context/workspace';
 import type { Question } from '../../types';
 
@@ -16,6 +16,9 @@ export function NewQuestionModal() {
   const [difficulty, setDifficulty] = useState<Question['difficulty']>('Média');
   const [rationale, setRationale] = useState('');
   const [source, setSource] = useState('');
+  const [type, setType] = useState<Question['type']>('multiple-choice');
+  const [image, setImage] = useState('');
+  const [imageName, setImageName] = useState('');
 
   useEffect(() => {
     if (isNewQuestionOpen && !subjects.some((item) => item.name === subject) && subjects.length > 0) {
@@ -31,6 +34,9 @@ export function NewQuestionModal() {
     setDifficulty('Média');
     setRationale('');
     setSource('');
+    setType('multiple-choice');
+    setImage('');
+    setImageName('');
   };
 
   const close = () => {
@@ -40,24 +46,24 @@ export function NewQuestionModal() {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const cleanOptions = options.map((option) => option.trim()).filter(Boolean);
-    if (cleanOptions.length < 2 || cleanOptions.length > 5) return;
-
+    const cleanOptions = type === 'multiple-choice' ? options.map((option) => option.trim()).filter(Boolean) : [];
+    if (type === 'multiple-choice' && (cleanOptions.length < 2 || cleanOptions.length > 5)) return;
     const saved = addQuestion({
-      subject,
-      topic: topic.trim(),
-      difficulty,
-      retrievability: 100,
-      stability: 'Nova',
-      statement: statement.trim(),
-      options: cleanOptions,
-      correct,
+      type, subject, topic: topic.trim(), difficulty, retrievability: 100, stability: 'Nova',
+      statement: statement.trim(), options: cleanOptions, correct: type === 'multiple-choice' ? correct : 0,
       rationale: rationale.trim(),
       ...(source.trim() ? { source: source.trim() } : {}),
+      ...(image ? { image } : {}),
     });
     if (saved) close();
   };
 
+  const handleImageChange = (file?: File) => {
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = () => { if (typeof reader.result === 'string') { setImage(reader.result); setImageName(file.name); } };
+    reader.readAsDataURL(file);
+  };
   const updateOption = (index: number, value: string) => {
     setOptions((prev) => prev.map((option, i) => (i === index ? value : option)));
   };
@@ -81,7 +87,7 @@ export function NewQuestionModal() {
               <div>
                 <h2 className="text-[18px] font-bold">Nova questão</h2>
                 <p className="text-[12px] mt-1" style={{ color: 'var(--ink-muted)' }}>
-                  Preencha o enunciado, as alternativas e o gabarito.
+                  Cadastre uma questão de múltipla escolha ou um flashcard.
                 </p>
               </div>
               <button type="button" onClick={close} className="p-1.5 rounded-lg cursor-pointer" aria-label="Fechar">
@@ -89,6 +95,13 @@ export function NewQuestionModal() {
               </button>
             </div>
 
+            <div className="space-y-2">
+              <span className="text-[12px] font-semibold">Tipo de conteúdo</span>
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => setType("multiple-choice")} className="rounded-xl border px-3 py-2.5 text-[12px] font-semibold" style={{ borderColor: type === "multiple-choice" ? "var(--accent)" : "var(--border)", color: type === "multiple-choice" ? "var(--accent)" : "var(--ink-secondary)" }}>Questão</button>
+                <button type="button" onClick={() => setType("flashcard")} className="rounded-xl border px-3 py-2.5 text-[12px] font-semibold" style={{ borderColor: type === "flashcard" ? "var(--accent)" : "var(--border)", color: type === "flashcard" ? "var(--accent)" : "var(--ink-secondary)" }}>Flashcard</button>
+              </div>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="space-y-1.5 text-[12px] font-semibold">
                 Matéria
@@ -109,14 +122,14 @@ export function NewQuestionModal() {
             </div>
 
             <label className="block space-y-1.5 text-[12px] font-semibold">
-              Enunciado
+              {type === "flashcard" ? "Frente do flashcard" : "Enunciado"}
               <textarea required rows={4} value={statement} onChange={(event) => setStatement(event.target.value)}
-                placeholder="Digite o texto da questão..."
+                placeholder={type === "flashcard" ? "Digite a pergunta ou conceito..." : "Digite o texto da questão..."}
                 className="w-full px-3 py-2.5 rounded-xl border bg-transparent font-normal outline-none resize-y"
                 style={{ borderColor: 'var(--border)' }} />
             </label>
 
-            <div className="space-y-2">
+            {type === "multiple-choice" && <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[12px] font-semibold">Alternativas</span>
                 <span className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>{options.length} de 5</span>
@@ -156,7 +169,7 @@ export function NewQuestionModal() {
               <p className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
                 Clique na letra da alternativa correta. São permitidas de 2 a 5 alternativas.
               </p>
-            </div>
+            </div>}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="space-y-1.5 text-[12px] font-semibold">
@@ -177,20 +190,30 @@ export function NewQuestionModal() {
             </div>
 
             <label className="block space-y-1.5 text-[12px] font-semibold">
-              Explicação / comentário do gabarito
+              {type === "flashcard" ? "Verso / resposta" : "Explicação / comentário do gabarito"}
               <textarea rows={3} value={rationale} onChange={(event) => setRationale(event.target.value)}
-                placeholder="Explique por que a alternativa marcada está correta..."
+                placeholder={type === "flashcard" ? "Digite a resposta ou explicação..." : "Explique por que a alternativa marcada está correta..."}
                 className="w-full px-3 py-2.5 rounded-xl border bg-transparent font-normal outline-none resize-y"
                 style={{ borderColor: 'var(--border)' }} />
             </label>
 
+            <div className="space-y-2">
+              <span className="text-[12px] font-semibold">Imagem (opcional)</span>
+              <label className="flex items-center gap-2 rounded-xl border border-dashed px-3 py-3 text-[12px] cursor-pointer" style={{ borderColor: "var(--border)", color: "var(--ink-secondary)" }}>
+                <ImagePlus className="w-4 h-4" />
+                <span className="min-w-0 flex-1 truncate">{imageName || "Adicionar foto ou imagem"}</span>
+                <input type="file" accept="image/*" className="hidden" onChange={(event) => handleImageChange(event.target.files?.[0])} />
+              </label>
+              {image && <div className="flex items-start gap-3"><img src={image} alt="Pré-visualização da imagem" className="max-h-36 max-w-full rounded-xl border object-contain" style={{ borderColor: "var(--border)" }} /><button type="button" onClick={() => { setImage(""); setImageName(""); }} className="text-[11px] font-semibold">Remover imagem</button></div>}
+            </div>
+
             <div className="flex justify-end gap-2 pt-3 border-t" style={{ borderColor: 'var(--border)' }}>
               <button type="button" onClick={close} className="px-4 py-2 rounded-full border text-[12.5px] cursor-pointer"
                 style={{ borderColor: 'var(--border)' }}>Cancelar</button>
-              <button type="submit" disabled={!subjects.length || !statement.trim() || !topic.trim() || options.some((option) => !option.trim())}
+              <button type="submit" disabled={!subjects.length || !statement.trim() || !topic.trim() || (type === "multiple-choice" && options.some((option) => !option.trim()))}
                 className="px-5 py-2 rounded-full text-[12.5px] font-semibold cursor-pointer disabled:opacity-40"
                 style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}>
-                Salvar questão
+                Salvar {type === "flashcard" ? "flashcard" : "questão"}
               </button>
             </div>
           </motion.form>
