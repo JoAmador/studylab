@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { STORAGE_KEY } from '../data/constants';
+import { saveWorkspace } from '../utils/storage';
 import { INITIAL_SUBJECTS, INITIAL_TASKS, INITIAL_MOCKS, INITIAL_ERRORS } from '../data/initialData';
 import { useUi } from '../hooks/useUi';
 import { useAccount } from '../hooks/useAccount';
@@ -25,35 +26,29 @@ export function useWorkspaceController() {
   const all = { ...uiState, ...accountState, ...subjectsState, ...planningState, ...errorsState, ...mocksState, ...studioState, ...statsState };
   const { theme, screen, isAuthenticated, profileName, profileEmail, profileGoal, fsrsRetention, defaultMockDuration, defaultMockFocus, enableSounds, subjects, questions, tasks, mocks, errors, activeMock, mockResult, sentErrorIds, setIsAuthenticated, setActiveMock, setMockResult, setSentErrorIds, notify, setTheme, setSubjects, setQuestions, setTasks, setMocks, setErrors, setProfileName, setProfileEmail, setProfileGoal, setFsrsRetention, setDefaultMockDuration, setDefaultMockFocus, setEnableSounds } = all;
 
-  // Persistência localStorage
-
+  // Persistência via repositório: a interface não conhece localStorage nem Supabase.
   useEffect(() => {
-    try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({
-          theme,
-          screen,
-          isAuthenticated,
-          profileName,
-          profileEmail,
-          profileGoal,
-          fsrsRetention,
-          defaultMockDuration,
-          defaultMockFocus,
-          enableSounds,
-          subjects,
-          questions,
-          tasks,
-          mocks,
-          errors,
-          activeMock,
-          mockResult,
-          sentErrorIds,
-          reviewHistory: studioState.reviewHistory,
-        })
-      );
-    } catch { /* ignore */ }
+    saveWorkspace({
+      theme,
+      screen,
+      isAuthenticated,
+      profileName,
+      profileEmail,
+      profileGoal,
+      fsrsRetention,
+      defaultMockDuration,
+      defaultMockFocus,
+      enableSounds,
+      subjects,
+      questions,
+      tasks,
+      mocks,
+      errors,
+      activeMock,
+      mockResult,
+      sentErrorIds,
+      reviewHistory: studioState.reviewHistory,
+    });
   }, [
     theme,
     screen,
@@ -73,6 +68,9 @@ export function useWorkspaceController() {
     activeMock,
     mockResult,
     sentErrorIds,
+    studioState.reviewHistory,
+  ]);
+entErrorIds,
     studioState.reviewHistory,
   ]);
   const handleLogout = () => {
