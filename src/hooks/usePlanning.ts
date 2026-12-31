@@ -4,6 +4,7 @@ import { INITIAL_TASKS } from '../data/initialData';
 import type { useSubjects } from './useSubjects';
 import type { useUi } from './useUi';
 import { readSaved } from '../utils/storage';
+import { createId } from '../utils/createId';
 
 export function usePlanning({ getSubjectStyle, notify }: Pick<ReturnType<typeof useSubjects>, 'getSubjectStyle'> & Pick<ReturnType<typeof useUi>, 'notify'>) {
   const [tasks, setTasks] = useState<PlanTask[]>(() => readSaved('tasks', INITIAL_TASKS));
@@ -47,7 +48,7 @@ export function usePlanning({ getSubjectStyle, notify }: Pick<ReturnType<typeof 
     const subj = getSubjectStyle(newTaskSubject);
     setTasks((prev) => [
       {
-        id: `t-${Date.now()}`,
+        id: createId('t'),
         title: newTaskTitle.trim(),
         time: newTaskTime,
         date: newTaskDate,
