@@ -107,6 +107,8 @@ export function MockRunnerScreen() {
                     </div>
                   </div>
 
+                  {/* Área principal: questão à esquerda e navegador à direita */}
+                  <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_260px] gap-5 items-start">
                   {/* Card da Questão (Apenas marcação, sem gabarito) */}
                   <div
                     className="rounded-2xl border p-6 space-y-5"
@@ -168,7 +170,7 @@ export function MockRunnerScreen() {
                                   borderColor: selected ? 'var(--accent)' : 'var(--border-strong)',
                                 }}
                               >
-                                {['A', 'B', 'C', 'D'][idx]}
+                                {String.fromCharCode(65 + idx)}
                               </span>
                               <span className={eliminated ? 'line-through' : ''}>{opt}</span>
                             </button>
@@ -185,7 +187,7 @@ export function MockRunnerScreen() {
                       })}
                     </div>
                     <div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-                      Atalhos: <span className="font-mono-code">A–D</span> marcar · <span className="font-mono-code">← / →</span> navegar · <span className="font-mono-code">F</span> marcar para revisar
+                      Atalhos: <span className="font-mono-code">A–E</span> marcar · <span className="font-mono-code">← / →</span> navegar · <span className="font-mono-code">F</span> marcar para revisar
                     </div>
 
                     {/* Navegação Anterior / Avançar */}
@@ -236,6 +238,7 @@ export function MockRunnerScreen() {
                   </div>
 
                   {/* Navegador Rápido de Questões (Pills 1, 2, 3...) */}
+                  <aside className="lg:sticky lg:top-5">
                   <div
                     className="rounded-2xl border p-4 space-y-2.5"
                     style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
@@ -294,6 +297,8 @@ export function MockRunnerScreen() {
                         );
                       })}
                     </div>
+                  </div>
+                  </aside>
                   </div>
                 </motion.div>
               );
