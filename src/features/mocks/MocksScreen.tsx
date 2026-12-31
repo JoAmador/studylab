@@ -32,6 +32,12 @@ export function MocksScreen() {
   const filteredAverage = filteredDoneMocks.length ? filteredDoneMocks.reduce((sum, mock) => sum + mock.pct, 0) / filteredDoneMocks.length : 0;
   const filteredMinutes = filteredDoneMocks.reduce((sum, mock) => sum + mock.durationMin, 0);
   const filteredBest = Math.max(...filteredDoneMocks.map((mock) => mock.pct), 0);
+  const deltaOf = (mock: typeof mocks[number]) => {
+    const index = filteredDoneMocks.findIndex((item) => item.id === mock.id);
+    return index >= 0 && index < filteredDoneMocks.length - 1
+      ? Number((mock.pct - filteredDoneMocks[index + 1].pct).toFixed(1))
+      : undefined;
+  };
   const chartMocks = [...filteredDoneMocks].slice(0, 5).reverse();
   const chartPoints = chartMocks.map((mock, index) => ({
     ...mock,
@@ -242,8 +248,8 @@ export function MocksScreen() {
                                   <td style={{ borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }} className="px-3 py-3 font-mono-code font-semibold">
                                     {m.status === 'pending' ? '—' : `${m.pct.toFixed(1).replace('.', ',')}%`}
                                   </td>
-                                  <td className="px-3 py-3 font-mono-code text-[12px]" style={{ color: (m.delta || 0) >= 0 ? 'var(--ok-ink)' : 'var(--danger-ink)', borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }}>
-                                    {m.delta !== undefined ? `${m.delta >= 0 ? '+' : ''}${m.delta.toFixed(1).replace('.', ',')}` : '—'}
+                                  <td className="px-3 py-3 font-mono-code text-[12px]" style={{ color: (deltaOf(m) || 0) >= 0 ? 'var(--ok-ink)' : 'var(--danger-ink)', borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }}>
+                                    {deltaOf(m) !== undefined ? `${deltaOf(m)! >= 0 ? '+' : ''}${deltaOf(m)!.toFixed(1).replace('.', ',')}` : '—'}
                                   </td>
                                   <td className="px-5 py-3 text-right font-mono-code" style={{ color: 'var(--ink-secondary)', borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }}>
                                     {formatMinutes(m.durationMin)}
@@ -317,9 +323,9 @@ export function MocksScreen() {
                           {displayMock.pct.toFixed(1).replace('.', ',')}%
                         </span>
                       </div>
-                      {displayMock.delta !== undefined && (
-                        <span className="text-[12px] font-mono-code font-semibold" style={{ color: displayMock.delta >= 0 ? 'var(--ok-ink)' : 'var(--danger-ink)' }}>
-                          {displayMock.delta >= 0 ? '+' : ''}{displayMock.delta.toFixed(1).replace('.', ',')} p.p.
+                      {deltaOf(displayMock) !== undefined && (
+                        <span className="text-[12px] font-mono-code font-semibold" style={{ color: (deltaOf(displayMock) || 0) >= 0 ? 'var(--ok-ink)' : 'var(--danger-ink)' }}>
+                          {(deltaOf(displayMock) || 0) >= 0 ? '+' : ''}{deltaOf(displayMock)!.toFixed(1).replace('.', ',')} p.p.
                         </span>
                       )}
                     </div>
