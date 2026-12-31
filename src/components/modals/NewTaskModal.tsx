@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useWorkspace } from '../../context/workspace';
 
 export function NewTaskModal() {
-  const { isNewTaskOpen, setIsNewTaskOpen, newTaskTitle, setNewTaskTitle, newTaskTime, setNewTaskTime, newTaskSubject, setNewTaskSubject, subjects, addTask } = useWorkspace();
+  const { isNewTaskOpen, setIsNewTaskOpen, newTaskTitle, setNewTaskTitle, newTaskTime, setNewTaskTime, newTaskDate, setNewTaskDate, newTaskSubject, setNewTaskSubject, subjects, addTask } = useWorkspace();
   return (
     <AnimatePresence>
         {isNewTaskOpen && (
@@ -26,12 +26,29 @@ export function NewTaskModal() {
                 style={{ borderColor: 'var(--border)' }}
               />
               <div className="grid grid-cols-2 gap-2.5">
-                <input
-                  value={newTaskTime}
-                  onChange={(e) => setNewTaskTime(e.target.value)}
-                  className="px-3 py-2 rounded-xl border font-mono-code text-[12.5px] bg-transparent"
-                  style={{ borderColor: 'var(--border)' }}
-                />
+                <label className="space-y-1">
+                  <span className="block text-[11px] font-medium" style={{ color: 'var(--ink-muted)' }}>Data</span>
+                  <input
+                    type="date"
+                    value={newTaskDate}
+                    onChange={(e) => setNewTaskDate(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border font-mono-code text-[12.5px] bg-transparent"
+                    style={{ borderColor: 'var(--border)', colorScheme: 'var(--color-scheme, light)' }}
+                  />
+                </label>
+                <label className="space-y-1">
+                  <span className="block text-[11px] font-medium" style={{ color: 'var(--ink-muted)' }}>Horário</span>
+                  <input
+                    type="time"
+                    value={newTaskTime}
+                    onChange={(e) => setNewTaskTime(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border font-mono-code text-[12.5px] bg-transparent"
+                    style={{ borderColor: 'var(--border)' }}
+                  />
+                </label>
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium mb-1" style={{ color: 'var(--ink-muted)' }}>Matéria</label>
                 <select
                   value={newTaskSubject}
                   onChange={(e) => setNewTaskSubject(e.target.value)}
