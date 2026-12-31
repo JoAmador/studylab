@@ -1,7 +1,6 @@
 import { useMemo, useRef, useState, type DragEvent } from 'react';
 import { motion } from 'framer-motion';
 import { FileSpreadsheet, FileJson, FileUp, Download, CheckCircle2, AlertCircle, X } from 'lucide-react';
-import * as XLSX from 'xlsx';
 import { useWorkspace } from '../../context/workspace';
 import { SUBJECT_COLOR_PALETTE } from '../../data/constants';
 import type { Question, Subject } from '../../types';
@@ -191,6 +190,7 @@ export function ImportScreen() {
         if (!Array.isArray(list)) throw new Error('O JSON precisa conter uma lista de questões ou um objeto com a propriedade "questions".');
         rawRows = list.filter((item): item is RawRow => Boolean(item) && typeof item === 'object' && !Array.isArray(item));
       } else {
+        const XLSX = await import('xlsx');
         const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array' });
         const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
         if (!firstSheet) throw new Error('A planilha não contém nenhuma aba.');
