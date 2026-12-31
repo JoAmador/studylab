@@ -267,16 +267,17 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || isCmdOpen) return;
       const k = e.key.toLowerCase();
-      const currentQuestion = activeMock.questions[activeMock.currentIdx];
       const map: Record<string, number> = { a: 0, b: 1, c: 2, d: 3, e: 4, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4 };
-      if (currentQuestion.type !== 'flashcard' && k in map) {
-        setActiveMock((prev) =>
-          prev ? { ...prev, answers: { ...prev.answers, [prev.currentIdx]: map[k] } } : prev
-        );
-      } else if (currentQuestion.type === 'flashcard' && activeMock.revealed?.includes(activeMock.currentIdx) && (k === 'y' || k === 'n')) {
-        setActiveMock((prev) =>
-          prev ? { ...prev, answers: { ...prev.answers, [prev.currentIdx]: k === 'y' ? 1 : 0 } } : prev
-        );
+      if (k in map) {
+        setActiveMock((prev) => {
+          if (!prev || prev.questions[prev.currentIdx].type === 'flashcard') return prev;
+          return { ...prev, answers: { ...prev.answers, [prev.currentIdx]: map[k] } };
+        });
+      } else if (k === 'y' || k === 'n') {
+        setActiveMock((prev) => {
+          if (!prev || prev.questions[prev.currentIdx].type !== 'flashcard' || !prev.revealed?.includes(prev.currentIdx)) return prev;
+          return { ...prev, answers: { ...prev.answers, [prev.currentIdx]: k === 'y' ? 1 : 0 } };
+        });
       } else if (e.key === 'ArrowRight') {
         setActiveMock((prev) =>
           prev ? { ...prev, currentIdx: Math.min(prev.questions.length - 1, prev.currentIdx + 1) } : prev
@@ -306,7 +307,7 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [screen, activeMock, isCmdOpen]);
+  }, [screen, activeMock !== null, isCmdOpen]);
   const sendQuestionToErrors = (q: Question, idx: number, userAns: number | undefined, silent = false) => {
     const key = `${mockResult?.id || 'M'}-${q.id}-${idx}`;
     if (sentErrorIds.includes(key)) return;
