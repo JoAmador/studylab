@@ -4,11 +4,18 @@ import { formatMinutes } from '../../utils/format';
 import { useWorkspace } from '../../context/workspace';
 
 export function BuildMockModal() {
-  const { isBuildMockOpen, setIsBuildMockOpen, buildMockTitle, setBuildMockTitle, buildMockSubjects, subjects, setBuildMockSubjects, setBuildMockTopics, toggleBuildSubject, availableBuildTopics, buildMockTopics, toggleBuildTopic, buildMockCount, setBuildMockCount, buildMockHours, buildMockMinutes, setBuildMockHours, setBuildMockMinutes, setBuildMockFocusMode, buildMockFocusMode, startCustomMock } = useWorkspace();
+  const { isBuildMockOpen, setIsBuildMockOpen, buildMockTitle, setBuildMockTitle, buildMockSubjects, subjects, questions, setBuildMockSubjects, setBuildMockTopics, availableBuildTopics, buildMockTopics, toggleBuildTopic, buildMockCount, setBuildMockCount, buildMockHours, buildMockMinutes, setBuildMockHours, setBuildMockMinutes, setBuildMockFocusMode, buildMockFocusMode, startCustomMock } = useWorkspace();
   const allSubjectsSelected =
     subjects.length > 0 && subjects.every((subject) => buildMockSubjects.includes(subject.name));
   const allTopicsSelected =
     availableBuildTopics.length > 0 && (buildMockTopics.length === 0 || availableBuildTopics.every((item) => buildMockTopics.includes(item.topic)));
+  const availableQuestionCount = questions.filter((question) =>
+    question.type !== 'flashcard' &&
+    buildMockSubjects.includes(question.subject) &&
+    (buildMockTopics.length === 0 || buildMockTopics.includes(question.topic))
+  ).length;
+  const requestedQuestionCount = Math.floor(Number(buildMockCount));
+  const hasInsufficientQuestions = !Number.isFinite(requestedQuestionCount) || requestedQuestionCount < 1 || requestedQuestionCount > availableQuestionCount;
 
   return (
     <AnimatePresence>
@@ -143,12 +150,20 @@ export function BuildMockModal() {
                   <input
                     type="number"
                     min={1}
-                    max={60}
+                    step={1}
                     value={buildMockCount}
-                    onChange={(e) => setBuildMockCount(Number(e.target.value))}
+                    onChange={(e) => setBuildMockCount(e.target.value === '' ? 0 : Number(e.target.value))}
                     className="w-full px-3 py-2 rounded-xl border font-mono-code text-[13px] bg-transparent outline-none"
                     style={{ borderColor: 'var(--border)' }}
                   />
+                  <p className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
+                    {availableQuestionCount} {availableQuestionCount === 1 ? 'questão disponível' : 'questões disponíveis'} para os filtros atuais. Apenas questões de múltipla escolha entram em simulados.
+                  </p>
+                  {hasInsufficientQuestions && (
+                    <p role="alert" className="text-[11.5px] rounded-lg px-3 py-2" style={{ color: 'var(--danger-ink)', backgroundColor: 'var(--danger-bg)' }}>
+                      Você solicitou {Number.isFinite(requestedQuestionCount) && requestedQuestionCount > 0 ? requestedQuestionCount : 'uma quantidade inválida'}, mas há apenas {availableQuestionCount} {availableQuestionCount === 1 ? 'questão disponível' : 'questões disponíveis'}. Reduza a quantidade ou ajuste os filtros.
+                    </p>
+                  )}
                   <div className="flex items-center gap-1.5">
                     {[4, 8, 12, 20].map((n) => (
                       <button
