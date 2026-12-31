@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type DragEvent } from 'react';
 import { motion } from 'framer-motion';
-import { FileSpreadsheet, FileJson, FileUp, Download, CheckCircle2, AlertCircle, X, RefreshCw } from 'lucide-react';
+import { FileSpreadsheet, FileJson, FileUp, Download, CheckCircle2, AlertCircle, X } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { useWorkspace } from '../../context/workspace';
 import { SUBJECT_COLOR_PALETTE } from '../../data/constants';
@@ -74,7 +74,7 @@ function parseQuestion(row: RawRow, rowNumber: number): ImportRow {
   };
 }
 
-function parseFileRows(fileName: string, rows: RawRow[]): ImportRow[] {
+function parseFileRows(rows: RawRow[]): ImportRow[] {
   return rows.map((row, index) => parseQuestion(row, index + 2));
 }
 
@@ -141,7 +141,7 @@ export function ImportScreen() {
         rawRows = XLSX.utils.sheet_to_json<RawRow>(firstSheet, { defval: '', raw: false });
       }
       if (!rawRows.length) throw new Error('Nenhuma linha de questão foi encontrada no arquivo.');
-      setRows(parseFileRows(file.name, rawRows));
+      setRows(parseFileRows(rawRows));
     } catch (error) {
       setFileError(error instanceof Error ? error.message : 'Não foi possível ler o arquivo.');
     } finally {
