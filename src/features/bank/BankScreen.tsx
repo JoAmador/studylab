@@ -125,21 +125,45 @@ export function BankScreen() {
         ) : filteredQuestions.length === 0 ? (
           <div className="rounded-2xl border p-8 text-center" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}><p className="text-[13px] font-semibold">Nenhuma questão encontrada</p><p className="text-[11.5px] mt-1" style={{ color: 'var(--ink-muted)' }}>Altere os filtros ou limpe a busca.</p><button onClick={clearFilters} className="mt-3 text-[11.5px] font-semibold" style={{ color: 'var(--accent)' }}>Limpar filtros</button></div>
         ) : (
-          <div className="space-y-3">
-            {paginatedQuestions.map((q) => (
-              <article key={q.id} className="rounded-2xl border p-4 space-y-2" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono-code text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>{q.id}</span>
-                  <span className="text-[10.5px] font-semibold" style={{ color: 'var(--ink-secondary)' }}>{q.subject || 'Sem matéria'}</span>
-                  <span className="text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>· {q.topic || 'Sem assunto'}</span>
-                  <span className="text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>· {q.type === 'flashcard' ? 'Flashcard' : 'Múltipla escolha'} · {q.difficulty}</span>
-                  <button onClick={() => setQuestionToDelete(q.id)} className="ml-auto p-1.5 rounded-lg cursor-pointer hover:bg-rose-50" style={{ color: 'var(--danger-ink)' }} title="Excluir questão" aria-label={`Excluir questão ${q.id}`}><Trash2 className="w-3.5 h-3.5" /></button>
+          <div className="rounded-2xl border overflow-hidden divide-y" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)', '--tw-divide-opacity': '1' } as React.CSSProperties}>
+            {paginatedQuestions.map((q) => {
+              const subjectStyle = subjects.find((subject) => subject.name === q.subject);
+              return (
+                <div key={q.id} className="px-4 py-3.5 flex items-start gap-3 transition-colors hover:bg-[var(--bg-subtle)]/50">
+                  <span className="w-2 h-2 mt-1.5 rounded-full shrink-0" style={{ backgroundColor: subjectStyle?.color || 'var(--ink-muted)' }} />
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="text-[13px] font-semibold leading-snug">{q.statement}</span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px]" style={{ color: 'var(--ink-muted)' }}>
+                      <span className="font-semibold" style={{ color: 'var(--ink-secondary)' }}>{q.subject || 'Sem matéria'}</span>
+                      <span>·</span>
+                      <span>{q.topic || 'Sem assunto'}</span>
+                      <span>·</span>
+                      <span className="font-mono-code">{q.id}</span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--ink-secondary)' }}>
+                        {q.type === 'flashcard' ? 'Flashcard' : 'Múltipla escolha'}
+                      </span>
+                      {q.difficulty && <span className="rounded-full px-2.5 py-0.5 text-[10px] font-medium" style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--ink-muted)' }}>{q.difficulty}</span>}
+                      {(q.tags || []).map((tag) => (
+                        <span key={tag} className="rounded-full px-2.5 py-0.5 text-[10px] font-medium" style={{ backgroundColor: subjectStyle?.pillBg || 'var(--bg-subtle)', color: subjectStyle?.pillInk || 'var(--ink-secondary)' }}>#{tag}</span>
+                      ))}
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setQuestionToDelete(q.id)}
+                    className="shrink-0 p-2 rounded-lg cursor-pointer transition-colors hover:bg-rose-50"
+                    style={{ color: 'var(--danger-ink)' }}
+                    title="Excluir questão"
+                    aria-label={`Excluir questão ${q.id}`}
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
                 </div>
-                <p className="text-[13.5px] font-medium whitespace-pre-wrap">{q.statement}</p>
-                {(q.tags || []).length > 0 && <div className="flex flex-wrap gap-1.5">{q.tags?.map((tag) => <span key={tag} className="rounded-full px-2.5 py-1 text-[10px] font-medium" style={{ backgroundColor: subjects.find((subject) => subject.name === q.subject)?.pillBg || 'var(--bg-subtle)', color: subjects.find((subject) => subject.name === q.subject)?.pillInk || 'var(--ink-secondary)' }}>#{tag}</span>)}</div>}
-                <p className="text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>Resposta e justificativa ocultas na visualização do banco.</p>
-              </article>
-            ))}
+              );
+            })}
           </div>
         )}
         {filteredQuestions.length > 0 && (
