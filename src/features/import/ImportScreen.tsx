@@ -90,7 +90,7 @@ const CSV_TEMPLATE = [
   'tipo,materia,assunto,frente,verso,enunciado,alternativa_a,alternativa_b,alternativa_c,alternativa_d,gabarito,dificuldade,explicacao,fonte',
   '"flashcard","Nutrição","Bioquímica","Qual é a função da insulina?","Favorece a captação de glicose pelas células.","","","","","","","Fácil","","Exemplo"',
   '"multipla_escolha","Nutrição","Bioquímica","","","Qual é a principal função da insulina?","Aumentar a glicemia","Reduzir a glicemia","Estimular a lipólise","","B","Fácil","A insulina favorece a captação de glicose.","Exemplo"',
-].join('\\n');
+].join('\n');
 
 const JSON_TEMPLATE = JSON.stringify({
   questions: [
