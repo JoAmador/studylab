@@ -58,7 +58,7 @@ export function BuildMockModal() {
                   value={buildMockTitle}
                   onChange={(e) => setBuildMockTitle(e.target.value)}
                   placeholder="Ex.: Simulado personalizado"
-                  className="w-full px-3.5 py-2 rounded-xl border text-[13px] outline-none bg-transparent"
+                  className="w-full h-[42px] px-3.5 rounded-xl border text-[13px] leading-normal outline-none bg-transparent"
                   style={{ borderColor: 'var(--border)' }}
                 />
               </div>
@@ -168,16 +168,16 @@ export function BuildMockModal() {
               </div>
 
               {/* Quantidade de questões + Tempo */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-[12px] font-semibold">Quantidade de questões</label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                <div className="space-y-2 min-w-0">
+                  <label className="block min-h-[18px] text-[12px] font-semibold leading-[18px]">Quantidade de questões</label>
                   <input
                     type="number"
                     min={1}
                     step={1}
                     value={buildMockCount}
                     onChange={(e) => setBuildMockCount(e.target.value === '' ? 0 : Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border font-mono-code text-[13px] bg-transparent outline-none"
+                    className="w-full h-[42px] px-3 rounded-xl border font-mono-code text-[13px] leading-normal bg-transparent outline-none"
                     style={{ borderColor: 'var(--border)' }}
                   />
                   <p className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
@@ -207,9 +207,9 @@ export function BuildMockModal() {
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <label className="text-[12px] font-semibold">Tempo de prova</label>
+                <div className="space-y-2 min-w-0">
+                  <div className="flex min-h-[18px] items-center justify-between gap-2">
+                    <label className="text-[12px] font-semibold leading-[18px]">Tempo de prova</label>
                     <span className="font-mono-code text-[11px]" style={{ color: 'var(--ink-muted)' }}>
                       {formatMinutes((Number(buildMockHours) || 0) * 60 + (Number(buildMockMinutes) || 0))}
                     </span>
