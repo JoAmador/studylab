@@ -114,22 +114,44 @@ export function MockRunnerScreen() {
                     className="rounded-2xl border p-6 space-y-5"
                     style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
                   >
-                    <div className="flex flex-wrap items-center gap-2 text-[12px]">
-                      <span
-                        className="px-2.5 py-0.5 rounded-full font-semibold"
-                        style={{ backgroundColor: subjStyle.pillBg, color: subjStyle.pillInk }}
-                      >
-                        {q.subject}
-                      </span>
-                      <span
-                        className="px-2.5 py-0.5 rounded-full border font-medium"
-                        style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)', color: 'var(--ink-secondary)' }}
-                      >
-                        {q.topic}
-                      </span>
-                      <span className="font-mono-code text-[11px] ml-auto" style={{ color: 'var(--ink-muted)' }}>
-                        {q.id}
-                      </span>
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center gap-2 text-[12px]">
+                        <span
+                          className="px-2.5 py-0.5 rounded-full font-semibold"
+                          style={{ backgroundColor: subjStyle.pillBg, color: subjStyle.pillInk }}
+                        >
+                          {q.subject}
+                        </span>
+                        <span
+                          className="px-2.5 py-0.5 rounded-full border font-medium"
+                          style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)', color: 'var(--ink-secondary)' }}
+                        >
+                          Assunto: {q.topic}
+                        </span>
+                        <span className="font-mono-code text-[11px] ml-auto" style={{ color: 'var(--ink-muted)' }}>
+                          {q.id}
+                        </span>
+                      </div>
+                      {(q.tags ?? []).filter((tag, index, tags) =>
+                        tag.trim() && tag.trim().toLocaleLowerCase() !== q.topic.trim().toLocaleLowerCase() &&
+                        tags.findIndex((item) => item.trim().toLocaleLowerCase() === tag.trim().toLocaleLowerCase()) === index
+                      ).length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-[10.5px] font-medium" style={{ color: 'var(--ink-muted)' }}>Tags</span>
+                          {(q.tags ?? []).filter((tag, index, tags) =>
+                            tag.trim() && tag.trim().toLocaleLowerCase() !== q.topic.trim().toLocaleLowerCase() &&
+                            tags.findIndex((item) => item.trim().toLocaleLowerCase() === tag.trim().toLocaleLowerCase()) === index
+                          ).map((tag) => (
+                            <span
+                              key={tag}
+                              className="px-2 py-0.5 rounded-full border text-[10.5px] font-medium"
+                              style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)', color: 'var(--ink-secondary)' }}
+                            >
+                              #{tag}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
                     <p className="text-[16px] leading-relaxed font-medium">{q.statement}</p>
