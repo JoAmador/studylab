@@ -10,7 +10,8 @@ import { formatDayMonth } from '../utils/date';
 export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notify, screen, isCmdOpen, setErrors }: Pick<ReturnType<typeof useSubjects>, 'subjects' | 'questions'> & Pick<ReturnType<typeof useUi>, 'setSidebarOpen' | 'setScreen' | 'notify' | 'screen' | 'isCmdOpen'> & Pick<ReturnType<typeof useErrors>, 'setErrors'>) {
   const [mocks, setMocks] = useState<MockRun[]>(() => readSaved('mocks', INITIAL_MOCKS));
   const [selectedMockId, setSelectedMockId] = useState<string>('SIM-02');
-  const [mockPhaseFilter, setMockPhaseFilter] = useState<'1ª fase' | '2ª fase'>('1ª fase');
+  const [newMockCategory, setNewMockCategory] = useState<'ENEM' | 'ENARE' | 'Residência' | 'Outro'>('Outro');
+  const [newMockBanca, setNewMockBanca] = useState('');
   // Simulados: modal de registrar resultado manualmente
   const [isNewMockOpen, setIsNewMockOpen] = useState(false);
   const [newMockTitle, setNewMockTitle] = useState('');
@@ -218,9 +219,10 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
     const mockRunRecord: MockRun = {
       id: newId,
       date: dateStr,
+      createdAt: now.toISOString(),
       title: activeMock.title,
       banca: 'Personalizado',
-      phase: '1ª fase',
+      category: 'Personalizado',
       correct,
       total,
       pct,
@@ -361,9 +363,10 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
     const created: MockRun = {
       id: `SIM-${Date.now().toString().slice(-6)}`,
       date: formatDayMonth(new Date()),
+      createdAt: new Date().toISOString(),
       title: newMockTitle.trim() || 'Simulado registrado',
-      banca: 'ENEM',
-      phase: mockPhaseFilter,
+      banca: newMockBanca.trim() || newMockCategory,
+      category: newMockCategory,
       correct: newMockCorrect,
       total: newMockTotal,
       pct,
@@ -396,5 +399,5 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
     }));
   }, [doneMocks]);
 
-  return { mocks, setMocks, selectedMockId, setSelectedMockId, mockPhaseFilter, setMockPhaseFilter, isNewMockOpen, setIsNewMockOpen, newMockTitle, setNewMockTitle, newMockCorrect, setNewMockCorrect, newMockTotal, setNewMockTotal, newMockDuration, setNewMockDuration, isBuildMockOpen, setIsBuildMockOpen, buildMockTitle, setBuildMockTitle, buildMockSubjects, setBuildMockSubjects, buildMockTopics, setBuildMockTopics, buildMockCount, setBuildMockCount, buildMockHours, setBuildMockHours, buildMockMinutes, setBuildMockMinutes, buildMockFocusMode, setBuildMockFocusMode, activeMock, setActiveMock, mockResult, setMockResult, sentErrorIds, setSentErrorIds, availableBuildTopics, selectedMock, doneMocks, avgMockPct, toggleBuildSubject, toggleBuildTopic, startCustomMock, finishCustomMock, sendQuestionToErrors, toggleFlagQuestion, toggleEliminateOption, addMockRun, renameMock, totalMockMinutes, mockTrendPoints };
+  return { mocks, setMocks, selectedMockId, setSelectedMockId, newMockCategory, setNewMockCategory, newMockBanca, setNewMockBanca, isNewMockOpen, setIsNewMockOpen, newMockTitle, setNewMockTitle, newMockCorrect, setNewMockCorrect, newMockTotal, setNewMockTotal, newMockDuration, setNewMockDuration, isBuildMockOpen, setIsBuildMockOpen, buildMockTitle, setBuildMockTitle, buildMockSubjects, setBuildMockSubjects, buildMockTopics, setBuildMockTopics, buildMockCount, setBuildMockCount, buildMockHours, setBuildMockHours, buildMockMinutes, setBuildMockMinutes, buildMockFocusMode, setBuildMockFocusMode, activeMock, setActiveMock, mockResult, setMockResult, sentErrorIds, setSentErrorIds, availableBuildTopics, selectedMock, doneMocks, avgMockPct, toggleBuildSubject, toggleBuildTopic, startCustomMock, finishCustomMock, sendQuestionToErrors, toggleFlagQuestion, toggleEliminateOption, addMockRun, renameMock, totalMockMinutes, mockTrendPoints };
 }
