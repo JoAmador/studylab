@@ -243,21 +243,21 @@ export function MockRunnerScreen() {
                     className="rounded-2xl border p-4 space-y-2.5"
                     style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
                   >
-                    <div className="flex items-center justify-between text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>
-                      <span className="font-semibold" style={{ color: 'var(--ink)' }}>Navegação rápida</span>
-                      <div className="flex items-center gap-3">
-                        <span className="flex items-center gap-1">
-                          <span className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--accent)' }} /> Atual
+                    <div className="space-y-2.5">
+                      <span className="block text-[12px] font-semibold" style={{ color: 'var(--ink)' }}>Navegação rápida</span>
+                      <div className="flex flex-wrap gap-x-3 gap-y-2 text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>
+                        <span className="flex items-center gap-1.5">
+                          <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: 'var(--accent)' }} /> Atual
                         </span>
-                        <span className="flex items-center gap-1">
-                          <span className="w-2 h-2 rounded-full bg-emerald-500" /> Respondida
+                        <span className="flex items-center gap-1.5">
+                          <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" /> Respondida
                         </span>
-                        <span className="flex items-center gap-1">
-                          <span className="w-2 h-2 rounded-full border" style={{ borderColor: 'var(--border-strong)' }} /> Em branco
+                        <span className="flex items-center gap-1.5">
+                          <span className="w-2 h-2 rounded-full border shrink-0" style={{ borderColor: 'var(--border-strong)' }} /> Em branco
                         </span>
                       </div>
                     </div>
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="grid grid-cols-5 justify-items-center gap-2">
                       {activeMock.questions.map((_, idx) => {
                         const isCurrent = idx === activeMock.currentIdx;
                         const isAnswered = activeMock.answers[idx] !== undefined;
