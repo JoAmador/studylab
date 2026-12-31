@@ -107,6 +107,7 @@ export interface ActiveMockSession {
   title: string;
   questions: Question[];
   answers: Record<number, number>;
+  revealed: number[];
   flagged: number[];
   eliminated: Record<number, number[]>;
   paused: boolean;
