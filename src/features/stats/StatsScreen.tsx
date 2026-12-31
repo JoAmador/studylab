@@ -235,7 +235,7 @@ export function StatsScreen() {
                     <table className="w-full text-[12.5px]">
                       <thead
                         className="border-b"
-                        style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)' }}
+                        style={{ borderColor: 'var(--border)' }}
                       >
                         <tr className="text-left text-[11px]" style={{ color: 'var(--ink-muted)' }}>
                           <th className="px-5 py-3 font-semibold whitespace-nowrap">Matéria</th>
