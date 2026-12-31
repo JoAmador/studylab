@@ -226,19 +226,19 @@ export function MocksScreen() {
                                   className="cursor-pointer transition-colors"
                                   style={{ backgroundColor: isSel ? 'var(--bg-hover)' : 'transparent' }}
                                 >
-                                  <td style={{ borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }} className="px-5 py-3 font-mono-code text-[12px]" style={{ color: 'var(--ink-muted)' }}>{m.date}</td>
+                                  <td className="px-5 py-3 font-mono-code text-[12px]" style={{ color: 'var(--ink-muted)', borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }}>{m.date}</td>
                                   <td style={{ borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }} className="px-3 py-3 font-semibold">{m.title}</td>
-                                  <td style={{ borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }} className="px-3 py-3" style={{ color: 'var(--ink-secondary)' }}>{m.banca}</td>
+                                  <td className="px-3 py-3" style={{ color: 'var(--ink-secondary)', borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }}>{m.banca}</td>
                                   <td style={{ borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }} className="px-3 py-3 font-mono-code">
                                     {m.status === 'pending' ? 'Corrigir' : `${m.correct}/${m.total}`}
                                   </td>
                                   <td style={{ borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }} className="px-3 py-3 font-mono-code font-semibold">
                                     {m.status === 'pending' ? '—' : `${m.pct.toFixed(1).replace('.', ',')}%`}
                                   </td>
-                                  <td style={{ borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }} className="px-3 py-3 font-mono-code text-[12px]" style={{ color: (m.delta || 0) >= 0 ? 'var(--ok-ink)' : 'var(--danger-ink)' }}>
+                                  <td className="px-3 py-3 font-mono-code text-[12px]" style={{ color: (m.delta || 0) >= 0 ? 'var(--ok-ink)' : 'var(--danger-ink)', borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }}>
                                     {m.delta !== undefined ? `${m.delta >= 0 ? '+' : ''}${m.delta.toFixed(1).replace('.', ',')}` : '—'}
                                   </td>
-                                  <td style={{ borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }} className="px-5 py-3 text-right font-mono-code" style={{ color: 'var(--ink-secondary)' }}>
+                                  <td className="px-5 py-3 text-right font-mono-code" style={{ color: 'var(--ink-secondary)', borderBottom: index < paginatedMocks.length - 1 ? '1px solid var(--border)' : 'none' }}>
                                     {formatMinutes(m.durationMin)}
                                   </td>
                                 </tr>
