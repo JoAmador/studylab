@@ -31,3 +31,13 @@ export function saveWorkspace(snapshot: WorkspaceSnapshot): void {
       console.error('Não foi possível salvar os dados do Study System.', error);
     });
 }
+
+/** Limpa os dados persistidos sem expor o mecanismo de armazenamento ao workspace. */
+export function clearWorkspace(): void {
+  cachedWorkspace = {};
+  writeQueue = writeQueue
+    .then(() => workspaceRepository.clear())
+    .catch((error: unknown) => {
+      console.error('Não foi possível limpar os dados do Study System.', error);
+    });
+}
