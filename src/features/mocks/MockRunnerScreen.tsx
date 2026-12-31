@@ -23,7 +23,7 @@ export function MockRunnerScreen() {
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
-                  className="max-w-3xl mx-auto space-y-5"
+                  className="max-w-5xl mx-auto space-y-5"
                 >
                   {/* Barra Superior Limpa */}
                   <div
