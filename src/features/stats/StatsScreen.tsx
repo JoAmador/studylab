@@ -233,15 +233,18 @@ export function StatsScreen() {
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-[12.5px]">
-                      <thead>
+                      <thead
+                        className="border-b"
+                        style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)' }}
+                      >
                         <tr className="text-left text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-                          <th className="px-5 py-2.5 font-medium">Matéria</th>
-                          <th className="px-3 py-2.5 font-medium">Assuntos</th>
-                          <th className="px-3 py-2.5 font-medium">Peso</th>
-                          <th className="px-3 py-2.5 font-medium">Acertos (respostas)</th>
-                          <th className="px-3 py-2.5 font-medium">Aproveitamento</th>
-                          <th className="px-3 py-2.5 font-medium">Erros</th>
-                          <th className="px-5 py-2.5 font-medium text-right">Ação</th>
+                          <th className="px-5 py-3 font-semibold whitespace-nowrap">Matéria</th>
+                          <th className="px-3 py-3 font-semibold whitespace-nowrap">Assuntos</th>
+                          <th className="px-3 py-3 font-semibold whitespace-nowrap">Peso</th>
+                          <th className="px-3 py-3 font-semibold whitespace-nowrap">Acertos (respostas)</th>
+                          <th className="px-3 py-3 font-semibold whitespace-nowrap">Aproveitamento</th>
+                          <th className="px-3 py-3 font-semibold whitespace-nowrap">Erros</th>
+                          <th className="px-5 py-3 font-semibold text-right whitespace-nowrap">Ação</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y" style={{ borderColor: 'var(--border)', ['--tw-divide-color' as string]: 'var(--border)' }}>
