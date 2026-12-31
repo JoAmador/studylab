@@ -14,14 +14,12 @@ export function MocksScreen() {
   const historyPageSize = 5;
   const { setScreen, setIsNewMockOpen, setIsBuildMockOpen, selectedMock, mocks, setSelectedMockId, questions, renameMock } = useWorkspace();
   const categoryOf = (mock: typeof mocks[number]) => mock.category || (mock.banca === 'Personalizado' ? 'Personalizado' : ['ENEM', 'ENARE'].includes(mock.banca) ? mock.banca : 'Outro');
+  const now = new Date();
   const dateOf = (mock: typeof mocks[number]) => {
     if (mock.createdAt) return new Date(mock.createdAt);
     const [day, month] = mock.date.split('/').map(Number);
-    const date = new Date(now.getFullYear(), month - 1, day, 23, 59, 59, 999);
-    date.setHours(23, 59, 59, 999);
-    return date;
+    return new Date(now.getFullYear(), month - 1, day, 23, 59, 59, 999);
   };
-  const now = new Date();
   const periodMonths = periodFilter === '30d' ? 1 : periodFilter === '3m' ? 3 : periodFilter === '6m' ? 6 : periodFilter === '12m' ? 12 : null;
   const periodStart = periodFilter === '30d' ? new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000) : periodMonths ? new Date(now.getFullYear(), now.getMonth() - periodMonths, now.getDate()) : null;
   const filteredMocks = mocks.filter((mock) => {
@@ -297,7 +295,7 @@ export function MocksScreen() {
                         <div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>Resultado do simulado</div>
                         <h3 className="text-[18px] font-bold mt-0.5">{displayMock.title}</h3>
                         <div className="text-[11.5px] mt-0.5" style={{ color: 'var(--ink-muted)' }}>
-                          {categoryOf(selectedMock)} · {displayMock.banca} · {displayMock.date}
+                          {categoryOf(displayMock)} · {displayMock.banca} · {displayMock.date}
                         </div>
                       </div>
                       <button
