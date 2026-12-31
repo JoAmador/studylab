@@ -14,7 +14,7 @@ export function NewMockModal() {
             <form
               onClick={(e) => e.stopPropagation()}
               onSubmit={(e) => { e.preventDefault(); addMockRun(); }}
-              className="w-full max-w-sm rounded-2xl border p-5 space-y-3"
+              className="modal-surface w-full max-w-sm rounded-2xl border p-5 space-y-3"
               style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
             >
               <h3 className="text-[16px] font-bold">Registrar resultado</h3>
