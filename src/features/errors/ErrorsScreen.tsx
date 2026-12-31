@@ -354,7 +354,8 @@ export function ErrorsScreen() {
                         </button>
                       </div>
 
-                      <div className="space-y-2">
+                      <section className="space-y-2">
+                        <div className="text-[10px] font-bold tracking-wider uppercase" style={{ color: 'var(--ink-muted)' }}>O que preciso aprender</div>
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className="text-[19px] font-bold tracking-tight leading-snug">{activeSelectedError.title}</h3>
                           <span className="px-2 py-0.5 rounded-full text-[10px] font-medium" style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--ink-muted)' }}>
@@ -364,7 +365,7 @@ export function ErrorsScreen() {
                         <p className="text-[13px] leading-relaxed whitespace-pre-wrap" style={{ color: 'var(--ink-secondary)' }}>
                           {activeSelectedError.note}
                         </p>
-                      </div>
+                      </section>
 
                       <section className="border-t pt-4 space-y-3" style={{ borderColor: 'var(--border)' }}>
                         <div className="text-[10px] font-bold tracking-wider uppercase" style={{ color: 'var(--ink-muted)' }}>
@@ -382,7 +383,7 @@ export function ErrorsScreen() {
                           </div>
                         </div>
                         <div className="rounded-xl px-3.5 py-3 space-y-1.5" style={{ backgroundColor: 'var(--bg-subtle)' }}>
-                          <div className="text-[10px] font-bold tracking-wider uppercase" style={{ color: 'var(--ink-muted)' }}>O que preciso corrigir</div>
+                          <div className="text-[10px] font-bold tracking-wider uppercase" style={{ color: 'var(--ink-muted)' }}>Onde errei</div>
                           <p className="text-[12.5px] leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
                             {activeSelectedError.whereIMissed}
                           </p>
