@@ -26,7 +26,7 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
     subjects.filter((subject) => !subject.archivedAt).map((subject) => subject.name)
   );
   const [buildMockTopics, setBuildMockTopics] = useState<string[]>([]);
-  const [buildMockCount, setBuildMockCount] = useState(8);
+  const [buildMockCount, setBuildMockCount] = useState('');
   const [buildMockQuestionType, setBuildMockQuestionType] = useState<'mixed' | 'multiple-choice' | 'flashcard'>('mixed');
   const [buildMockHours, setBuildMockHours] = useState(0);
   const [buildMockMinutes, setBuildMockMinutes] = useState(40);
