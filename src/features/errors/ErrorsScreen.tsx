@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Search, Plus, ChevronRight } from 'lucide-react';
+import { Search, Plus, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useWorkspace } from '../../context/workspace';
 
 export function ErrorsScreen() {
@@ -199,13 +199,26 @@ export function ErrorsScreen() {
                           <span className="text-[11px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>
                             Página {currentAnnotationPage} de {annotationPageCount}
                           </span>
-                          <button
-                            onClick={() => setAnnotationPage((page) => page < annotationPageCount ? page + 1 : 1)}
-                            className="inline-flex items-center justify-center gap-1 text-[11.5px] font-semibold cursor-pointer transition-colors hover:underline"
-                            style={{ color: 'var(--ink-secondary)' }}
-                          >
-                            {currentAnnotationPage < annotationPageCount ? <>Próxima <ChevronRight className="w-3.5 h-3.5" /></> : <>Voltar <ChevronRight className="w-3.5 h-3.5 rotate-180" /></>}
-                          </button>
+                          <div className="flex items-center gap-3">
+                            {currentAnnotationPage > 1 && (
+                              <button
+                                onClick={() => setAnnotationPage((page) => Math.max(1, page - 1))}
+                                className="inline-flex items-center gap-1 text-[11.5px] font-semibold cursor-pointer transition-colors hover:underline"
+                                style={{ color: 'var(--ink-secondary)' }}
+                              >
+                                <ChevronLeft className="w-3.5 h-3.5" /> Anterior
+                              </button>
+                            )}
+                            {currentAnnotationPage < annotationPageCount && (
+                              <button
+                                onClick={() => setAnnotationPage((page) => Math.min(annotationPageCount, page + 1))}
+                                className="inline-flex items-center gap-1 text-[11.5px] font-semibold cursor-pointer transition-colors hover:underline"
+                                style={{ color: 'var(--ink-secondary)' }}
+                              >
+                                Próxima <ChevronRight className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
                         </div>
                       )}
                     </div>
