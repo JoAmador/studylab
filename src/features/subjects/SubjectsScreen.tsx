@@ -50,7 +50,6 @@ export function SubjectsScreen() {
     setActiveMock((previous) => previous ? { ...previous, questions: previous.questions.filter((question) => question.subject !== name) } : null);
     setMockResult((previous) => previous ? { ...previous, questions: previous.questions.filter((question) => question.subject !== name), bySubject: previous.bySubject.filter((item) => item.subject !== name) } : null);
     setDeletingSubjectId(null);
-    notify('Matéria e dados associados removidos.');
   };
   return (
     <>
