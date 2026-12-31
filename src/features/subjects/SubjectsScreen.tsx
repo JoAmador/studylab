@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Plus, X, Pencil, Trash2 } from 'lucide-react';
+import { Plus, X, Pencil, Trash2, Check } from 'lucide-react';
+import { SUBJECT_COLOR_PALETTE } from '../../data/constants';
 import { ActionModal } from '../../components/modals/ActionModal';
 import { useWorkspace } from '../../context/workspace';
 
@@ -10,6 +11,7 @@ export function SubjectsScreen() {
   const [deletingSubjectId, setDeletingSubjectId] = useState<string | null>(null);
   const [pendingTopic, setPendingTopic] = useState<{ subjectId: string; subjectName: string; topic: string } | null>(null);
   const [draftName, setDraftName] = useState('');
+  const [draftColor, setDraftColor] = useState(SUBJECT_COLOR_PALETTE[0].id);
   const editingSubject = subjects.find((subject) => subject.id === editingSubjectId) || null;
   const deletingSubject = subjects.find((subject) => subject.id === deletingSubjectId) || null;
 
@@ -21,7 +23,8 @@ export function SubjectsScreen() {
     if (subjects.some((subject) => subject.name.toLowerCase() === nextName.toLowerCase() && subject.id !== editingSubject.id)) {
       notify('Já existe uma matéria com esse nome.'); return;
     }
-    setSubjects((previous) => previous.map((subject) => subject.id === editingSubject.id ? { ...subject, name: nextName } : subject));
+    const selectedColor = SUBJECT_COLOR_PALETTE.find((color) => color.id === draftColor) || SUBJECT_COLOR_PALETTE[0];
+    setSubjects((previous) => previous.map((subject) => subject.id === editingSubject.id ? { ...subject, name: nextName, color: selectedColor.color, pillBg: selectedColor.pillBg, pillInk: selectedColor.pillInk } : subject));
     setQuestions((previous) => previous.map((question) => question.subject === oldName ? { ...question, subject: nextName } : question));
     setTasks((previous) => previous.map((task) => task.subject === oldName ? { ...task, subject: nextName } : task));
     setErrors((previous) => previous.map((item) => item.subject === oldName ? { ...item, subject: nextName } : item));
@@ -29,7 +32,7 @@ export function SubjectsScreen() {
     setActiveMock((previous) => previous ? { ...previous, questions: previous.questions.map((question) => question.subject === oldName ? { ...question, subject: nextName } : question) } : null);
     setMockResult((previous) => previous ? { ...previous, questions: previous.questions.map((question) => question.subject === oldName ? { ...question, subject: nextName } : question), bySubject: previous.bySubject.map((item) => item.subject === oldName ? { ...item, subject: nextName } : item) } : null);
     setEditingSubjectId(null);
-    notify('Nome da matéria atualizado.');
+    notify('Matéria atualizada.');
   };
 
   const confirmRemoveTopic = () => {
@@ -90,7 +93,7 @@ export function SubjectsScreen() {
                             <h3 className="text-[15px] font-bold">{s.name}</h3>
                           </div>
                           <div className="flex items-center gap-1.5">
-                            <button onClick={() => { setEditingSubjectId(s.id); setDraftName(s.name); }} className="p-1 rounded-lg cursor-pointer" title="Editar nome"><Pencil className="w-3.5 h-3.5" /></button>
+                            <button onClick={() => { setEditingSubjectId(s.id); setDraftName(s.name); setDraftColor(SUBJECT_COLOR_PALETTE.find((color) => color.color.toLowerCase() === s.color.toLowerCase())?.id || SUBJECT_COLOR_PALETTE[0].id); }} className="p-1 rounded-lg cursor-pointer" title="Editar nome"><Pencil className="w-3.5 h-3.5" /></button>
                             <span className="text-[11px] font-mono-code" style={{ color: 'var(--ink-muted)' }}>Peso {s.weight}%</span>
                           </div>
                         </div>
@@ -159,11 +162,35 @@ export function SubjectsScreen() {
                   ))}
                 </div>
               </motion.div>
-      <ActionModal open={editingSubject !== null} title="Editar matéria" description="Altere o nome da matéria. As questões, tarefas e registros associados serão atualizados junto com ela." confirmLabel="Salvar alterações" onClose={() => setEditingSubjectId(null)} onConfirm={saveName}>
-        <label className="block space-y-1.5 text-[12px] font-semibold">
-          Nome da matéria
-          <input autoFocus value={draftName} onChange={(event) => setDraftName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') saveName(); }} className="w-full rounded-xl border px-3 py-2.5 text-[13px] font-normal outline-none bg-transparent" style={{ borderColor: 'var(--border)' }} placeholder="Ex.: Nutrição Clínica" />
-        </label>
+      <ActionModal open={editingSubject !== null} title="Editar matéria" description="Altere o nome e a cor da matéria. A nova cor também será usada nas identificações visuais associadas." confirmLabel="Salvar alterações" onClose={() => setEditingSubjectId(null)} onConfirm={saveName}>
+        <div className="space-y-3">
+          <label className="block space-y-1.5 text-[12px] font-semibold">
+            Nome da matéria
+            <input autoFocus value={draftName} onChange={(event) => setDraftName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') saveName(); }} className="w-full rounded-xl border px-3 py-2.5 text-[13px] font-normal outline-none bg-transparent" style={{ borderColor: 'var(--border)' }} placeholder="Ex.: Nutrição Clínica" />
+          </label>
+          <div className="space-y-2">
+            <label className="block text-[12px] font-semibold">Cor da matéria</label>
+            <div className="flex flex-wrap gap-2.5">
+              {SUBJECT_COLOR_PALETTE.map((color) => {
+                const selected = draftColor === color.id;
+                return (
+                  <button
+                    key={color.id}
+                    type="button"
+                    onClick={() => setDraftColor(color.id)}
+                    title={color.label}
+                    aria-label={`Selecionar cor ${color.label}`}
+                    aria-pressed={selected}
+                    className="w-8 h-8 rounded-full border-2 flex items-center justify-center cursor-pointer transition-transform"
+                    style={{ backgroundColor: color.color, borderColor: selected ? 'var(--ink)' : 'transparent', transform: selected ? 'scale(1.1)' : 'scale(1)' }}
+                  >
+                    {selected && <Check className="w-4 h-4 text-white" strokeWidth={3} />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
       </ActionModal>
       <ActionModal open={pendingTopic !== null} title="Remover assunto?" description={pendingTopic ? `O assunto "${pendingTopic.topic}" será removido da matéria "${pendingTopic.subjectName}". As questões já cadastradas com esse assunto serão mantidas no banco.` : ''} confirmLabel="Remover assunto" danger onClose={() => setPendingTopic(null)} onConfirm={confirmRemoveTopic} />
       <ActionModal open={deletingSubject !== null} title="Excluir matéria?" description={deletingSubject ? `A matéria "${deletingSubject.name}" e suas questões, tarefas e erros associados serão removidos. Os registros gerais dos simulados serão mantidos, mas a distribuição por essa matéria será retirada.` : ''} confirmLabel="Excluir matéria" danger onClose={() => setDeletingSubjectId(null)} onConfirm={confirmRemoveSubject} />
