@@ -6,7 +6,7 @@ import { useWorkspace } from '../../context/workspace';
 export function ErrorsScreen() {
   const [annotationPage, setAnnotationPage] = useState(1);
   const [annotationReviewFilter, setAnnotationReviewFilter] = useState<'Todas' | 'Revisadas' | 'Pendentes'>('Todas');
-  const [relatedErrorsExpanded, setRelatedErrorsExpanded] = useState(false);
+  const [relatedErrorsExpanded, setRelatedErrorsExpanded] = useState(false);\n  const [subjectsExpanded, setSubjectsExpanded] = useState(true);
   const annotationsPerPage = 10;
   const { setScreen, errorSearch, setErrorSearch, setIsNewErrorOpen, errors, setErrorTab, errorTab, setErrorSubjectFilter, errorSubjectFilter, subjects, filteredErrors, getSubjectStyle, selectedError, setSelectedErrorId, otherErrorsSameSubject, setErrors, notify } = useWorkspace();
   const reviewedErrorsCount = errors.filter((error) => error.reviewed).length;
@@ -157,9 +157,11 @@ export function ErrorsScreen() {
                     </div>
 
                     <div className="pt-3 border-t space-y-1.5" style={{ borderColor: 'var(--border)' }}>
-                      <div className="px-2 text-[10.5px] font-semibold uppercase tracking-wider mb-1" style={{ color: 'var(--ink-muted)' }}>
-                        Matérias
-                      </div>
+                      <button type="button" onClick={() => setSubjectsExpanded((expanded) => !expanded)} aria-expanded={subjectsExpanded} className="w-full px-2 flex items-center justify-between text-[10.5px] font-semibold uppercase tracking-wider cursor-pointer" style={{ color: 'var(--ink-muted)' }}>
+                        <span>Matérias</span>
+                        <ChevronDown className={subjectsExpanded ? 'w-3.5 h-3.5 rotate-180 transition-transform' : 'w-3.5 h-3.5 transition-transform'} />
+                      </button>
+                      {subjectsExpanded && (<>
                       <button
                         onClick={() => setErrorSubjectFilter('Todas')}
                         className="w-full px-2.5 py-1.5 rounded-lg text-[12.5px] text-left cursor-pointer"
@@ -189,6 +191,7 @@ export function ErrorsScreen() {
                           </span>
                         </button>
                       ))}
+                      </>)}
                     </div>
                   </div>
 
