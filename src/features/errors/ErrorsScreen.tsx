@@ -6,7 +6,7 @@ export function ErrorsScreen() {
   const { setScreen, errorSearch, setErrorSearch, setIsNewErrorOpen, errors, setErrorTab, errorTab, setErrorSubjectFilter, errorSubjectFilter, subjects, filteredErrors, getSubjectStyle, selectedError, setSelectedErrorId, otherErrorsSameSubject, setErrors, notify } = useWorkspace();
   if (!selectedError) {
     return (
-      <motion.div className="max-w-5xl mx-auto rounded-2xl border p-10 text-center space-y-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+      <motion.div className="max-w-6xl mx-auto rounded-2xl border p-10 text-center space-y-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
         <h1 className="text-[22px] font-bold">Seu caderno de erros está vazio</h1>
         <p className="text-[13px]" style={{ color: 'var(--ink-muted)' }}>Os erros serão organizados aqui quando você responder questões ou registrar um erro.</p>
         <button onClick={() => setScreen('bank')} className="px-4 py-2 rounded-full text-[12.5px] font-semibold cursor-pointer" style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}>Ir para o banco de questões</button>
