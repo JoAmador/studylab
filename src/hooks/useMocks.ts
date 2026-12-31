@@ -70,11 +70,20 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
   const toggleBuildSubject = (name: string) => {
     setBuildMockSubjects((prev) => {
       const next = prev.includes(name) ? prev.filter((x) => x !== name) : [...prev, name];
-      // Remove assuntos que não pertencem mais às matérias selecionadas
-      const validTopics = subjects
-        .filter((s) => next.includes(s.name))
-        .flatMap((s) => s.topics);
-      setBuildMockTopics((tPrev) => tPrev.filter((t) => validTopics.includes(t)));
+      const validTopics = [...new Set(
+        subjects.filter((subject) => next.includes(subject.name)).flatMap((subject) => subject.topics)
+      )];
+      setBuildMockTopics((currentTopics) => {
+        // Uma lista vazia representa "todos os assuntos". Nesse caso, mantém esse comportamento
+        // e inclui também os assuntos da matéria que acabou de ser selecionada.
+        const wasAllSelected = currentTopics.length === 0 || currentTopics.every((topic) => {
+          const previousValidTopics = subjects
+            .filter((subject) => prev.includes(subject.name))
+            .flatMap((subject) => subject.topics);
+          return previousValidTopics.includes(topic);
+        });
+        return wasAllSelected ? validTopics : currentTopics.filter((topic) => validTopics.includes(topic));
+      });
       return next;
     });
   };
