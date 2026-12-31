@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Search, Plus, ChevronLeft, ChevronRight, ChevronDown, CheckCircle2 } from 'lucide-react';
 import { useWorkspace } from '../../context/workspace';
@@ -27,6 +27,18 @@ export function ErrorsScreen() {
   useEffect(() => { setRelatedErrorsExpanded(false); }, [activeSelectedError?.id]);
   const relatedErrors = [...otherErrorsSameSubject].sort((a, b) => Number(a.reviewed) - Number(b.reviewed));
   const visibleRelatedErrors = relatedErrorsExpanded ? relatedErrors : relatedErrors.slice(0, 3);
+  const topicErrorSummary = useMemo(() => {
+    const groups = new Map<string, { subject: string; topic: string; count: number; pending: number }>();
+    errors.forEach((error) => {
+      const topic = error.topic || 'Geral';
+      const key = error.subject + '::' + topic;
+      const current = groups.get(key) ?? { subject: error.subject, topic, count: 0, pending: 0 };
+      current.count += 1;
+      if (!error.reviewed) current.pending += 1;
+      groups.set(key, current);
+    });
+    return [...groups.values()].sort((a, b) => b.count - a.count || a.topic.localeCompare(b.topic)).slice(0, 3);
+  }, [errors]);
   const openAllErrorsFromSubject = () => {
     setErrorTab('Todas');
     setErrorSubjectFilter(activeSelectedError?.subject ?? 'Todas');
@@ -183,7 +195,7 @@ export function ErrorsScreen() {
                   <div className="xl:col-span-5 space-y-3">
                     <div className="grid grid-cols-3 gap-2">
                       <div className="rounded-2xl border p-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
-                        <div className="text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>Total de erros</div>
+                        <div className="text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>Erros registrados</div>
                         <div className="text-[21px] font-bold font-mono-code tabular-nums mt-1">{errors.length}</div>
                       </div>
                       <div className="rounded-2xl border p-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
@@ -191,17 +203,45 @@ export function ErrorsScreen() {
                         <div className="text-[21px] font-bold font-mono-code tabular-nums mt-1" style={{ color: 'var(--ok-ink)' }}>{reviewedErrorsCount}</div>
                       </div>
                       <div className="rounded-2xl border p-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
-                        <div className="text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>Pendentes</div>
+                        <div className="text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>Não revisados</div>
                         <div className="text-[21px] font-bold font-mono-code tabular-nums mt-1" style={{ color: pendingErrorsCount > 0 ? 'var(--danger-ink)' : 'var(--ink)' }}>{pendingErrorsCount}</div>
                       </div>
                     </div>
+
+                    {topicErrorSummary.length > 0 && (
+                      <section className="rounded-xl border p-3.5 space-y-2.5" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+                        <div className="flex items-center justify-between gap-2">
+                          <div>
+                            <h2 className="text-[12px] font-bold">Assuntos com mais erros</h2>
+                            <p className="text-[10.5px] mt-0.5" style={{ color: 'var(--ink-muted)' }}>Concentração dos registros por assunto</p>
+                          </div>
+                          <span className="text-[10px]" style={{ color: 'var(--ink-muted)' }}>Top 3</span>
+                        </div>
+                        <div className="space-y-1">
+                          {topicErrorSummary.map((item) => (
+                            <button
+                              key={item.subject + '::' + item.topic}
+                              type="button"
+                              onClick={() => { setErrorSubjectFilter(item.subject); setErrorSearch(item.topic); setErrorTab('Todas'); }}
+                              className="w-full flex items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-[var(--bg-subtle)]"
+                            >
+                              <span className="min-w-0 flex-1">
+                                <span className="block text-[11.5px] font-semibold truncate">{item.topic}</span>
+                                <span className="block text-[10px] truncate" style={{ color: 'var(--ink-muted)' }}>{item.subject} · {item.pending} pendentes</span>
+                              </span>
+                              <span className="text-[12px] font-semibold tabular-nums" style={{ color: 'var(--ink-secondary)' }}>{item.count}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </section>
+                    )}
 
                     <div
                       className="rounded-xl border overflow-hidden"
                       style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
                     >
                       <div className="px-4 py-3.5 border-b flex items-center justify-between gap-3 text-[12.5px] font-bold" style={{ borderColor: 'var(--border)' }}>
-                        <span>Anotações ({annotationFilteredErrors.length})</span>
+                        <span>Questões registradas ({annotationFilteredErrors.length})</span>
                         <select
                           aria-label="Filtrar anotações por revisão"
                           value={annotationReviewFilter}
