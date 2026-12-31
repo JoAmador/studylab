@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ImagePlus, Plus, Trash2, X } from 'lucide-react';
 import { useWorkspace } from '../../context/workspace';
@@ -7,7 +7,7 @@ import type { Question } from '../../types';
 const EMPTY_OPTIONS = ['', ''];
 
 export function NewQuestionModal() {
-  const { isNewQuestionOpen, setIsNewQuestionOpen, subjects, addQuestion } = useWorkspace();
+  const { isNewQuestionOpen, setIsNewQuestionOpen, addQuestion } = useWorkspace();
   const [subject, setSubject] = useState('');
   const [topic, setTopic] = useState('');
   const [statement, setStatement] = useState('');
@@ -19,12 +19,6 @@ export function NewQuestionModal() {
   const [type, setType] = useState<Question['type']>('multiple-choice');
   const [image, setImage] = useState('');
   const [imageName, setImageName] = useState('');
-
-  useEffect(() => {
-    if (isNewQuestionOpen && !subjects.some((item) => item.name === subject) && subjects.length > 0) {
-      setSubject(subjects[0].name);
-    }
-  }, [isNewQuestionOpen, subjects, subject]);
 
   const resetForm = () => {
     setTopic('');
@@ -105,12 +99,10 @@ export function NewQuestionModal() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="space-y-1.5 text-[12px] font-semibold">
                 Matéria
-                <select required value={subject} onChange={(event) => setSubject(event.target.value)}
+                <input required value={subject} onChange={(event) => setSubject(event.target.value)}
+                  placeholder="Ex.: Nutrição Clínica"
                   className="w-full px-3 py-2 rounded-xl border bg-transparent font-normal outline-none"
-                  style={{ borderColor: 'var(--border)' }}>
-                  <option value="">Selecione uma matéria</option>
-                  {subjects.map((item) => <option key={item.id} value={item.name}>{item.name}</option>)}
-                </select>
+                  style={{ borderColor: 'var(--border)' }} />
               </label>
               <label className="space-y-1.5 text-[12px] font-semibold">
                 Assunto
@@ -210,7 +202,7 @@ export function NewQuestionModal() {
             <div className="flex justify-end gap-2 pt-3 border-t" style={{ borderColor: 'var(--border)' }}>
               <button type="button" onClick={close} className="px-4 py-2 rounded-full border text-[12.5px] cursor-pointer"
                 style={{ borderColor: 'var(--border)' }}>Cancelar</button>
-              <button type="submit" disabled={!subjects.length || !statement.trim() || !topic.trim() || (type === "multiple-choice" && options.some((option) => !option.trim()))}
+              <button type="submit" disabled={!subject.trim() || !statement.trim() || !topic.trim() || (type === "multiple-choice" && options.some((option) => !option.trim()))}
                 className="px-5 py-2 rounded-full text-[12.5px] font-semibold cursor-pointer disabled:opacity-40"
                 style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}>
                 Salvar {type === "flashcard" ? "flashcard" : "questão"}
