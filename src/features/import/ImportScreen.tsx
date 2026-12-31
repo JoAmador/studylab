@@ -48,7 +48,7 @@ function parseQuestion(row: RawRow, rowNumber: number): ImportRow {
     (Boolean(getValue(row, ['front', 'frente'])) && Boolean(getValue(row, ['back', 'verso'])));
   const statement = front;
   const options = readOptions(row);
-  const rawCorrect = getValue(row, ['correct', 'gabarito', 'respostacorreta']);
+  const rawCorrect = getValue(row, ['correct', 'answer', 'gabarito', 'respostacorreta']);
   const correctText = asText(rawCorrect).toUpperCase();
   let correct = -1;
   if (/^[A-E]$/.test(correctText)) correct = correctText.charCodeAt(0) - 65;
