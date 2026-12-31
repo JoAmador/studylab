@@ -4,11 +4,13 @@ import { CALENDAR_CELLS, INITIAL_PENDING } from '../../data/initialData';
 import { useWorkspace } from '../../context/workspace';
 
 export function PlanningScreen() {
-  const { setPlanGranularity, planGranularity, setPlanView, planView, setIsNewTaskOpen, setSelectedCalDay, selectedCalDay, completedTasks, tasks, completionPct, activeTasks, getSubjectStyle, setNewTaskDate, toggleTask, toggleSubtask, setShowCompletedTasks, showCompletedTasks } = useWorkspace();
+  const { setPlanGranularity, planGranularity, setPlanView, planView, setIsNewTaskOpen, setSelectedCalDay, selectedCalDay, completedTasks, completionPct, activeTasks, getSubjectStyle, setNewTaskDate, toggleTask, toggleSubtask, setShowCompletedTasks, showCompletedTasks } = useWorkspace();
   const now = new Date();
   const selectedDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(selectedCalDay).padStart(2, '0')}`;
   const visibleActiveTasks = activeTasks.filter((task) => !task.date || task.date === selectedDate);
   const visibleCompletedTasks = completedTasks.filter((task) => !task.date || task.date === selectedDate);
+  const visibleTaskCount = visibleActiveTasks.length + visibleCompletedTasks.length;
+  const visibleCompletionPct = Math.round((visibleCompletedTasks.length / Math.max(1, visibleTaskCount)) * 100);
   return (
     <motion.div
                 key="planning"
@@ -179,7 +181,7 @@ export function PlanningScreen() {
                       </div>
                       <div className="flex items-center gap-2.5 text-[12px]">
                         <div className="w-24 h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--bg-subtle)' }}>
-                          <div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: `${completionPct}%` }} />
+                          <div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: `${visibleCompletionPct}%` }} />
                         </div>
                         <span className="font-mono-code font-semibold tabular-nums">{completionPct}%</span>
                       </div>
