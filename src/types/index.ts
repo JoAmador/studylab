@@ -39,6 +39,7 @@ export interface PlanTask {
   title: string;
   description?: string;
   time: string;
+  date?: string;
   subject: string;
   topic: string;
   done: boolean;
