@@ -301,9 +301,13 @@ export function ImportScreen() {
             <div className="rounded-xl p-3" style={{ backgroundColor: 'var(--bg-subtle)' }}><p className="text-[11px]" style={{ color: 'var(--danger-ink)' }}>Duplicadas</p><p className="text-[22px] font-bold">{duplicateRows}</p></div>
             <div className="rounded-xl p-3" style={{ backgroundColor: 'var(--bg-subtle)' }}><p className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>Com erros</p><p className="text-[22px] font-bold">{invalidRows}</p></div>
           </div>
-          <div className="space-y-2 max-h-[420px] overflow-y-auto">
-            {rows.map((row) => (
-              <article key={row.rowNumber} className="rounded-xl border p-3 flex gap-3" style={{ borderColor: 'var(--border)' }}>
+          <div className="rounded-xl border overflow-hidden" style={{ borderColor: 'var(--border)' }}>
+            <div className="border-b px-4 py-3 text-[10.5px] font-semibold uppercase tracking-wide" style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)', color: 'var(--ink-muted)' }}>
+              Prévia das questões · {rows.length} linhas
+            </div>
+            <div className="max-h-[420px] overflow-y-auto">
+            {rows.map((row, index) => (
+              <article key={row.rowNumber} className="px-4 py-3 flex gap-3" style={{ borderBottom: index < rows.length - 1 ? '1px solid var(--border)' : 'none' }}>
                 <div className="pt-0.5">{row.question ? <CheckCircle2 className="w-4 h-4 text-emerald-600" /> : <AlertCircle className="w-4 h-4 text-rose-500" />}</div>
                 <div className="min-w-0 flex-1 space-y-1">
                   <p className="text-[11px] font-semibold" style={{ color: 'var(--ink-muted)' }}>Linha {row.rowNumber}{row.question ? ` · ${row.question.subject} / ${row.question.topic}` : ''}</p>
@@ -312,6 +316,7 @@ export function ImportScreen() {
                 </div>
               </article>
             ))}
+            </div>
           </div>
           {(invalidRows > 0 || duplicateRows > 0) && <p className="text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>Linhas com erros e questões duplicadas não serão importadas. As duplicatas são identificadas pelo enunciado normalizado; em flashcards, a frente e o verso também são comparados.</p>}
           <div className="flex flex-wrap justify-end gap-2 border-t pt-4" style={{ borderColor: 'var(--border)' }}>
