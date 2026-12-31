@@ -7,6 +7,36 @@ import { SUBJECT_COLOR_PALETTE } from '../../data/constants';
 import type { Question, Subject } from '../../types';
 
 type ImportRow = { rowNumber: number; question: Omit<Question, 'id'> | null; errors: string[] };
+
+const normalizeQuestionText = (value: string) => value
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .toLocaleLowerCase('pt-BR')
+  .replace(/[^a-z0-9]+/g, ' ')
+  .trim()
+  .replace(/\s+/g, ' ');
+
+function getDuplicateKey(question: Pick<Question, 'type' | 'statement' | 'rationale'>) {
+  const type = question.type || 'multiple-choice';
+  const statement = normalizeQuestionText(question.statement);
+  if (!statement) return '';
+  return type === 'flashcard'
+    ? `${type}|${statement}|${normalizeQuestionText(question.rationale)}`
+    : `${type}|${statement}`;
+}
+
+function markDuplicateRows(rows: ImportRow[], existingQuestions: Question[]): ImportRow[] {
+  const knownKeys = new Set(existingQuestions.map(getDuplicateKey).filter(Boolean));
+  return rows.map((row) => {
+    if (!row.question) return row;
+    const key = getDuplicateKey(row.question as Question);
+    if (!key || !knownKeys.has(key)) {
+      if (key) knownKeys.add(key);
+      return row;
+    }
+    return { ...row, question: null, errors: [...row.errors, 'Questão duplicada: já existe no banco ou aparece repetida neste arquivo.'] };
+  });
+}
 type RawRow = Record<string, unknown>;
 
 const normalizeKey = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -128,7 +158,7 @@ function downloadTemplate(name: string, content: string, mime: string) {
 }
 
 export function ImportScreen() {
-  const { subjects, setSubjects, setQuestions, notify } = useWorkspace();
+  const { subjects, questions, setSubjects, setQuestions, notify } = useWorkspace();
   const inputRef = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState('');
   const [rows, setRows] = useState<ImportRow[]>([]);
@@ -139,7 +169,8 @@ export function ImportScreen() {
   const [selectedTopic, setSelectedTopic] = useState('');
   const [newSubjectName, setNewSubjectName] = useState('');
   const validRows = useMemo(() => rows.filter((row) => row.question), [rows]);
-  const invalidRows = rows.length - validRows.length;
+  const duplicateRows = rows.filter((row) => row.errors.some((error) => error.startsWith('Questão duplicada:'))).length;
+  const invalidRows = rows.length - validRows.length - duplicateRows;
 
   const readFile = async (file?: File) => {
     if (!file) return;
@@ -166,7 +197,7 @@ export function ImportScreen() {
         rawRows = XLSX.utils.sheet_to_json<RawRow>(firstSheet, { defval: '', raw: false });
       }
       if (!rawRows.length) throw new Error('Nenhuma linha de questão foi encontrada no arquivo.');
-      const parsedRows = parseFileRows(rawRows);
+      const parsedRows = markDuplicateRows(parseFileRows(rawRows), questions);
       setRows(parsedRows);
       setSelectedSubjectId(subjects[0]?.id || '');
       setSelectedTopic('');
@@ -265,9 +296,10 @@ export function ImportScreen() {
             {selectedSubjectId && <label className="block space-y-1.5"><span className="text-[11.5px] font-semibold">Assunto (opcional)</span><select value={selectedTopic} onChange={(event) => setSelectedTopic(event.target.value)} className="w-full rounded-xl border px-3 py-2.5 text-[12px]" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--ink)' }}><option value="">Manter os assuntos do arquivo</option>{(subjects.find((subject) => subject.id === selectedSubjectId)?.topics || []).map((topic) => <option key={topic} value={topic}>{topic}</option>)}</select><span className="block text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>O assunto escolhido será aplicado a todas as questões importadas.</span></label>}
             <p className="text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>Tópicos e tags do JSON serão preservados como tags das questões.</p>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-3 gap-3">
             <div className="rounded-xl p-3" style={{ backgroundColor: 'var(--bg-subtle)' }}><p className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>Válidas</p><p className="text-[22px] font-bold">{validRows.length}</p></div>
-            <div className="rounded-xl p-3" style={{ backgroundColor: 'var(--bg-subtle)' }}><p className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>Com problemas</p><p className="text-[22px] font-bold">{invalidRows}</p></div>
+            <div className="rounded-xl p-3" style={{ backgroundColor: 'var(--bg-subtle)' }}><p className="text-[11px]" style={{ color: 'var(--danger-ink)' }}>Duplicadas</p><p className="text-[22px] font-bold">{duplicateRows}</p></div>
+            <div className="rounded-xl p-3" style={{ backgroundColor: 'var(--bg-subtle)' }}><p className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>Com erros</p><p className="text-[22px] font-bold">{invalidRows}</p></div>
           </div>
           <div className="space-y-2 max-h-[420px] overflow-y-auto">
             {rows.map((row) => (
@@ -281,7 +313,7 @@ export function ImportScreen() {
               </article>
             ))}
           </div>
-          {invalidRows > 0 && <p className="text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>Linhas inválidas serão ignoradas. Corrija o arquivo e envie novamente para incluí-las.</p>}
+          {(invalidRows > 0 || duplicateRows > 0) && <p className="text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>Linhas com erros e questões duplicadas não serão importadas. As duplicatas são identificadas pelo enunciado normalizado; em flashcards, a frente e o verso também são comparados.</p>}
           <div className="flex flex-wrap justify-end gap-2 border-t pt-4" style={{ borderColor: 'var(--border)' }}>
             <button onClick={reset} className="px-4 py-2 rounded-full border text-[12px] font-semibold cursor-pointer" style={{ borderColor: 'var(--border)' }}>Cancelar</button>
             <button onClick={confirmImport} disabled={!validRows.length || (!selectedSubjectId && !newSubjectName.trim())} className="px-5 py-2 rounded-full text-[12px] font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-40" style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}><CheckCircle2 className="w-3.5 h-3.5" /> Confirmar importação ({validRows.length})</button>
