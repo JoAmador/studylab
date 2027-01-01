@@ -223,7 +223,7 @@ export function ImportScreen() {
     if (!selectedSubject && !targetName) return;
     const color = SUBJECT_COLOR_PALETTE[subjects.length % SUBJECT_COLOR_PALETTE.length];
     const targetSubject: Subject = selectedSubject || {
-      id: createId('s'), name: targetName, color: color.color, pillBg: color.pillBg,
+      id: createId(), name: targetName, color: color.color, pillBg: color.pillBg,
       pillInk: color.pillInk, weight: 15, weeklyTarget: 20, topics: [], topicRecords: [],
     };
     const topicRecords = [...(targetSubject.topicRecords || [])];
@@ -232,12 +232,12 @@ export function ImportScreen() {
       const topic = selectedTopic || row.question.topic || 'Sem assunto';
       let topicRecord = topicRecords.find((item) => item.name.toLowerCase() === topic.toLowerCase());
       if (!topicRecord) {
-        topicRecord = { id: createId('topic'), name: topic };
+        topicRecord = { id: createId(), name: topic };
         topicRecords.push(topicRecord);
       }
       return [{
         ...row.question,
-        id: createId('Q'),
+        id: createId(),
         subject: targetSubject.name,
         topic,
         subjectId: targetSubject.id,
