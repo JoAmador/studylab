@@ -10,6 +10,7 @@ import { NewTaskModal } from '../../components/modals/NewTaskModal';
 import { NewErrorModal } from '../../components/modals/NewErrorModal';
 import { CommandPalette } from '../../components/layout/CommandPalette';
 import { Toast } from '../../components/layout/Toast';
+import { SaveStatusIndicator } from '../../components/layout/SaveStatusIndicator';
 import { NewSubjectModal } from '../../components/modals/NewSubjectModal';
 import { NewQuestionModal } from '../../components/modals/NewQuestionModal';
 
@@ -56,6 +57,9 @@ export function AppShell() {
         )}
 
         <div className="flex-1 p-5 sm:p-7 max-w-7xl w-full mx-auto">
+          <div className="flex min-h-5 justify-end mb-2">
+            <SaveStatusIndicator />
+          </div>
           <AnimatePresence mode="wait">
             {screen === 'planning' && <Suspense key="planning" fallback={<ScreenLoading />}><PlanningScreen /></Suspense>}
             {screen === 'mocks' && <Suspense key="mocks" fallback={<ScreenLoading />}><MocksScreen /></Suspense>}
