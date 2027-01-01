@@ -15,6 +15,7 @@ export function NewTaskModal() {
     closeTaskModal();
   };
   return (
+    <>
     <AnimatePresence>
         {isNewTaskOpen && (
           <motion.div
@@ -97,5 +98,6 @@ export function NewTaskModal() {
         onConfirm={confirmDelete}
         onClose={() => setConfirmDeleteOpen(false)}
       />
+    </>
   );
 }
