@@ -55,7 +55,7 @@ export function MocksScreen() {
   const displayMock = filteredMocks.find((mock) => mock.id === selectedMock?.id) || filteredMocks.find((mock) => mock.status === 'done') || filteredMocks[0] || null;
   if (!selectedMock) {
     return (
-      <motion.div className="max-w-6xl mx-auto rounded-2xl border p-10 text-center space-y-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+      <motion.div className="max-w-7xl mx-auto rounded-2xl border p-10 text-center space-y-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
         <h1 className="text-[22px] font-bold">Nenhum simulado registrado</h1>
         <p className="text-[13px]" style={{ color: 'var(--ink-muted)' }}>{questions.length === 0 ? 'Cadastre questões no banco para montar seu primeiro simulado.' : 'Seu banco já tem questões. Você pode montar o primeiro simulado.'}</p>
         {questions.length === 0 ? (
