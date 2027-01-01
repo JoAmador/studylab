@@ -41,6 +41,7 @@ export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>
       SUBJECT_COLOR_PALETTE.find((c) => c.id === newSubjColorId) || SUBJECT_COLOR_PALETTE[0];
     const subjectId = createId('s');
     const topics = [...new Set(newSubjTopics.split(',').map((topic) => topic.trim()).filter(Boolean))];
+    const topicRecords = topics.map((name) => ({ id: createId('topic'), name }));
     setSubjects((prev) => [
       ...prev,
       {
@@ -52,7 +53,7 @@ export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>
         weight: 15,
         weeklyTarget: 20,
         topics,
-        topicRecords: topics.map((name) => ({ id: createId('topic'), name })),
+        topicRecords,
       },
     ]);
     setNewSubjName('');
@@ -101,11 +102,13 @@ export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>
     setSubjects((prev) =>
       prev.map((s) => {
         if (s.id !== subjectId) return s;
-        if (s.topics.some((t) => t.toLowerCase() === raw.toLowerCase())) return s;
+        const alreadyActive = s.topics.some((topic) => topic.toLowerCase() === raw.toLowerCase());
+        const alreadyRegistered = (s.topicRecords || []).some((topic) => topic.id === topicRecord.id);
+        if (alreadyActive && alreadyRegistered) return s;
         return {
           ...s,
-          topics: [...s.topics, raw],
-          topicRecords: [...(s.topicRecords || []), topicRecord],
+          topics: alreadyActive ? s.topics : [...s.topics, raw],
+          topicRecords: alreadyRegistered ? s.topicRecords : [...(s.topicRecords || []), topicRecord],
         };
       })
     );
