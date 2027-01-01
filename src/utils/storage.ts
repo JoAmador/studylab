@@ -73,7 +73,12 @@ export function retryWorkspaceSave(): Promise<void> {
 }
 
 export function clearWorkspace(): Promise<void> {
-  cachedWorkspace = {};
-  latestSnapshot = {};
-  return enqueuePersistence(() => workspaceRepository.clear());
+  // Só atualiza o cache depois que a remoção física for concluída.
+  // Se o navegador bloquear a operação, os dados atuais continuam disponíveis
+  // e podem ser preservados/regravados sem deixar a interface em estado inconsistente.
+  return enqueuePersistence(async () => {
+    await workspaceRepository.clear();
+    cachedWorkspace = {};
+    latestSnapshot = {};
+  });
 }
