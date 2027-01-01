@@ -173,6 +173,17 @@ export function PlanningScreen() {
                   <div className="flex justify-between items-center text-[11px]" style={{ color: 'var(--ink-muted)' }}><span className="font-mono-code">{task.time}</span><div className="flex items-center gap-3"><button type="button" onClick={() => startEditingTask(task)} aria-label={`Editar tarefa: ${task.title}`} className="cursor-pointer hover:underline inline-flex items-center gap-1"><Pencil className="w-3 h-3" />Editar</button><button onClick={() => toggleTask(task.id)} className="cursor-pointer hover:underline">Concluir</button></div></div>
                   <div className="text-[14px] font-semibold">{task.title}</div>
                   {task.description && <p className="text-[12px]" style={{ color: 'var(--ink-secondary)' }}>{task.description}</p>}
+                  {task.subtasks?.length ? (
+                    <div className="space-y-1.5 pt-1">
+                      <div className="flex items-center justify-between text-[10.5px]" style={{ color: 'var(--ink-muted)' }}>
+                        <span>Etapas</span>
+                        <span className="font-mono-code tabular-nums">{task.subtasks.filter((subtask) => subtask.done).length}/{task.subtasks.length}</span>
+                      </div>
+                      <div className="h-1 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--bg-subtle)' }}>
+                        <div className="h-full rounded-full transition-all" style={{ width: `${task.subtasks.filter((subtask) => subtask.done).length / task.subtasks.length * 100}%`, backgroundColor: subject.color }} />
+                      </div>
+                    </div>
+                  ) : null}
                   <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style={{ backgroundColor: subject.pillBg, color: subject.pillInk }}>{task.subject}</span>
                 </article>;
               })}
