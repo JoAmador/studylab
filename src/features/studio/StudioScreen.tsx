@@ -9,7 +9,7 @@ export function StudioScreen() {
 
   if (!currentQuestion) {
     return (
-      <motion.div className="max-w-6xl mx-auto rounded-2xl border p-10 text-center space-y-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+      <motion.div className="max-w-7xl mx-auto rounded-2xl border p-10 text-center space-y-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
         <h1 className="text-[22px] font-bold">{questions.length ? 'Revisões do dia concluídas' : 'Ainda não há questões para revisar'}</h1>
         <p className="text-[13px]" style={{ color: 'var(--ink-muted)' }}>
           {questions.length ? `Você concluiu as revisões disponíveis. ${reviewedTodayCount} respostas registradas hoje.` : 'Cadastre questões no banco para iniciar suas revisões.'}
@@ -32,7 +32,7 @@ export function StudioScreen() {
   };
 
   return (
-    <motion.div key="studio" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="max-w-6xl mx-auto space-y-5">
+    <motion.div key="studio" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="max-w-7xl mx-auto space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><h1 className="text-[24px] font-bold tracking-tight">Revisões FSRS</h1><p className="text-[12px]" style={{ color: 'var(--ink-muted)' }}>{dueCount} questões pendentes · {reviewedTodayCount} respostas hoje</p></div>
         <span className="font-mono-code text-[12px]" style={{ color: 'var(--ink-muted)' }}>{currentQuestion.id} · Estabilidade {currentQuestion.stability}</span>
