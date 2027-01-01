@@ -176,7 +176,7 @@ export function ErrorsScreen() {
                             {s.name}
                           </span>
                           <span className="font-mono-code text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-                            {errors.filter((e) => (e.subjectId ? ids.includes(e.subjectId) : e.subject.trim().toLocaleLowerCase() === s.name.trim().toLocaleLowerCase())).length}
+                            {errors.filter((e) => ids.includes(e.subjectId || '') || e.subject.trim().toLocaleLowerCase() === s.name.trim().toLocaleLowerCase()).length}
                           </span>
                         </button>
                       ))}
