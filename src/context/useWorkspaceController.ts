@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { clearWorkspace, getSaveStatus, retryWorkspaceSave, saveWorkspace, subscribeToSaveStatus } from '../utils/storage';
 import { INITIAL_SUBJECTS, INITIAL_TASKS, INITIAL_MOCKS, INITIAL_ERRORS } from '../data/initialData';
 import { useUi } from '../hooks/useUi';
@@ -13,6 +13,7 @@ import { useStats } from '../hooks/useStats';
 /** Junta os hooks de cada domínio e cuida da persistência. */
 export function useWorkspaceController() {
   const saveStatus = useSyncExternalStore(subscribeToSaveStatus, getSaveStatus, getSaveStatus);
+  const resetNotificationPending = useRef(false);
   const uiState = useUi();
   const accountState = useAccount({ notify: uiState.notify, setScreen: uiState.setScreen });
   const subjectsState = useSubjects({ notify: uiState.notify });
@@ -48,6 +49,11 @@ export function useWorkspaceController() {
       mockResult,
       sentErrorIds,
       reviewHistory: studioState.reviewHistory,
+    }).then(() => {
+      if (resetNotificationPending.current) {
+        resetNotificationPending.current = false;
+        notify('Dados locais limpos. Você pode começar do zero.');
+      }
     }).catch(() => undefined);
   }, [
     theme,
@@ -80,6 +86,7 @@ export function useWorkspaceController() {
   };
   const handleResetLocalData = () => {
     void clearWorkspace().catch(() => undefined);
+    resetNotificationPending.current = true;
     setTheme('light');
     uiState.setScreen('planning');
     setSubjects(INITIAL_SUBJECTS);
@@ -98,7 +105,6 @@ export function useWorkspaceController() {
     setDefaultMockDuration(40);
     setDefaultMockFocus(true);
     setEnableSounds(true);
-    notify('Dados locais limpos. Você pode começar do zero.');
   };
 
   return { ...all, saveStatus, retrySave: retryWorkspaceSave, handleLogout, handleResetLocalData };
