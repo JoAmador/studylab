@@ -133,4 +133,50 @@ describe('LocalStorageWorkspaceRepository', () => {
     expect(values.has(`${STORAGE_KEY}.backup.v1`)).toBe(false);
     expect(values.get('unrelated')).toBe('keep');
   });
+  it('preserves the original snapshot and backup when writing the migrated snapshot fails', async () => {
+    const legacy = {
+      subjects: [{ id: 'subject-1', name: 'Nutrição Clínica', topics: ['Dietoterapia'] }],
+      questions: [{ id: 'q-1', subject: 'Nutrição Clínica', topic: 'Dietoterapia' }],
+    };
+    const originalRaw = JSON.stringify({ schemaVersion: 1, data: legacy });
+    const values = new Map([[STORAGE_KEY, originalRaw]]);
+    const storage = {
+      getItem: vi.fn((key: string) => values.get(key) ?? null),
+      setItem: vi.fn((key: string, value: string) => {
+        if (key === STORAGE_KEY) throw new Error('Quota de armazenamento excedida');
+        values.set(key, value);
+      }),
+      removeItem: vi.fn((key: string) => values.delete(key)),
+    };
+    vi.stubGlobal('localStorage', storage);
+
+    await expect(new LocalStorageWorkspaceRepository().load()).rejects.toThrow('Quota de armazenamento excedida');
+
+    expect(values.get(STORAGE_KEY)).toBe(originalRaw);
+    expect(JSON.parse(values.get(`${STORAGE_KEY}.backup.v1`) ?? '{}')).toEqual({
+      schemaVersion: 1,
+      data: legacy,
+    });
+  });
+
+  it('preserves existing topic IDs and avoids duplicating equivalent topic labels', async () => {
+    const legacy = {
+      subjects: [{
+        id: 'subject-1',
+        name: 'Nutrição Clínica',
+        topics: ['Dietoterapia', ' dietoterapia '],
+        topicRecords: [{ id: 'topic-stable', name: 'Dietoterapia' }],
+      }],
+      questions: [{ id: 'q-1', subject: 'Nutrição Clínica', topic: 'Dietoterapia' }],
+    };
+    mockLocalStorage({ [STORAGE_KEY]: JSON.stringify({ schemaVersion: 1, data: legacy }) });
+
+    const migrated = await new LocalStorageWorkspaceRepository().load();
+    const subject = (migrated.subjects as Array<{ topicRecords: Array<{ id: string; name: string }> }>)[0];
+    const question = (migrated.questions as Array<{ topicId?: string }>)[0];
+
+    expect(subject.topicRecords).toEqual([{ id: 'topic-stable', name: 'Dietoterapia' }]);
+    expect(question.topicId).toBe('topic-stable');
+  });
+
 });
