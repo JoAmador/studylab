@@ -73,7 +73,9 @@ function parseQuestion(row: RawRow, rowNumber: number): ImportRow {
   const topic = asText(getValue(row, ['topic', 'topico', 'assunto', 'tema']));
   const rawTags = getValue(row, ['tags', 'etiquetas', 'marcadores', 'topics', 'topicos']);
   const tags = Array.isArray(rawTags) ? rawTags.map(asText).filter(Boolean) : asText(rawTags).split(/[;,|]/).map((tag) => tag.trim()).filter(Boolean);
-  const rawType = normalizeKey(asText(getValue(row, ['type', 'tipo', 'format', 'formato', 'questiontype', 'tipodequestao'])));
+  const rawTypeValue = asText(getValue(row, ['type', 'tipo', 'format', 'formato', 'questiontype', 'tipodequestao']));
+  const rawType = normalizeKey(rawTypeValue);
+  const supportedTypes = ['flashcard', 'card', 'cartao', 'fichadeestudo', 'multiplechoice', 'multiplaescolha', 'objetiva'];
   const front = asText(getValue(row, ['front', 'frente', 'statement', 'enunciado', 'question', 'pergunta']));
   const back = asText(getValue(row, ['back', 'verso', 'answer', 'resposta', 'resposta curta']));
   const isFlashcard = ['flashcard', 'card', 'cartao', 'fichadeestudo'].includes(rawType) ||
@@ -84,7 +86,7 @@ function parseQuestion(row: RawRow, rowNumber: number): ImportRow {
   const correctText = asText(rawCorrect).toUpperCase();
   let correct = -1;
   if (/^[A-E]$/.test(correctText)) correct = correctText.charCodeAt(0) - 65;
-  else if (/^\\d+$/.test(correctText)) {
+  else if (/^\d+$/.test(correctText)) {
     const numeric = Number(correctText);
     correct = numeric >= 1 && numeric <= options.length ? numeric - 1 : numeric;
   } else if (rawCorrect != null) {
@@ -95,6 +97,7 @@ function parseQuestion(row: RawRow, rowNumber: number): ImportRow {
   const rationale = isFlashcard ? back : asText(getValue(row, ['rationale', 'explanation', 'explicacao', 'comentario', 'justificativa']));
   const source = asText(getValue(row, ['source', 'fonte', 'referencia', 'material']));
   const errors: string[] = [];
+  if (rawType && !supportedTypes.includes(rawType)) errors.push(`Tipo de questão não suportado: "${rawTypeValue}". Use flashcard ou multiple-choice.`);
   if (!statement) errors.push(isFlashcard ? 'Frente do flashcard não informada.' : 'Enunciado não informado.');
   if (isFlashcard && !back) errors.push('Verso/resposta do flashcard não informado.');
   if (!isFlashcard && (options.length < 2 || options.length > 5)) errors.push('A questão precisa ter de 2 a 5 alternativas.');
@@ -178,6 +181,11 @@ export function ImportScreen() {
     setRows([]);
     setFileName(file.name);
     const extension = file.name.split('.').pop()?.toLowerCase();
+    const maxFileSize = 10 * 1024 * 1024;
+    if (file.size > maxFileSize) {
+      setFileError('O arquivo excede o limite de 10 MB. Divida o conteúdo em arquivos menores e tente novamente.');
+      return;
+    }
     if (!extension || !['json', 'csv', 'xlsx', 'xls'].includes(extension)) {
       setFileError('Formato não suportado. Selecione um arquivo JSON, CSV ou Excel (.xlsx/.xls).');
       return;
@@ -187,9 +195,14 @@ export function ImportScreen() {
       let rawRows: RawRow[] = [];
       if (extension === 'json') {
         const parsed: unknown = JSON.parse(await file.text());
-        const list = Array.isArray(parsed) ? parsed : (parsed as { questions?: unknown[] })?.questions;
+        const list = Array.isArray(parsed) ? parsed : (parsed as { questions?: unknown[] } | null)?.questions;
         if (!Array.isArray(list)) throw new Error('O JSON precisa conter uma lista de questões ou um objeto com a propriedade "questions".');
-        rawRows = list.filter((item): item is RawRow => Boolean(item) && typeof item === 'object' && !Array.isArray(item));
+        if (!list.length) throw new Error('A lista "questions" está vazia.');
+        const invalidEntryIndex = list.findIndex((item) => !item || typeof item !== 'object' || Array.isArray(item));
+        if (invalidEntryIndex >= 0) {
+          throw new Error(`A entrada ${invalidEntryIndex + 1} do JSON não é um objeto de questão válido. Nenhum item foi importado.`);
+        }
+        rawRows = list as RawRow[];
       } else {
         const XLSX = await import('xlsx');
         const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array' });
