@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { archiveSubject } from '../subjects';
+import { archiveSubject, groupSubjectsByName } from '../subjects';
 import type { Subject } from '../../types';
 
 const sample: Subject = {
@@ -14,5 +14,28 @@ describe('preservação do histórico ao arquivar matéria', () => {
     expect(result[0].name).toBe(sample.name);
     expect(result[0].topics).toEqual(sample.topics);
     expect(result[0].archivedAt).toBe('2026-12-31T12:00:00.000Z');
+  });
+});
+
+
+describe('agrupamento de matérias com nomes repetidos', () => {
+  it('exibe um único grupo e preserva todos os IDs legados', () => {
+    const duplicate: Subject = { ...sample, id: 's2', name: '  nutrição clínica  ' };
+    const groups = groupSubjectsByName([sample, duplicate]);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].ids).toEqual(['s1', 's2']);
+    expect(groups[0].subject.id).toBe('s1');
+  });
+
+  it('prefere o registro ativo quando há um duplicado arquivado', () => {
+    const archived = { ...sample, archivedAt: '2026-12-31T12:00:00.000Z' };
+    const groups = groupSubjectsByName([archived, sample]);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].subject.archivedAt).toBeUndefined();
+    expect(groups[0].ids).toEqual(['s1', 's1']);
+  });
+
+  it('ignora registros sem nome', () => {
+    expect(groupSubjectsByName([{ ...sample, name: '  ' }])).toEqual([]);
   });
 });
