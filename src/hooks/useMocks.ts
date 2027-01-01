@@ -240,7 +240,7 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
     const pct = Number(((correct / Math.max(1, total)) * 100).toFixed(1));
     const now = new Date();
     const dateStr = formatDayMonth(now);
-    const newId = createId('SIM');
+    const newId = createId();
 
     const bySubject: MockSubjectScore[] = Object.values(subjMap).map((value) => ({
       subject: value.subject,
@@ -284,7 +284,7 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
       const answer = activeMock.answers[index];
       const wasCorrect = answer !== undefined && (question.type === 'flashcard' ? answer === 1 : answer === question.correct);
       return {
-        id: `MOCK-${newId}-${question.id}-${index}`,
+        id: createId(),
         questionId: question.id,
         subject: question.subject,
         topic: question.topic,
@@ -375,7 +375,7 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
     const now = new Date();
     const dateStr = formatDayMonth(now);
     const note: ErrorNote = {
-      id: createId('e'),
+      id: createId(),
       questionId: q.id,
       subject: q.subject,
       topic: q.topic,
@@ -446,7 +446,7 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
   const addMockRun = () => {
     const pct = Number(((newMockCorrect / Math.max(1, newMockTotal)) * 100).toFixed(1));
     const created: MockRun = {
-      id: createId('SIM'),
+      id: createId(),
       date: formatDayMonth(new Date()),
       createdAt: new Date().toISOString(),
       title: newMockTitle.trim() || 'Simulado registrado',
