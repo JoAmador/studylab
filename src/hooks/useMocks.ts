@@ -207,10 +207,10 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
     let correct = 0;
     let wrong = 0;
     let blank = 0;
-    const subjMap: Record<string, { correct: number; total: number }> = {};
+    const subjMap: Record<string, { correct: number; total: number; subjectId?: string }> = {};
 
     activeMock.questions.forEach((q, idx) => {
-      if (!subjMap[q.subject]) subjMap[q.subject] = { correct: 0, total: 0 };
+      if (!subjMap[q.subject]) subjMap[q.subject] = { correct: 0, total: 0, subjectId: q.subjectId };
       subjMap[q.subject].total += 1;
 
       const userAns = activeMock.answers[idx];
@@ -233,6 +233,7 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
 
     const bySubject: MockSubjectScore[] = Object.entries(subjMap).map(([subject, v]) => ({
       subject,
+      subjectId: v.subjectId,
       correct: v.correct,
       total: v.total,
     }));
@@ -276,6 +277,8 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
         questionId: question.id,
         subject: question.subject,
         topic: question.topic,
+        subjectId: question.subjectId,
+        topicId: question.topicId,
         reviewedAt: now.toISOString(),
         correct: wasCorrect,
         grade: wasCorrect ? 'Good' : 'Again',
@@ -365,6 +368,8 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
       questionId: q.id,
       subject: q.subject,
       topic: q.topic,
+      subjectId: q.subjectId,
+      topicId: q.topicId,
       refLabel: `${mockResult?.title || 'Simulado'} · Q${idx + 1}`,
       title: q.statement.length > 42 ? `${q.statement.slice(0, 42)}…` : q.statement,
       tag: 'Conceito',
