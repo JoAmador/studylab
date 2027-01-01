@@ -207,18 +207,19 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
     let correct = 0;
     let wrong = 0;
     let blank = 0;
-    const subjMap: Record<string, { correct: number; total: number; subjectId?: string }> = {};
+    const subjMap: Record<string, { subject: string; subjectId?: string; correct: number; total: number }> = {};
 
     activeMock.questions.forEach((q, idx) => {
-      if (!subjMap[q.subject]) subjMap[q.subject] = { correct: 0, total: 0, subjectId: q.subjectId };
-      subjMap[q.subject].total += 1;
+      const subjectKey = q.subjectId || q.subject;
+      if (!subjMap[subjectKey]) subjMap[subjectKey] = { subject: q.subject, subjectId: q.subjectId, correct: 0, total: 0 };
+      subjMap[subjectKey].total += 1;
 
       const userAns = activeMock.answers[idx];
       if (userAns === undefined) {
         blank += 1;
       } else if (q.type === 'flashcard' ? userAns === 1 : userAns === q.correct) {
         correct += 1;
-        subjMap[q.subject].correct += 1;
+        subjMap[subjectKey].correct += 1;
       } else {
         wrong += 1;
       }
@@ -231,11 +232,11 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
     const dateStr = formatDayMonth(now);
     const newId = createId('SIM');
 
-    const bySubject: MockSubjectScore[] = Object.entries(subjMap).map(([subject, v]) => ({
-      subject,
-      subjectId: v.subjectId,
-      correct: v.correct,
-      total: v.total,
+    const bySubject: MockSubjectScore[] = Object.values(subjMap).map((value) => ({
+      subject: value.subject,
+      subjectId: value.subjectId,
+      correct: value.correct,
+      total: value.total,
     }));
 
     const resultObj: MockSessionResult = {
