@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { type PlanTask } from '../types/index';
+import { type PlanTask, type SubTask } from '../types/index';
 import { INITIAL_TASKS } from '../data/initialData';
 import type { useSubjects } from './useSubjects';
 import type { useUi } from './useUi';
@@ -17,6 +17,7 @@ export function usePlanning({ getSubjectStyle, notify }: Pick<ReturnType<typeof 
   const [isNewTaskOpen, setIsNewTaskOpen] = useState(false);
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [newTaskDescription, setNewTaskDescription] = useState('');
+  const [newTaskSubtasks, setNewTaskSubtasks] = useState<SubTask[]>([]);
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
   const [newTaskTime, setNewTaskTime] = useState('16:00');
   const [newTaskDate, setNewTaskDate] = useState(() => {
@@ -53,6 +54,7 @@ export function usePlanning({ getSubjectStyle, notify }: Pick<ReturnType<typeof 
     setEditingTaskId(null);
     setNewTaskTitle('');
     setNewTaskDescription('');
+    setNewTaskSubtasks([]);
     setNewTaskTime('16:00');
     setNewTaskDate(date);
     setNewTaskSubject('');
@@ -62,6 +64,7 @@ export function usePlanning({ getSubjectStyle, notify }: Pick<ReturnType<typeof 
     setEditingTaskId(task.id);
     setNewTaskTitle(task.title);
     setNewTaskDescription(task.description ?? '');
+    setNewTaskSubtasks((task.subtasks || []).map((subtask) => ({ ...subtask })));
     setNewTaskTime(task.time);
     setNewTaskDate(task.date ?? '');
     setNewTaskSubject(task.subject);
@@ -85,6 +88,7 @@ export function usePlanning({ getSubjectStyle, notify }: Pick<ReturnType<typeof 
             ...task,
             title: newTaskTitle.trim(),
             description: newTaskDescription.trim() || undefined,
+            subtasks: newTaskSubtasks.length ? newTaskSubtasks : undefined,
             time: newTaskTime,
             date: newTaskDate || undefined,
             subject: subj.name,
@@ -99,6 +103,7 @@ export function usePlanning({ getSubjectStyle, notify }: Pick<ReturnType<typeof 
         id: createId(),
         title: newTaskTitle.trim(),
         description: newTaskDescription.trim() || undefined,
+        subtasks: newTaskSubtasks.length ? newTaskSubtasks : undefined,
         time: newTaskTime,
         date: newTaskDate || undefined,
         subject: subj.name,
@@ -110,10 +115,11 @@ export function usePlanning({ getSubjectStyle, notify }: Pick<ReturnType<typeof 
     });
     setNewTaskTitle('');
     setNewTaskDescription('');
+    setNewTaskSubtasks([]);
     setEditingTaskId(null);
     setIsNewTaskOpen(false);
     notify(wasEditing ? 'Tarefa atualizada' : 'Tarefa adicionada ao planejamento');
   };
 
-  return { tasks, setTasks, selectedCalDay, setSelectedCalDay, calendarMonth, setCalendarMonth, planGranularity, setPlanGranularity, planView, setPlanView, showCompletedTasks, setShowCompletedTasks, isNewTaskOpen, setIsNewTaskOpen, newTaskTitle, setNewTaskTitle, newTaskDescription, setNewTaskDescription, editingTaskId, newTaskTime, setNewTaskTime, newTaskDate, setNewTaskDate, newTaskSubject, setNewTaskSubject, activeTasks, completedTasks, completionPct, toggleTask, toggleSubtask, removeTask, openNewTask, startEditingTask, closeTaskModal, saveTask };
+  return { tasks, setTasks, selectedCalDay, setSelectedCalDay, calendarMonth, setCalendarMonth, planGranularity, setPlanGranularity, planView, setPlanView, showCompletedTasks, setShowCompletedTasks, isNewTaskOpen, setIsNewTaskOpen, newTaskTitle, setNewTaskTitle, newTaskDescription, setNewTaskDescription, newTaskSubtasks, setNewTaskSubtasks, editingTaskId, newTaskTime, setNewTaskTime, newTaskDate, setNewTaskDate, newTaskSubject, setNewTaskSubject, activeTasks, completedTasks, completionPct, toggleTask, toggleSubtask, removeTask, openNewTask, startEditingTask, closeTaskModal, saveTask };
 }
