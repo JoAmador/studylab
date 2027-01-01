@@ -61,6 +61,8 @@ export function useErrors({ getSubjectStyle, notify }: Pick<ReturnType<typeof us
       questionId: createId('Q'),
       subject: subj.name,
       topic: subj.topics[0] || 'Geral',
+      subjectId: subj.id === 'unassigned' ? undefined : subj.id,
+      topicId: subj.topicRecords?.find((topic) => topic.name === (subj.topics[0] || 'Geral'))?.id,
       refLabel: 'Registro manual',
       title: newErrTitle.trim(),
       tag: newErrTag,
