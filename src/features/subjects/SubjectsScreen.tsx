@@ -17,7 +17,6 @@ export function SubjectsScreen() {
 
   const saveName = () => {
     if (!editingSubject) return;
-    const oldName = editingSubject.name;
     const nextName = draftName.trim();
     if (!nextName) { notify('O nome da matéria não pode ficar vazio.'); return; }
     if (subjects.some((subject) => subject.name.toLowerCase() === nextName.toLowerCase() && subject.id !== editingSubject.id)) {
@@ -25,13 +24,25 @@ export function SubjectsScreen() {
     }
     const selectedColor = SUBJECT_COLOR_PALETTE.find((color) => color.id === draftColor) || SUBJECT_COLOR_PALETTE[0];
     setSubjects((previous) => previous.map((subject) => subject.id === editingSubject.id ? { ...subject, name: nextName, color: selectedColor.color, pillBg: selectedColor.pillBg, pillInk: selectedColor.pillInk } : subject));
-    setQuestions((previous) => previous.map((question) => question.subject === oldName ? { ...question, subject: nextName } : question));
-    setTasks((previous) => previous.map((task) => task.subject === oldName ? { ...task, subject: nextName } : task));
-    setErrors((previous) => previous.map((item) => item.subject === oldName ? { ...item, subject: nextName } : item));
-    setReviewHistory((previous) => previous.map((item) => item.subject === oldName ? { ...item, subject: nextName } : item));
-    setMocks((previous) => previous.map((mock) => ({ ...mock, bySubject: mock.bySubject.map((item) => item.subject === oldName ? { ...item, subject: nextName } : item) })));
-    setActiveMock((previous) => previous ? { ...previous, questions: previous.questions.map((question) => question.subject === oldName ? { ...question, subject: nextName } : question) } : null);
-    setMockResult((previous) => previous ? { ...previous, questions: previous.questions.map((question) => question.subject === oldName ? { ...question, subject: nextName } : question), bySubject: previous.bySubject.map((item) => item.subject === oldName ? { ...item, subject: nextName } : item) } : null);
+    const belongsToSubject = (record: { subjectId?: string; subject: string }) =>
+      record.subjectId === editingSubject.id || (!record.subjectId && record.subject === editingSubject.name);
+    setQuestions((previous) => previous.map((question) => belongsToSubject(question) ? { ...question, subject: nextName, subjectId: editingSubject.id } : question));
+    setTasks((previous) => previous.map((task) => belongsToSubject(task) ? { ...task, subject: nextName, subjectId: editingSubject.id } : task));
+    setErrors((previous) => previous.map((item) => belongsToSubject(item) ? { ...item, subject: nextName, subjectId: editingSubject.id } : item));
+    setReviewHistory((previous) => previous.map((item) => belongsToSubject(item) ? { ...item, subject: nextName, subjectId: editingSubject.id } : item));
+    setMocks((previous) => previous.map((mock) => ({
+      ...mock,
+      bySubject: mock.bySubject.map((item) => belongsToSubject(item) ? { ...item, subject: nextName, subjectId: editingSubject.id } : item),
+    })));
+    setActiveMock((previous) => previous ? {
+      ...previous,
+      questions: previous.questions.map((question) => belongsToSubject(question) ? { ...question, subject: nextName, subjectId: editingSubject.id } : question),
+    } : null);
+    setMockResult((previous) => previous ? {
+      ...previous,
+      questions: previous.questions.map((question) => belongsToSubject(question) ? { ...question, subject: nextName, subjectId: editingSubject.id } : question),
+      bySubject: previous.bySubject.map((item) => belongsToSubject(item) ? { ...item, subject: nextName, subjectId: editingSubject.id } : item),
+    } : null);
     setEditingSubjectId(null);
     notify('Matéria atualizada.');
   };
