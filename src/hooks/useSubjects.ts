@@ -39,9 +39,9 @@ export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>
     if (!newSubjName.trim()) return;
     const pick =
       SUBJECT_COLOR_PALETTE.find((c) => c.id === newSubjColorId) || SUBJECT_COLOR_PALETTE[0];
-    const subjectId = createId('s');
+    const subjectId = createId();
     const topics = [...new Set(newSubjTopics.split(',').map((topic) => topic.trim()).filter(Boolean))];
-    const topicRecords = topics.map((name) => ({ id: createId('topic'), name }));
+    const topicRecords = topics.map((name) => ({ id: createId(), name }));
     setSubjects((prev) => [
       ...prev,
       {
@@ -74,7 +74,7 @@ export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>
       return false;
     }
     let topicRecord = (subject.topicRecords || []).find((item) => item.name.toLowerCase() === topic.toLowerCase());
-    if (!topicRecord) topicRecord = { id: createId('topic'), name: topic };
+    if (!topicRecord) topicRecord = { id: createId(), name: topic };
     if (!subject.topics.some((name) => name.toLowerCase() === topic.toLowerCase()) ||
         !(subject.topicRecords || []).some((item) => item.id === topicRecord!.id)) {
       setSubjects((prev) => prev.map((item) =>
@@ -89,7 +89,7 @@ export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>
           : item
       ));
     }
-    const created: Question = { ...input, id: createId('Q'), topic, subjectId: subject.id, topicId: topicRecord.id };
+    const created: Question = { ...input, id: createId(), topic, subjectId: subject.id, topicId: topicRecord.id };
     setQuestions((prev) => [created, ...prev]);
     notify('Questão cadastrada com sucesso');
     return true;
@@ -98,7 +98,7 @@ export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>
     const raw = (topicInputs[subjectId] || '').trim();
     if (!raw) return;
     const existingTopic = subjects.find((subject) => subject.id === subjectId)?.topicRecords?.find((topic) => topic.name.toLowerCase() === raw.toLowerCase());
-    const topicRecord = existingTopic || { id: createId('topic'), name: raw };
+    const topicRecord = existingTopic || { id: createId(), name: raw };
     setSubjects((prev) =>
       prev.map((s) => {
         if (s.id !== subjectId) return s;
