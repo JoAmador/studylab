@@ -33,6 +33,10 @@ export function usePlanning({ getSubjectStyle, notify }: Pick<ReturnType<typeof 
   const toggleTask = (id: string) => {
     setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
   };
+  const removeTask = (id: string) => {
+    setTasks((prev) => prev.filter((task) => task.id !== id));
+    notify('Tarefa excluída do planejamento');
+  };
   const toggleSubtask = (taskId: string, subId: string) => {
     setTasks((prev) =>
       prev.map((t) =>
@@ -111,5 +115,5 @@ export function usePlanning({ getSubjectStyle, notify }: Pick<ReturnType<typeof 
     notify(wasEditing ? 'Tarefa atualizada' : 'Tarefa adicionada ao planejamento');
   };
 
-  return { tasks, setTasks, selectedCalDay, setSelectedCalDay, calendarMonth, setCalendarMonth, planGranularity, setPlanGranularity, planView, setPlanView, showCompletedTasks, setShowCompletedTasks, isNewTaskOpen, setIsNewTaskOpen, newTaskTitle, setNewTaskTitle, newTaskDescription, setNewTaskDescription, editingTaskId, newTaskTime, setNewTaskTime, newTaskDate, setNewTaskDate, newTaskSubject, setNewTaskSubject, activeTasks, completedTasks, completionPct, toggleTask, toggleSubtask, openNewTask, startEditingTask, closeTaskModal, saveTask };
+  return { tasks, setTasks, selectedCalDay, setSelectedCalDay, calendarMonth, setCalendarMonth, planGranularity, setPlanGranularity, planView, setPlanView, showCompletedTasks, setShowCompletedTasks, isNewTaskOpen, setIsNewTaskOpen, newTaskTitle, setNewTaskTitle, newTaskDescription, setNewTaskDescription, editingTaskId, newTaskTime, setNewTaskTime, newTaskDate, setNewTaskDate, newTaskSubject, setNewTaskSubject, activeTasks, completedTasks, completionPct, toggleTask, toggleSubtask, removeTask, openNewTask, startEditingTask, closeTaskModal, saveTask };
 }
