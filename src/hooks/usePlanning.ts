@@ -16,6 +16,8 @@ export function usePlanning({ getSubjectStyle, notify }: Pick<ReturnType<typeof 
   const [showCompletedTasks, setShowCompletedTasks] = useState(false);
   const [isNewTaskOpen, setIsNewTaskOpen] = useState(false);
   const [newTaskTitle, setNewTaskTitle] = useState('');
+  const [newTaskDescription, setNewTaskDescription] = useState('');
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
   const [newTaskTime, setNewTaskTime] = useState('16:00');
   const [newTaskDate, setNewTaskDate] = useState(() => {
     const today = new Date();
@@ -43,29 +45,71 @@ export function usePlanning({ getSubjectStyle, notify }: Pick<ReturnType<typeof 
       )
     );
   };
-  const addTask = () => {
+  const openNewTask = (date = newTaskDate) => {
+    setEditingTaskId(null);
+    setNewTaskTitle('');
+    setNewTaskDescription('');
+    setNewTaskTime('16:00');
+    setNewTaskDate(date);
+    setNewTaskSubject('');
+    setIsNewTaskOpen(true);
+  };
+  const startEditingTask = (task: PlanTask) => {
+    setEditingTaskId(task.id);
+    setNewTaskTitle(task.title);
+    setNewTaskDescription(task.description ?? '');
+    setNewTaskTime(task.time);
+    setNewTaskDate(task.date ?? '');
+    setNewTaskSubject(task.subject);
+    setIsNewTaskOpen(true);
+  };
+  const closeTaskModal = () => {
+    setIsNewTaskOpen(false);
+    setEditingTaskId(null);
+  };
+  const saveTask = () => {
     if (!newTaskTitle.trim()) return;
     const subj = getSubjectStyle(newTaskSubject);
-    const topic = subj.topics[0] || 'Geral';
-    const topicId = subj.topicRecords?.find((item) => item.name === topic)?.id;
-    setTasks((prev) => [
-      {
+    const wasEditing = Boolean(editingTaskId);
+    setTasks((prev) => {
+      if (editingTaskId) {
+        return prev.map((task) => {
+          if (task.id !== editingTaskId) return task;
+          const keepTopic = task.subject === subj.name && subj.topics.includes(task.topic);
+          const topic = keepTopic ? task.topic : subj.topics[0] || 'Geral';
+          return {
+            ...task,
+            title: newTaskTitle.trim(),
+            description: newTaskDescription.trim() || undefined,
+            time: newTaskTime,
+            date: newTaskDate || undefined,
+            subject: subj.name,
+            topic,
+            subjectId: subj.id === 'unassigned' ? undefined : subj.id,
+            topicId: subj.topicRecords?.find((item) => item.name === topic)?.id,
+          };
+        });
+      }
+      const topic = subj.topics[0] || 'Geral';
+      return [{
         id: createId(),
         title: newTaskTitle.trim(),
+        description: newTaskDescription.trim() || undefined,
         time: newTaskTime,
-        date: newTaskDate,
+        date: newTaskDate || undefined,
         subject: subj.name,
         topic,
         subjectId: subj.id === 'unassigned' ? undefined : subj.id,
-        topicId,
+        topicId: subj.topicRecords?.find((item) => item.name === topic)?.id,
         done: false,
-      },
-      ...prev,
-    ]);
+      }, ...prev];
+    });
     setNewTaskTitle('');
+    setNewTaskDescription('');
+    setEditingTaskId(null);
     setIsNewTaskOpen(false);
-    notify('Tarefa adicionada ao planejamento');
+    notify(wasEditing ? 'Tarefa atualizada' : 'Tarefa adicionada ao planejamento');
   };
 
-  return { tasks, setTasks, selectedCalDay, setSelectedCalDay, calendarMonth, setCalendarMonth, planGranularity, setPlanGranularity, planView, setPlanView, showCompletedTasks, setShowCompletedTasks, isNewTaskOpen, setIsNewTaskOpen, newTaskTitle, setNewTaskTitle, newTaskTime, setNewTaskTime, newTaskDate, setNewTaskDate, newTaskSubject, setNewTaskSubject, activeTasks, completedTasks, completionPct, toggleTask, toggleSubtask, addTask };
+  return { tasks, setTasks, selectedCalDay, setSelectedCalDay, calendarMonth, setCalendarMonth, planGranularity, setPlanGranularity, planView, setPlanView, showCompletedTasks, setShowCompletedTasks, isNewTaskOpen, setIsNewTaskOpen, newTaskTitle, setNewTaskTitle, newTaskDescription, setNewTaskDescription, editingTaskId, newTaskTime, setNewTaskTime, newTaskDate, setNewTaskDate, newTaskSubject, setNewTaskSubject, activeTasks, completedTasks, completionPct, toggleTask, toggleSubtask, openNewTask, startEditingTask, closeTaskModal, saveTask };
 }
