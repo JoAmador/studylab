@@ -35,11 +35,14 @@ describe('workspace save status', () => {
 describe('workspace clearing', () => {
   it('preserves the latest snapshot when local deletion fails', async () => {
     const snapshot = { profileName: 'Estudante', questions: [{ id: 'q1' }] };
+    // O teste roda em ambiente Node sem localStorage: simula a persistência
+    // inicial para que a verificação foque na recuperação após a falha de clear.
+    const save = vi.spyOn(workspaceRepository, 'save').mockResolvedValue(undefined);
     await saveWorkspace(snapshot);
+    save.mockClear();
 
     const clear = vi.spyOn(workspaceRepository, 'clear')
       .mockRejectedValueOnce(new Error('Acesso ao armazenamento negado'));
-    const save = vi.spyOn(workspaceRepository, 'save').mockResolvedValue(undefined);
 
     await expect(clearWorkspace()).rejects.toThrow('Acesso ao armazenamento negado');
     await retryWorkspaceSave();
