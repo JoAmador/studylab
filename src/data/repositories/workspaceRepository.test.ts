@@ -195,14 +195,14 @@ describe('workspace backup validation and restore', () => {
     defaultMockFocus: true,
     enableSounds: true,
     subjects: [{ id: 'subject-1', name: 'Nutrição', topics: ['Bioquímica'] }],
-    questions: [{ id: 'question-1', subject: 'Nutrição', topic: 'Bioquímica' }],
+    questions: [{ id: 'question-1', subject: 'Nutrição', topic: 'Bioquímica', statement: 'Questão de teste', options: [] }],
     tasks: [{ id: 'task-1', title: 'Revisar', done: false }],
-    mocks: [{ id: 'mock-1', title: 'Simulado' }],
+    mocks: [{ id: 'mock-1', title: 'Simulado', bySubject: [] }],
     errors: [{ id: 'error-1', title: 'Erro' }],
     activeMock: null,
     mockResult: null,
     sentErrorIds: [],
-    reviewHistory: [{ id: 'review-1', questionId: 'question-1' }],
+    reviewHistory: [{ id: 'review-1', questionId: 'question-1', reviewedAt: '2026-12-31T12:00:00.000Z' }],
   };
 
   it('accepts a complete versioned backup and preserves all sections', () => {
