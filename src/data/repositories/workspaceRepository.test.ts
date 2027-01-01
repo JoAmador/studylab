@@ -81,6 +81,49 @@ describe('LocalStorageWorkspaceRepository', () => {
     expect(JSON.parse(values.get(`${STORAGE_KEY}.backup.v1`) ?? '{}')).toEqual(original);
   });
 
+  it('migrates version 2 snapshots to the current schema without replacing stable IDs', async () => {
+    const legacy = {
+      subjects: [{
+        id: 'subject-stable',
+        name: 'Nutrição Clínica',
+        topics: ['Dietoterapia'],
+        topicRecords: [{ id: 'topic-stable', name: 'Dietoterapia' }],
+      }],
+      questions: [{ id: 'question-stable', subject: 'Nutrição Clínica', topic: 'Dietoterapia' }],
+    };
+    const original = { schemaVersion: 2, data: legacy };
+    const { values } = mockLocalStorage({ [STORAGE_KEY]: JSON.stringify(original) });
+
+    const migrated = await new LocalStorageWorkspaceRepository().load();
+    const subject = (migrated.subjects as Array<{ id: string; topicRecords: Array<{ id: string }> }>)[0];
+    const question = (migrated.questions as Array<{ subjectId?: string; topicId?: string }>)[0];
+
+    expect(subject.id).toBe('subject-stable');
+    expect(subject.topicRecords[0].id).toBe('topic-stable');
+    expect(question.subjectId).toBe('subject-stable');
+    expect(question.topicId).toBe('topic-stable');
+    expect(JSON.parse(values.get(STORAGE_KEY) ?? '{}').schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
+    expect(JSON.parse(values.get(`${STORAGE_KEY}.backup.v2`) ?? '{}')).toEqual(original);
+  });
+
+  it('does not guess a subject relationship when legacy names are ambiguous', async () => {
+    const legacy = {
+      subjects: [
+        { id: 'subject-a', name: 'Nutrição', topics: ['Clínica'] },
+        { id: 'subject-b', name: 'Nutrição', topics: ['Clínica'] },
+      ],
+      questions: [{ id: 'question-1', subject: 'Nutrição', topic: 'Clínica' }],
+    };
+    const { values } = mockLocalStorage({ [STORAGE_KEY]: JSON.stringify(legacy) });
+
+    const migrated = await new LocalStorageWorkspaceRepository().load();
+    const question = (migrated.questions as Array<{ subjectId?: string }>)[0];
+
+    expect(question.subjectId).toBeUndefined();
+    expect(JSON.parse(values.get(STORAGE_KEY) ?? '{}').schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
+    expect(values.has(`${STORAGE_KEY}.backup.v0`)).toBe(true);
+  });
+
   it('loads an already versioned snapshot without changing it', async () => {
     const snapshot = { questions: [{ id: 'q-1' }], theme: 'light' };
     const envelope = { schemaVersion: CURRENT_SCHEMA_VERSION, data: snapshot };
