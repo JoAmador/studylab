@@ -1,4 +1,5 @@
 import { workspaceRepository, type WorkspaceSnapshot } from '../data/repositories/workspaceRepository';
+import { auditWorkspaceIntegrity, type WorkspaceIntegrityIssue } from '../data/repositories/workspaceIntegrity';
 import { encodeWorkspaceSnapshot, validateWorkspaceBackup } from '../data/repositories/workspaceSnapshot';
 
 export type WorkspaceSaveState = 'idle' | 'saving' | 'saved' | 'error';
@@ -9,6 +10,7 @@ export interface WorkspaceSaveStatus {
 
 let cachedWorkspace: WorkspaceSnapshot = {};
 let latestSnapshot: WorkspaceSnapshot = {};
+let integrityIssues: WorkspaceIntegrityIssue[] = [];
 let writeQueue: Promise<void> = Promise.resolve();
 let revision = 0;
 let saveStatus: WorkspaceSaveStatus = { state: 'idle', error: null };
@@ -31,6 +33,12 @@ export function getSaveStatus() {
 export async function initializeStorage(): Promise<void> {
   cachedWorkspace = await workspaceRepository.load();
   latestSnapshot = cachedWorkspace;
+  integrityIssues = auditWorkspaceIntegrity(cachedWorkspace);
+}
+
+/** Diagnóstico atualizado do snapshot carregado; não altera nem remove dados. */
+export function getWorkspaceIntegrityIssues(): WorkspaceIntegrityIssue[] {
+  return integrityIssues;
 }
 
 export function readSaved<T>(key: string, fallback: T): T {
@@ -65,6 +73,7 @@ function enqueuePersistence(operation: () => Promise<void>): Promise<void> {
 export function saveWorkspace(snapshot: WorkspaceSnapshot): Promise<void> {
   cachedWorkspace = snapshot;
   latestSnapshot = snapshot;
+  integrityIssues = auditWorkspaceIntegrity(snapshot);
   return enqueuePersistence(() => workspaceRepository.save(snapshot));
 }
 
@@ -81,6 +90,7 @@ export function clearWorkspace(): Promise<void> {
     await workspaceRepository.clear();
     cachedWorkspace = {};
     latestSnapshot = {};
+    integrityIssues = [];
   });
 }
 
@@ -97,5 +107,6 @@ export function restoreWorkspaceBackup(value: unknown): Promise<WorkspaceSnapsho
     await workspaceRepository.restore(snapshot);
     cachedWorkspace = snapshot;
     latestSnapshot = snapshot;
+    integrityIssues = auditWorkspaceIntegrity(snapshot);
   }).then(() => snapshot);
 }
