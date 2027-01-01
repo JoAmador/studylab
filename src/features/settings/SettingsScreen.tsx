@@ -60,28 +60,19 @@ export function SettingsScreen() {
                   className="rounded-2xl border p-6 space-y-5"
                   style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
                 >
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3.5">
-                      <div
-                        className="w-12 h-12 rounded-full flex items-center justify-center text-[16px] font-bold"
-                        style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}
-                      >
-                        {userInitials}
-                      </div>
-                      <div>
-                        <h2 className="text-[15px] font-bold">Perfil</h2>
-                        <p className="text-[12px]" style={{ color: 'var(--ink-muted)' }}>
-                          Suas informações de exibição no espaço de estudos.
-                        </p>
-                      </div>
-                    </div>
-                    <button
-                      onClick={() => notify('Perfil atualizado com sucesso')}
-                      className="px-4 py-2 rounded-full text-[12.5px] font-semibold cursor-pointer"
+                  <div className="flex items-center gap-3.5">
+                    <div
+                      className="w-12 h-12 rounded-full flex items-center justify-center text-[16px] font-bold"
                       style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}
                     >
-                      Salvar alterações
-                    </button>
+                      {userInitials}
+                    </div>
+                    <div>
+                      <h2 className="text-[15px] font-bold">Perfil</h2>
+                      <p className="text-[12px]" style={{ color: 'var(--ink-muted)' }}>
+                        Suas informações são salvas automaticamente enquanto você edita.
+                      </p>
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
