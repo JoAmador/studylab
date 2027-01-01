@@ -36,7 +36,15 @@ export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>
     notify('Matéria arquivada. Questões e histórico foram preservados.');
   };
   const addSubject = () => {
-    if (!newSubjName.trim()) return;
+    const normalizedName = newSubjName.trim().toLocaleLowerCase();
+    if (!normalizedName) return;
+    const alreadyExists = subjects.some((subject) =>
+      !subject.archivedAt && subject.name.trim().toLocaleLowerCase() === normalizedName
+    );
+    if (alreadyExists) {
+      notify('Já existe uma matéria ativa com esse nome.');
+      return;
+    }
     const pick =
       SUBJECT_COLOR_PALETTE.find((c) => c.id === newSubjColorId) || SUBJECT_COLOR_PALETTE[0];
     const subjectId = createId();
