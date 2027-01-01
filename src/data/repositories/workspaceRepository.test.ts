@@ -201,11 +201,11 @@ describe('workspace backup validation and restore', () => {
     questions: [{ id: 'question-1', subject: 'Nutrição', topic: 'Bioquímica', statement: 'Questão de teste', options: [] }],
     tasks: [{ id: 'task-1', title: 'Revisar', done: false }],
     mocks: [{ id: 'mock-1', title: 'Simulado', bySubject: [] }],
-    errors: [{ id: 'error-1', title: 'Erro' }],
+    errors: [{ id: 'error-1', title: 'Erro', subject: 'Nutrição', topic: 'Bioquímica', refLabel: 'Questão 1', tag: 'Conceito', dueToday: true, reviewed: false, scheduledLabel: 'Revisar hoje', date: '31/12', accuracyLabel: 'Novo', whereIMissed: 'Interpretação', note: 'Revisar conceito' }],
     activeMock: null,
     mockResult: null,
     sentErrorIds: [],
-    reviewHistory: [{ id: 'review-1', questionId: 'question-1', reviewedAt: '2026-12-31T12:00:00.000Z' }],
+    reviewHistory: [{ id: 'review-1', questionId: 'question-1', subject: 'Nutrição', topic: 'Bioquímica', reviewedAt: '2026-12-31T12:00:00.000Z', correct: true, grade: 'Good', source: 'review' }],
   };
 
   it('accepts a complete versioned backup and preserves all sections', () => {
