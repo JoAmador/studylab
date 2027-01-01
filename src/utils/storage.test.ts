@@ -1,9 +1,26 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { workspaceRepository } from '../data/repositories/workspaceRepository';
-import { clearWorkspace, getSaveStatus, retryWorkspaceSave, saveWorkspace, subscribeToSaveStatus } from './storage';
+import { clearWorkspace, getSaveStatus, getWorkspaceIntegrityIssues, initializeStorage, retryWorkspaceSave, saveWorkspace, subscribeToSaveStatus } from './storage';
 
 afterEach(() => {
   vi.restoreAllMocks();
+});
+
+describe('workspace integrity diagnostics', () => {
+  it('audits the loaded snapshot without changing it', async () => {
+    const snapshot = {
+      subjects: [{ id: 'subject-1', topicRecords: [] }],
+      questions: [{ id: 'question-1', subjectId: 'missing-subject' }],
+    };
+    vi.spyOn(workspaceRepository, 'load').mockResolvedValue(snapshot);
+
+    await initializeStorage();
+
+    expect(getWorkspaceIntegrityIssues()).toMatchObject([
+      { severity: 'warning', code: 'missing-subject', path: 'questions[0]' },
+    ]);
+    expect(snapshot.questions[0].subjectId).toBe('missing-subject');
+  });
 });
 
 describe('workspace save status', () => {
