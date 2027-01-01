@@ -50,7 +50,7 @@ export function usePlanning({ getSubjectStyle, notify }: Pick<ReturnType<typeof 
     const topicId = subj.topicRecords?.find((item) => item.name === topic)?.id;
     setTasks((prev) => [
       {
-        id: createId('t'),
+        id: createId(),
         title: newTaskTitle.trim(),
         time: newTaskTime,
         date: newTaskDate,
