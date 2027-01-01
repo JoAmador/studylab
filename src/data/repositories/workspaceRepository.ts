@@ -41,6 +41,7 @@ export class LocalStorageWorkspaceRepository implements WorkspaceRepository {
   async clear(): Promise<void> {
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(`${STORAGE_KEY}${SNAPSHOT_BACKUP_SUFFIX}`);
+    localStorage.removeItem(`${STORAGE_KEY}.backup.v1`);
   }
 }
 
