@@ -30,9 +30,8 @@ export function useErrors({ subjects, getSubjectStyle, notify }: Pick<ReturnType
         const selectedGroup = groupSubjectsByName(subjects).find(
           (group) => group.subject.name.trim().toLocaleLowerCase() === errorSubjectFilter.trim().toLocaleLowerCase()
         );
-        const matchesSubject = selectedGroup && e.subjectId
-          ? selectedGroup.ids.includes(e.subjectId)
-          : e.subject.trim().toLocaleLowerCase() === errorSubjectFilter.trim().toLocaleLowerCase();
+        const matchesSubject = (selectedGroup?.ids.includes(e.subjectId || '') ?? false) ||
+          e.subject.trim().toLocaleLowerCase() === errorSubjectFilter.trim().toLocaleLowerCase();
         if (!matchesSubject) return false;
       }
       if (
