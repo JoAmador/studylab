@@ -11,6 +11,8 @@ create table if not exists public.user_data (
 
 alter table public.user_data enable row level security;
 alter table public.user_data force row level security;
+revoke all on table public.user_data from anon;
+grant select, insert, update on table public.user_data to authenticated;
 
 drop policy if exists "Users can read their own workspace" on public.user_data;
 create policy "Users can read their own workspace" on public.user_data for select to authenticated using (auth.uid() = user_id);
