@@ -3,13 +3,13 @@ import { useWorkspace } from '../../context/workspace';
 import { TimePicker } from '../ui/TimePicker';
 
 export function NewTaskModal() {
-  const { isNewTaskOpen, setIsNewTaskOpen, newTaskTitle, setNewTaskTitle, newTaskTime, setNewTaskTime, newTaskDate, setNewTaskDate, newTaskSubject, setNewTaskSubject, subjects, addTask } = useWorkspace();
+  const { isNewTaskOpen, closeTaskModal, newTaskTitle, setNewTaskTitle, newTaskDescription, setNewTaskDescription, newTaskTime, setNewTaskTime, newTaskDate, setNewTaskDate, newTaskSubject, setNewTaskSubject, editingTaskId, subjects, saveTask } = useWorkspace();
   return (
     <AnimatePresence>
         {isNewTaskOpen && (
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            onClick={() => setIsNewTaskOpen(false)}
+            onClick={closeTaskModal}
             className="fixed inset-0 z-50 bg-black/40 flex items-center justify-end"
           >
             <motion.div
@@ -18,12 +18,21 @@ export function NewTaskModal() {
               className="modal-surface h-fit max-h-[calc(100dvh-2rem)] w-full max-w-[440px] overflow-y-auto rounded-l-2xl border border-r-0 p-5 sm:p-6 space-y-3 shadow-2xl"
               style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
             >
-              <h3 className="text-[16px] font-bold">Nova tarefa</h3>
+              <div><h3 className="text-[16px] font-bold">{editingTaskId ? 'Editar tarefa' : 'Nova tarefa'}</h3><p className="text-[12px] mt-1" style={{ color: 'var(--ink-muted)' }}>{editingTaskId ? 'Atualize as informações desta atividade.' : 'Organize uma atividade no seu planejamento.'}</p></div>
               <input
                 value={newTaskTitle}
                 onChange={(e) => setNewTaskTitle(e.target.value)}
                 placeholder="Ex: Revisar exercícios de funções"
+                aria-label="Título da tarefa"
                 className="w-full px-3 py-2 rounded-xl border text-[13px] outline-none bg-transparent"
+                style={{ borderColor: 'var(--border)' }}
+              />
+              <textarea
+                value={newTaskDescription}
+                onChange={(e) => setNewTaskDescription(e.target.value)}
+                placeholder="Descrição ou observações (opcional)"
+                rows={3}
+                className="w-full px-3 py-2 rounded-xl border text-[13px] outline-none bg-transparent resize-y"
                 style={{ borderColor: 'var(--border)' }}
               />
               <div className="grid grid-cols-2 gap-2.5">
