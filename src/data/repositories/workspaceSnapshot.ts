@@ -26,7 +26,7 @@ function normalizeLabel(value: unknown): string {
 
 function migrateRelationships(snapshot: WorkspaceSnapshot): WorkspaceSnapshot {
   const next: WorkspaceSnapshot = { ...snapshot };
-  const subjects = Array.isArray(next.subjects) ? next.subjects.filter(isRecord) : [];
+  const subjects = Array.isArray(next.subjects) ? next.subjects.filter(isRecord).map((subject) => ({ ...subject })) : [];
   const subjectByName = new Map<string, Record<string, unknown>>();
   const topicBySubjectAndName = new Map<string, { id: string; name: string }>();
 
