@@ -39,17 +39,20 @@ export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>
     if (!newSubjName.trim()) return;
     const pick =
       SUBJECT_COLOR_PALETTE.find((c) => c.id === newSubjColorId) || SUBJECT_COLOR_PALETTE[0];
+    const subjectId = createId('s');
+    const topics = [...new Set(newSubjTopics.split(',').map((topic) => topic.trim()).filter(Boolean))];
     setSubjects((prev) => [
       ...prev,
       {
-        id: createId('s'),
+        id: subjectId,
         name: newSubjName.trim(),
         color: pick.color,
         pillBg: pick.pillBg,
         pillInk: pick.pillInk,
         weight: 15,
         weeklyTarget: 20,
-        topics: newSubjTopics.split(',').map((t) => t.trim()).filter(Boolean),
+        topics,
+        topicRecords: topics.map((name) => ({ id: createId('topic'), name })),
       },
     ]);
     setNewSubjName('');
@@ -69,12 +72,20 @@ export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>
       notify('Informe o assunto da questão.');
       return false;
     }
-    if (!subject.topics.some((item) => item.toLowerCase() === topic.toLowerCase())) {
+    let topicRecord = (subject.topicRecords || []).find((item) => item.name.toLowerCase() === topic.toLowerCase());
+    if (!topicRecord) {
+      topicRecord = { id: createId('topic'), name: topic };
       setSubjects((prev) => prev.map((item) =>
-        item.id === subject.id ? { ...item, topics: [...item.topics, topic] } : item
+        item.id === subject.id
+          ? {
+              ...item,
+              topics: item.topics.some((name) => name.toLowerCase() === topic.toLowerCase()) ? item.topics : [...item.topics, topic],
+              topicRecords: [...(item.topicRecords || []), topicRecord!],
+            }
+          : item
       ));
     }
-    const created: Question = { ...input, id: createId('Q'), topic };
+    const created: Question = { ...input, id: createId('Q'), topic, subjectId: subject.id, topicId: topicRecord.id };
     setQuestions((prev) => [created, ...prev]);
     notify('Questão cadastrada com sucesso');
     return true;
@@ -86,7 +97,11 @@ export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>
       prev.map((s) => {
         if (s.id !== subjectId) return s;
         if (s.topics.some((t) => t.toLowerCase() === raw.toLowerCase())) return s;
-        return { ...s, topics: [...s.topics, raw] };
+        return {
+          ...s,
+          topics: [...s.topics, raw],
+          topicRecords: [...(s.topicRecords || []), { id: createId('topic'), name: raw }],
+        };
       })
     );
     setTopicInputs((prev) => ({ ...prev, [subjectId]: '' }));
@@ -96,7 +111,11 @@ export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>
     setSubjects((prev) =>
       prev.map((s) =>
         s.id === subjectId
-          ? { ...s, topics: s.topics.filter((t) => t !== topicToRemove) }
+          ? {
+              ...s,
+              topics: s.topics.filter((t) => t !== topicToRemove),
+              topicRecords: (s.topicRecords || []).filter((topic) => topic.name !== topicToRemove),
+            }
           : s
       )
     );
