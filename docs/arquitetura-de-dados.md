@@ -2,56 +2,62 @@
 
 ## Objetivo
 
-Manter a interface e as regras de negócio independentes do mecanismo de persistência. O sistema pode funcionar localmente hoje e receber Supabase no futuro sem que cada tela precise conhecer a API do banco.
+Manter a interface e as regras de negócio independentes do mecanismo de persistência. O aplicativo continua local por padrão até a configuração e validação explícita do Supabase.
 
 ## Camadas
 
-- **features/**: telas e componentes de interface. Consomem o workspace/contexto; não devem acessar localStorage, Supabase ou fazer consultas diretamente.
+- **features/**: telas e componentes. Consomem workspace/contexto; não acessam localStorage, Supabase ou consultas diretamente.
 - **hooks/**: coordenação dos casos de uso e estado de interface/domínio.
-- **domain/** e **lib/**: regras puras, cálculos, validações e FSRS. Não devem depender de React, navegador ou provedor de dados.
+- **domain/** e **lib/**: regras puras, cálculos, validações e FSRS.
 - **data/repositories/**: contratos e adaptadores de persistência.
 - **types/**: modelos compartilhados e contratos de dados.
 
-## Persistência atual
+## Persistência local atual
 
-`WorkspaceRepository` define as operações assíncronas `load()` e `save(snapshot)`. `LocalStorageWorkspaceRepository` é o adaptador atual.
+`WorkspaceRepository` define operações assíncronas `load()`, `save(snapshot)`, `restore(snapshot)` e `clear()`. `LocalStorageWorkspaceRepository` é o adaptador ativo. A inicialização carrega o snapshot antes da montagem do React e as gravações são serializadas para evitar conclusão fora de ordem dentro da aba.
 
-A inicialização carrega o snapshot antes da montagem do React. Isso mantém a leitura síncrona usada pelos hooks sem expor o localStorage às telas. As gravações são serializadas para evitar que atualizações assíncronas sejam persistidas fora de ordem.
+O status de persistência é publicado para a interface (salvando/erro) e permite nova tentativa. Isso não representa sincronização entre abas ou dispositivos.
 
-## Versionamento do snapshot
+## Versionamento e migrações
 
-O snapshot local é salvo em um envelope com `schemaVersion` e `data`. A versão atual é **1**. Na primeira leitura de um snapshot legado sem versão, o repositório:
+O snapshot usa envelope `schemaVersion` e `data`. A versão atual é **2**. A migração v0 (snapshot legado sem envelope) e v1 cria/normaliza catálogos de assuntos e associa referências de matérias/assuntos por ID sempre que o vínculo textual é inequívoco. Antes da migração, o repositório preserva cópia integral com sufixo `.backup.v0` ou `.backup.v1`. IDs já existentes não são regenerados.
 
-1. valida que o conteúdo é um objeto;
-2. cria uma cópia de segurança integral com sufixo `.backup.v0` (sem sobrescrever um backup existente);
-3. grava o mesmo conteúdo dentro do envelope v1;
-4. entrega os dados ao workspace sem renomear ou regenerar IDs existentes.
+Relações ambíguas ou sem matéria correspondente preservam seus rótulos originais; não são associadas arbitrariamente. Campos textuais `subject` e `topic` continuam como rótulos de apresentação e compatibilidade. Os modelos também carregam `subjectId` e `topicId` quando a associação está disponível.
 
-Snapshots inválidos ou de versões futuras geram erro e não são sobrescritos. A inicialização também deixou de remover automaticamente chaves legadas, evitando exclusões sem uma migração confirmada. As futuras transformações de modelo devem ser adicionadas como migrações sequenciais e cobertas por fixtures/testes de cada versão.
+Backups completos passam por validação de estrutura e tipos antes de qualquer restauração. A restauração cria uma cópia de segurança do estado anterior. Snapshots inválidos ou de versões futuras não são sobrescritos.
 
 ## Identificadores
 
-Novos registros usam `createId()`, baseado em UUID v4, com prefixos legíveis opcionais. A alteração não modifica os IDs já persistidos, preservando referências entre questões, histórico, erros e simulados.
+Novos registros usam `createId()`, baseado em UUID v4. IDs antigos são preservados. Alguns registros históricos podem ter IDs textuais com prefixos; não devem ser convertidos cegamente para colunas UUID durante migração relacional.
 
-## Caminho para Supabase
+## Supabase — base preparada, ativação pendente
 
-1. Criar um adaptador `SupabaseWorkspaceRepository` que implemente `WorkspaceRepository`.
-2. Configurar o cliente Supabase em `src/lib/supabase.ts`, usando apenas URL e chave pública anon no frontend. Nunca incluir service role no navegador.
-3. Armazenar o snapshot por usuário (por exemplo, tabela `user_data`, com `user_id` associado a `auth.uid()` e coluna JSONB).
-4. Ativar RLS e políticas que permitam a cada usuário ler e alterar somente sua própria linha.
-5. Trocar a composição de `workspaceRepository` no módulo `src/data/repositories/workspaceRepository.ts`; as telas e os cálculos de domínio permanecem sem mudanças.
-6. Planejar sincronização, conflitos, estados de carregamento/erro e migração dos dados locais antes de habilitar a persistência remota.
+Foi adicionada a migração `supabase/migrations/20270101000000_create_user_workspace.sql`, que cria:
+
+- tabela `public.user_data`, uma linha por usuário autenticado, com payload JSONB, versão de esquema, revisão e data de atualização;
+- RLS forçada e políticas para leitura/inserção/atualização apenas quando `auth.uid() = user_id`;
+- função `save_user_workspace` com compare-and-swap por revisão, que rejeita uma gravação baseada em snapshot obsoleto.
+
+A tabela e a função são infraestrutura SQL; ainda não há cliente Supabase no frontend nem autenticação remota ativa. O aplicativo permanece no adaptador local. Siga [supabase-setup.md](supabase-setup.md) para configuração segura, criação manual do único usuário e plano de migração.
+
+A ativação remota depende de URL/chave pública configuradas no ambiente, SDK e fluxo de autenticação, migração explícita do backup local e testes de integração. Não colocar chave `service_role` no cliente.
+
+## Sincronização e conflitos
+
+A revisão no banco fornece controle otimista de concorrência, mas não resolve mesclagem automática. A futura camada de sincronização deverá:
+1. carregar payload e revisão atuais;
+2. gravar com a revisão esperada;
+3. em conflito, interromper gravações do snapshot obsoleto e buscar a versão remota;
+4. preservar a versão local divergente como backup;
+5. oferecer recuperação/mesclagem explícita, sem “última gravação vence”.
+
+O snapshot único é uma etapa inicial compatível com o workspace atual. Crescimento de histórico e imagens Data URL deverão ser considerados antes de separar domínios em tabelas e arquivos em Supabase Storage.
 
 ## Regras para novas funcionalidades
 
 - Não chamar `localStorage` diretamente em componentes ou hooks de tela.
-- Não importar o cliente Supabase em `features/`, `hooks/` ou `domain/`.
+- Não importar cliente Supabase em `features/`, `hooks/` ou `domain/`.
 - Colocar cálculos e regras testáveis em `domain/` ou `lib/`.
-- Definir contratos de entrada/saída tipados para novos repositórios quando os dados forem separados em tabelas.
-- Usar IDs estáveis para entidades; não depender de posição em arrays como identidade.
-- Preservar datas em ISO 8601 e converter para objetos `Date` somente na camada que precisar calcular ou exibir.
-- Tratar imagens como arquivos/Storage no backend futuro, evitando manter Data URLs grandes no JSON do workspace.
-
-## Limite atual
-
-O repositório ainda persiste o workspace como um único snapshot JSON local. A abstração prepara a substituição do adaptador, e o snapshot agora possui versão e migração inicial de dados legados. Ainda não configura autenticação Supabase, tabelas, Storage, sincronização remota nem resolução de conflitos.
+- Usar IDs estáveis para entidades; não depender de posição em arrays.
+- Preservar datas em ISO 8601.
+- Não ativar persistência remota sem migração, RLS e testes de recuperação/conflito.
