@@ -51,7 +51,7 @@ export interface ReviewHistory {
   stability?: number; difficulty?: number; log?: Record<string, unknown>;
 }
 export interface ErrorNote {
-  id: string; questionId: string; subject: string; topic: string; subjectId?: string; topicId?: string; refLabel: string;
+  id: string; questionId?: string; subject: string; topic: string; subjectId?: string; topicId?: string; refLabel: string;
   title: string; tag: 'Interpretação' | 'Conceito' | 'Cálculo' | 'Diretriz';
   dueToday: boolean; reviewed: boolean; scheduledLabel: string; date: string;
   accuracyLabel: string; whereIMissed: string; note: string;
