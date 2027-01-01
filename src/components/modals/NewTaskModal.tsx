@@ -1,9 +1,19 @@
+import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Trash2 } from 'lucide-react';
 import { useWorkspace } from '../../context/workspace';
 import { TimePicker } from '../ui/TimePicker';
+import { ActionModal } from './ActionModal';
 
 export function NewTaskModal() {
-  const { isNewTaskOpen, closeTaskModal, newTaskTitle, setNewTaskTitle, newTaskDescription, setNewTaskDescription, newTaskTime, setNewTaskTime, newTaskDate, setNewTaskDate, newTaskSubject, setNewTaskSubject, editingTaskId, subjects, saveTask } = useWorkspace();
+  const { isNewTaskOpen, closeTaskModal, newTaskTitle, setNewTaskTitle, newTaskDescription, setNewTaskDescription, newTaskTime, setNewTaskTime, newTaskDate, setNewTaskDate, newTaskSubject, setNewTaskSubject, editingTaskId, subjects, saveTask, removeTask } = useWorkspace();
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const confirmDelete = () => {
+    if (!editingTaskId) return;
+    removeTask(editingTaskId);
+    setConfirmDeleteOpen(false);
+    closeTaskModal();
+  };
   return (
     <AnimatePresence>
         {isNewTaskOpen && (
@@ -63,13 +73,29 @@ export function NewTaskModal() {
                   {subjects.filter((s) => !s.archivedAt || (editingTaskId && s.name === newTaskSubject)).map((s) => <option key={s.id} value={s.name}>{s.name}{s.archivedAt ? ' (arquivada)' : ''}</option>)}
                 </select>
               </div>
-              <div className="flex justify-end gap-2 pt-2">
-                <button onClick={closeTaskModal} className="px-4 py-2 rounded-full border text-[12.5px] cursor-pointer" style={{ borderColor: 'var(--border)' }}>Cancelar</button>
-                <button onClick={saveTask} disabled={!newTaskTitle.trim()} className="px-4 py-2 rounded-full text-[12.5px] font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}>{editingTaskId ? 'Salvar alterações' : 'Adicionar'}</button>
+              <div className="flex items-center justify-between gap-2 pt-2">
+                {editingTaskId ? (
+                  <button type="button" onClick={() => setConfirmDeleteOpen(true)} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-[12px] font-medium cursor-pointer" style={{ color: 'var(--danger-ink)' }}>
+                    <Trash2 className="w-3.5 h-3.5" /> Excluir
+                  </button>
+                ) : <span />}
+                <div className="flex justify-end gap-2">
+                  <button onClick={closeTaskModal} className="px-4 py-2 rounded-full border text-[12.5px] cursor-pointer" style={{ borderColor: 'var(--border)' }}>Cancelar</button>
+                  <button onClick={saveTask} disabled={!newTaskTitle.trim()} className="px-4 py-2 rounded-full text-[12.5px] font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}>{editingTaskId ? 'Salvar alterações' : 'Adicionar'}</button>
+                </div>
               </div>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
+      <ActionModal
+        open={confirmDeleteOpen}
+        title="Excluir tarefa?"
+        description="Essa tarefa será removida permanentemente do planejamento. Essa ação não pode ser desfeita."
+        confirmLabel="Excluir tarefa"
+        danger
+        onConfirm={confirmDelete}
+        onClose={() => setConfirmDeleteOpen(false)}
+      />
   );
 }
