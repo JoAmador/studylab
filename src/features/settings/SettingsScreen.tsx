@@ -11,7 +11,7 @@ export function SettingsScreen() {
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
-                className="max-w-6xl mx-auto space-y-6"
+                className="max-w-7xl mx-auto space-y-6"
               >
                 <div>
                   <h1 className="text-[28px] font-bold tracking-tight">Configurações</h1>
