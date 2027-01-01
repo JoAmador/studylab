@@ -61,6 +61,7 @@ export class LocalStorageWorkspaceRepository implements WorkspaceRepository {
     this.storage.removeItem(STORAGE_KEY);
     this.storage.removeItem(`${STORAGE_KEY}${SNAPSHOT_BACKUP_SUFFIX}`);
     this.storage.removeItem(`${STORAGE_KEY}.backup.v1`);
+    this.storage.removeItem(`${STORAGE_KEY}.backup.v2`);
     // Limpar dados também remove as cópias de recuperação criadas por restaurações anteriores.
     for (let index = this.storage.length - 1; index >= 0; index -= 1) {
       const key = this.storage.key(index);
