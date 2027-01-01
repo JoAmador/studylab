@@ -1,13 +1,13 @@
 import { motion } from 'framer-motion';
-import { List, LayoutGrid, Plus, ChevronLeft, ChevronRight, AlertCircle, ChevronDown, Check } from 'lucide-react';
+import { List, LayoutGrid, Plus, ChevronLeft, ChevronRight, AlertCircle, ChevronDown, Check, Pencil } from 'lucide-react';
 import { buildCalendarCells } from '../../domain/calendar';
 import { useWorkspace } from '../../context/workspace';
 
 export function PlanningScreen() {
   const {
-    setPlanGranularity, planGranularity, setPlanView, planView, setIsNewTaskOpen,
+    setPlanGranularity, planGranularity, setPlanView, planView, openNewTask, startEditingTask,
     setSelectedCalDay, selectedCalDay, calendarMonth, setCalendarMonth,
-    completedTasks, activeTasks, tasks, getSubjectStyle, setNewTaskDate,
+    completedTasks, activeTasks, tasks, getSubjectStyle,
     toggleTask, toggleSubtask, setShowCompletedTasks, showCompletedTasks, errors, setScreen,
   } = useWorkspace();
 
@@ -46,8 +46,7 @@ export function PlanningScreen() {
     setSelectedCalDay(today.getDate());
   };
   const openTask = () => {
-    setNewTaskDate(selectedDate);
-    setIsNewTaskOpen(true);
+    openNewTask(selectedDate);
   };
 
   return (
@@ -157,7 +156,7 @@ export function PlanningScreen() {
                   <div className="flex items-start gap-3">
                     <button onClick={() => toggleTask(task.id)} aria-label="Concluir tarefa" className="mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 cursor-pointer" style={{ borderColor: 'var(--border-strong)' }} />
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-3"><div className="text-[14px] font-semibold">{task.title}</div><span className="text-[12px] font-mono-code shrink-0" style={{ color: 'var(--ink-muted)' }}>{task.time}</span></div>
+                      <div className="flex items-start justify-between gap-3"><div className="min-w-0"><div className="text-[14px] font-semibold">{task.title}</div><span className="text-[12px] font-mono-code" style={{ color: 'var(--ink-muted)' }}>{task.time}</span></div><button type="button" onClick={() => startEditingTask(task)} aria-label={`Editar tarefa: ${task.title}`} title="Editar tarefa" className="p-2 -mt-1 rounded-lg hover:bg-black/5 cursor-pointer shrink-0" style={{ color: 'var(--ink-muted)' }}><Pencil className="w-3.5 h-3.5" /></button></div>
                       {task.description && <p className="text-[12.5px] mt-1" style={{ color: 'var(--ink-secondary)' }}>{task.description}</p>}
                       <div className="flex flex-wrap gap-1.5 mt-3"><span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style={{ backgroundColor: subject.pillBg, color: subject.pillInk }}>{task.subject}</span><span className="px-2.5 py-0.5 rounded-full text-[11px] border" style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)', color: 'var(--ink-secondary)' }}>{task.topic}</span></div>
                       {task.subtasks?.length ? <div className="mt-3 pt-3 border-t space-y-2" style={{ borderColor: 'var(--border)' }}>{task.subtasks.map((subtask) => <button key={subtask.id} onClick={() => toggleSubtask(task.id, subtask.id)} className="flex items-center gap-2.5 text-[12.5px] cursor-pointer"><span className="w-4 h-4 rounded border flex items-center justify-center" style={{ borderColor: subtask.done ? 'var(--ink)' : 'var(--border-strong)', backgroundColor: subtask.done ? 'var(--ink)' : 'transparent', color: 'var(--bg-app)' }}>{subtask.done && <Check className="w-3 h-3" />}</span><span className={subtask.done ? 'line-through opacity-50' : ''}>{subtask.text}</span></button>)}</div> : null}
@@ -171,7 +170,7 @@ export function PlanningScreen() {
               {visibleActive.map((task) => {
                 const subject = getSubjectStyle(task.subject);
                 return <article key={task.id} className="rounded-2xl border p-4 space-y-2" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)', borderLeft: `3px solid ${subject.color}` }}>
-                  <div className="flex justify-between text-[11px]" style={{ color: 'var(--ink-muted)' }}><span className="font-mono-code">{task.time}</span><button onClick={() => toggleTask(task.id)} className="cursor-pointer hover:underline">Concluir</button></div>
+                  <div className="flex justify-between items-center text-[11px]" style={{ color: 'var(--ink-muted)' }}><span className="font-mono-code">{task.time}</span><div className="flex items-center gap-3"><button type="button" onClick={() => startEditingTask(task)} className="cursor-pointer hover:underline inline-flex items-center gap-1"><Pencil className="w-3 h-3" />Editar</button><button onClick={() => toggleTask(task.id)} className="cursor-pointer hover:underline">Concluir</button></div></div>
                   <div className="text-[14px] font-semibold">{task.title}</div>
                   <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style={{ backgroundColor: subject.pillBg, color: subject.pillInk }}>{task.subject}</span>
                 </article>;
