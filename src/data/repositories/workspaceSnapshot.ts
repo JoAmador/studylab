@@ -143,3 +143,54 @@ export function encodeWorkspaceSnapshot(snapshot: WorkspaceSnapshot): VersionedW
 export function isWorkspaceRecord(value: unknown): value is WorkspaceSnapshot {
   return isRecord(value);
 }
+
+/** Valida um backup completo antes de permitir qualquer substituição do workspace. */
+export function validateWorkspaceBackup(value: unknown): WorkspaceSnapshot {
+  const decoded = decodeWorkspaceSnapshot(value);
+  const snapshot = decoded.snapshot;
+  const requiredArrays = ['subjects', 'questions', 'tasks', 'mocks', 'errors', 'sentErrorIds', 'reviewHistory'];
+  for (const key of requiredArrays) {
+    if (!Array.isArray(snapshot[key])) {
+      throw new SnapshotMigrationError(`O backup está incompleto: a seção "${key}" não é uma lista válida.`);
+    }
+  }
+
+  for (const key of ['subjects', 'questions', 'tasks', 'mocks', 'errors', 'reviewHistory'] as const) {
+    const entries = snapshot[key] as unknown[];
+    if (entries.some((entry) => !isRecord(entry))) {
+      throw new SnapshotMigrationError(`O backup contém registros inválidos na seção "${key}".`);
+    }
+  }
+
+  if ((snapshot.sentErrorIds as unknown[]).some((id) => typeof id !== 'string')) {
+    throw new SnapshotMigrationError('O backup contém identificadores de erros inválidos.');
+  }
+
+  const requiredStrings = ['profileName', 'profileEmail', 'profileGoal'];
+  for (const key of requiredStrings) {
+    if (typeof snapshot[key] !== 'string') {
+      throw new SnapshotMigrationError(`O backup está incompleto: o campo "${key}" é inválido.`);
+    }
+  }
+
+  if (!['light', 'paper', 'dark', 'midnight'].includes(String(snapshot.theme))) {
+    throw new SnapshotMigrationError('O backup contém um tema desconhecido.');
+  }
+  if (typeof snapshot.isAuthenticated !== 'boolean' ||
+      typeof snapshot.defaultMockFocus !== 'boolean' ||
+      typeof snapshot.enableSounds !== 'boolean') {
+    throw new SnapshotMigrationError('O backup contém preferências booleanas inválidas.');
+  }
+  if (typeof snapshot.fsrsRetention !== 'number' || snapshot.fsrsRetention < 80 || snapshot.fsrsRetention > 97 ||
+      typeof snapshot.defaultMockDuration !== 'number' || snapshot.defaultMockDuration < 5 || snapshot.defaultMockDuration > 360) {
+    throw new SnapshotMigrationError('O backup contém configurações de estudo fora dos limites permitidos.');
+  }
+  if (snapshot.activeMock !== null && !isRecord(snapshot.activeMock)) {
+    throw new SnapshotMigrationError('A sessão de simulado salva no backup é inválida.');
+  }
+  if (snapshot.mockResult !== null && !isRecord(snapshot.mockResult)) {
+    throw new SnapshotMigrationError('O resultado de simulado salvo no backup é inválido.');
+  }
+
+  return snapshot;
+}
