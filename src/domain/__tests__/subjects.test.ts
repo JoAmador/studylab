@@ -28,11 +28,12 @@ describe('agrupamento de matérias com nomes repetidos', () => {
   });
 
   it('prefere o registro ativo quando há um duplicado arquivado', () => {
-    const archived = { ...sample, archivedAt: '2026-12-31T12:00:00.000Z' };
-    const groups = groupSubjectsByName([archived, sample]);
+    const archived = { ...sample, id: 's1-archived', archivedAt: '2026-12-31T12:00:00.000Z' };
+    const active = { ...sample, id: 's2' };
+    const groups = groupSubjectsByName([archived, active]);
     expect(groups).toHaveLength(1);
     expect(groups[0].subject.archivedAt).toBeUndefined();
-    expect(groups[0].ids).toEqual(['s1', 's1']);
+    expect(groups[0].ids).toEqual(['s1-archived', 's2']);
   });
 
   it('ignora registros sem nome', () => {
