@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { STORAGE_KEY } from '../constants';
-import { LocalStorageWorkspaceRepository } from './workspaceRepository';
+import { configureWorkspaceRepository, getWorkspaceRepository, LocalStorageWorkspaceRepository, workspaceRepository, type WorkspaceRepository } from './workspaceRepository';
 import { CURRENT_SCHEMA_VERSION, SNAPSHOT_BACKUP_SUFFIX, validateWorkspaceBackup } from './workspaceSnapshot';
 
 function mockLocalStorage(initial: Record<string, string> = {}) {
@@ -17,6 +17,36 @@ function mockLocalStorage(initial: Record<string, string> = {}) {
 }
 
 afterEach(() => vi.unstubAllGlobals());
+
+describe('workspace repository composition', () => {
+  it('allows injecting an adapter behind the stable repository facade', async () => {
+    const original = getWorkspaceRepository();
+    const snapshot = { profileName: 'Remoto' };
+    const adapter: WorkspaceRepository = {
+      load: vi.fn().mockResolvedValue(snapshot),
+      save: vi.fn().mockResolvedValue(undefined),
+      restore: vi.fn().mockResolvedValue(undefined),
+      clear: vi.fn().mockResolvedValue(undefined),
+    };
+
+    configureWorkspaceRepository(adapter);
+    try {
+      await expect(workspaceRepository.load()).resolves.toEqual(snapshot);
+      await workspaceRepository.save(snapshot);
+      expect(adapter.load).toHaveBeenCalledOnce();
+      expect(adapter.save).toHaveBeenCalledWith(snapshot);
+    } finally {
+      configureWorkspaceRepository(original);
+    }
+  });
+
+  it('supports an explicitly injected Storage implementation', async () => {
+    const { storage } = mockLocalStorage();
+    const repository = new LocalStorageWorkspaceRepository(storage as unknown as Storage);
+    await repository.save({ profileName: 'Teste' });
+    expect(storage.setItem).toHaveBeenCalledOnce();
+  });
+});
 
 describe('LocalStorageWorkspaceRepository', () => {
   it('returns an empty workspace when no snapshot exists', async () => {
@@ -168,7 +198,7 @@ describe('LocalStorageWorkspaceRepository', () => {
   });
 
   it('removes only the workspace snapshot when cleared', async () => {
-    const { storage, values } = mockLocalStorage({ [STORAGE_KEY]: '{}', [`${STORAGE_KEY}${SNAPSHOT_BACKUP_SUFFIX}`]: '{}', [`${STORAGE_KEY}.backup.v1`]: '{}', [`${STORAGE_KEY}.pre-restore.2026-12-31`]: '{}', unrelated: 'keep' });
+    const { storage, values } = mockLocalStorage({ [STORAGE_KEY]: '{}', [`${STORAGE_KEY}${SNAPSHOT_BACKUP_SUFFIX}`]: '{}', [`${STORAGE_KEY}.backup.v1`]: '{}', [`${STORAGE_KEY}.backup.v2`]: '{}', [`${STORAGE_KEY}.pre-restore.2026-12-31`]: '{}', unrelated: 'keep' });
 
     await new LocalStorageWorkspaceRepository().clear();
 
@@ -176,6 +206,7 @@ describe('LocalStorageWorkspaceRepository', () => {
     expect(values.has(STORAGE_KEY)).toBe(false);
     expect(values.has(`${STORAGE_KEY}${SNAPSHOT_BACKUP_SUFFIX}`)).toBe(false);
     expect(values.has(`${STORAGE_KEY}.backup.v1`)).toBe(false);
+    expect(values.has(`${STORAGE_KEY}.backup.v2`)).toBe(false);
     expect(values.get('unrelated')).toBe('keep');
     expect([...values.keys()].some((key) => key.startsWith(`${STORAGE_KEY}.pre-restore.`))).toBe(false);
   });
