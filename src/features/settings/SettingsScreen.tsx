@@ -1,16 +1,75 @@
-import { useState } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
 import { motion } from 'framer-motion';
-import { Palette, Check, ShieldCheck, Trash2, LogOut } from 'lucide-react';
+import { Palette, Check, ShieldCheck, Trash2, LogOut, Download, Upload, FileJson } from 'lucide-react';
 import { THEME_OPTIONS } from '../../data/constants';
 import { useWorkspace } from '../../context/workspace';
 import { ActionModal } from '../../components/modals/ActionModal';
+import { createWorkspaceBackup } from '../../utils/storage';
+import { validateWorkspaceBackup } from '../../data/repositories/workspaceSnapshot';
 
 export function SettingsScreen() {
-  const { userInitials, notify, profileName, setProfileName, profileEmail, setProfileEmail, profileGoal, setProfileGoal, theme, setTheme, fsrsRetention, setFsrsRetention, defaultMockDuration, setDefaultMockDuration, setDefaultMockFocus, defaultMockFocus, setEnableSounds, enableSounds, handleResetLocalData, handleLogout } = useWorkspace();
+  const { userInitials, notify, profileName, setProfileName, profileEmail, setProfileEmail, profileGoal, setProfileGoal, theme, setTheme, fsrsRetention, setFsrsRetention, defaultMockDuration, setDefaultMockDuration, setDefaultMockFocus, defaultMockFocus, setEnableSounds, enableSounds, handleResetLocalData, handleRestoreBackup, handleLogout } = useWorkspace();
   const [resetStep, setResetStep] = useState<0 | 1 | 2>(0);
   const [resetConfirmation, setResetConfirmation] = useState('');
   const [resetInProgress, setResetInProgress] = useState(false);
   const [resetError, setResetError] = useState<string | null>(null);
+  const [pendingBackup, setPendingBackup] = useState<unknown | null>(null);
+  const [backupFileName, setBackupFileName] = useState('');
+  const [backupError, setBackupError] = useState<string | null>(null);
+  const [backupInProgress, setBackupInProgress] = useState(false);
+  const backupInputRef = useRef<HTMLInputElement>(null);
+
+  const exportBackup = () => {
+    try {
+      const backup = createWorkspaceBackup();
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `study-system-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      notify('Backup completo exportado.');
+    } catch (error) {
+      setBackupError(error instanceof Error ? error.message : 'Não foi possível exportar o backup.');
+    }
+  };
+
+  const readBackupFile = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setBackupError(null);
+    if (file.size > 10 * 1024 * 1024) {
+      setBackupError('O arquivo excede o limite de 10 MB.');
+      return;
+    }
+    try {
+      const parsed: unknown = JSON.parse(await file.text());
+      validateWorkspaceBackup(parsed);
+      setPendingBackup(parsed);
+      setBackupFileName(file.name);
+    } catch (error) {
+      setBackupError(error instanceof Error ? error.message : 'O arquivo não é um backup válido do Study System.');
+    }
+  };
+
+  const confirmBackupRestore = async () => {
+    if (pendingBackup === null || backupInProgress) return;
+    setBackupInProgress(true);
+    setBackupError(null);
+    try {
+      await handleRestoreBackup(pendingBackup);
+      setPendingBackup(null);
+      setBackupFileName('');
+    } catch (error) {
+      setBackupError(error instanceof Error ? error.message : 'Não foi possível restaurar o backup.');
+    } finally {
+      setBackupInProgress(false);
+    }
+  };
 
   const closeResetModal = () => {
     if (resetInProgress) return;
@@ -296,6 +355,36 @@ export function SettingsScreen() {
                   </div>
                 </div>
 
+                {/* Card: Backup completo */}
+                <div className="rounded-2xl border p-6 space-y-4" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+                  <div className="flex items-start gap-3">
+                    <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--ink-secondary)' }}>
+                      <FileJson className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h2 className="text-[15px] font-bold">Backup completo</h2>
+                      <p className="text-[12px] mt-1" style={{ color: 'var(--ink-muted)' }}>
+                        Exporte ou restaure seus dados de estudo. O arquivo inclui matérias, assuntos, questões, histórico FSRS, caderno de erros, simulados, planejamento e preferências.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" onClick={exportBackup} className="px-4 py-2 rounded-full text-[12.5px] font-semibold flex items-center gap-2 cursor-pointer" style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}>
+                      <Download className="w-3.5 h-3.5" />
+                      Exportar backup
+                    </button>
+                    <button type="button" onClick={() => backupInputRef.current?.click()} className="px-4 py-2 rounded-full border text-[12.5px] font-semibold flex items-center gap-2 cursor-pointer" style={{ borderColor: 'var(--border)', color: 'var(--ink-secondary)' }}>
+                      <Upload className="w-3.5 h-3.5" />
+                      Restaurar backup
+                    </button>
+                    <input ref={backupInputRef} type="file" accept=".json,application/json" onChange={(event) => { void readBackupFile(event); }} className="hidden" />
+                  </div>
+                  <p className="text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>
+                    A restauração substitui os dados atuais. Antes disso, o sistema cria uma cópia de segurança automática do estado atual. Arquivos JSON de até 10 MB são aceitos.
+                  </p>
+                  {backupError && <p role="alert" className="text-[12px]" style={{ color: 'var(--danger-ink)' }}>{backupError}</p>}
+                </div>
+
                 {/* Card: Modelo de importação para NotebookLM */}
                 <div className="rounded-2xl border p-6 space-y-4" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
                   <div>
@@ -405,6 +494,23 @@ export function SettingsScreen() {
             )}
           </div>
         )}
+      </ActionModal>
+
+      <ActionModal
+        open={pendingBackup !== null}
+        title="Restaurar backup completo?"
+        description={`O arquivo "${backupFileName}" será restaurado. Isso substituirá matérias, questões, revisões, simulados, planejamento e preferências atuais. Uma cópia do estado atual será preservada automaticamente antes da substituição.`}
+        confirmLabel={backupInProgress ? 'Restaurando…' : 'Restaurar backup'}
+        confirmDisabled={backupInProgress}
+        onConfirm={() => { void confirmBackupRestore(); }}
+        onClose={() => {
+          if (backupInProgress) return;
+          setPendingBackup(null);
+          setBackupFileName('');
+          setBackupError(null);
+        }}
+      >
+        {backupError && <p role="alert" className="text-[12px]" style={{ color: 'var(--danger-ink)' }}>{backupError}</p>}
       </ActionModal>
     </>
   );
