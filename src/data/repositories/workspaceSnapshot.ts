@@ -45,7 +45,7 @@ function migrateRelationships(snapshot: WorkspaceSnapshot): WorkspaceSnapshot {
     for (const name of names) {
       const normalized = normalizeLabel(name);
       if (!normalized || seen.has(normalized)) continue;
-      topicRecords.push({ id: createId('topic'), name: name.trim() });
+      topicRecords.push({ id: createId(), name: name.trim() });
       seen.add(normalized);
     }
 
