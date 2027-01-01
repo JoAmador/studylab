@@ -116,13 +116,19 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
     const totalSec = Math.max(60, (Number(buildMockHours) || 0) * 3600 + (Number(buildMockMinutes) || 0) * 60);
 
     // Apenas matérias ainda cadastradas e explicitamente selecionadas podem entrar no simulado.
-    const selectedSubjects = new Set(
-      subjects
-        .filter((subject) => !subject.archivedAt && buildMockSubjects.includes(subject.name))
-        .map((subject) => subject.name)
+    const selectedSubjectRecords = subjects.filter(
+      (subject) => !subject.archivedAt && buildMockSubjects.includes(subject.name)
+    );
+    const selectedSubjects = new Set(selectedSubjectRecords.map((subject) => subject.name));
+    const selectedSubjectIds = new Set(selectedSubjectRecords.map((subject) => subject.id));
+    const selectedTopicIds = new Set(
+      selectedSubjectRecords
+        .flatMap((subject) => subject.topicRecords || [])
+        .filter((topic) => buildMockTopics.includes(topic.name))
+        .map((topic) => topic.id)
     );
 
-    if (selectedSubjects.size === 0) {
+    if (selectedSubjectIds.size === 0) {
       notify('Selecione ao menos uma matéria cadastrada para criar o simulado.');
       return;
     }
@@ -132,8 +138,12 @@ export function useMocks({ subjects, questions, setSidebarOpen, setScreen, notif
       const matchType = buildMockQuestionType === 'mixed' ||
         (buildMockQuestionType === 'flashcard' && questionType === 'flashcard') ||
         (buildMockQuestionType === 'multiple-choice' && questionType !== 'flashcard');
-      const matchSubject = selectedSubjects.has(q.subject);
-      const matchTopic = buildMockTopics.length === 0 || buildMockTopics.includes(q.topic);
+      const matchSubject = q.subjectId
+        ? selectedSubjectIds.has(q.subjectId)
+        : selectedSubjects.has(q.subject);
+      const matchTopic = buildMockTopics.length === 0 || (q.topicId
+        ? selectedTopicIds.has(q.topicId)
+        : buildMockTopics.includes(q.topic));
       return matchType && matchSubject && matchTopic;
     });
 
