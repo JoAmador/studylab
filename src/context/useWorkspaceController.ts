@@ -17,7 +17,7 @@ export function useWorkspaceController() {
   const accountState = useAccount({ notify: uiState.notify, setScreen: uiState.setScreen });
   const subjectsState = useSubjects({ notify: uiState.notify });
   const planningState = usePlanning({ getSubjectStyle: subjectsState.getSubjectStyle, notify: uiState.notify });
-  const errorsState = useErrors({ getSubjectStyle: subjectsState.getSubjectStyle, notify: uiState.notify });
+  const errorsState = useErrors({ subjects: subjectsState.subjects, getSubjectStyle: subjectsState.getSubjectStyle, notify: uiState.notify });
 
   const studioState = useStudio({ questions: subjectsState.questions, setQuestions: subjectsState.setQuestions, fsrsRetention: accountState.fsrsRetention });
   const mocksState = useMocks({ subjects: subjectsState.subjects, questions: subjectsState.questions, setSidebarOpen: uiState.setSidebarOpen, setScreen: uiState.setScreen, notify: uiState.notify, screen: uiState.screen, isCmdOpen: uiState.isCmdOpen, setErrors: errorsState.setErrors, setReviewHistory: studioState.setReviewHistory });
