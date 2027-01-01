@@ -155,11 +155,35 @@ export function validateWorkspaceBackup(value: unknown): WorkspaceSnapshot {
     }
   }
 
-  for (const key of ['subjects', 'questions', 'tasks', 'mocks', 'errors', 'reviewHistory'] as const) {
+  const stringFields = {
+    subjects: ['id', 'name'],
+    questions: ['id', 'subject', 'topic', 'statement'],
+    tasks: ['id', 'title'],
+    mocks: ['id', 'title'],
+    errors: ['id', 'title', 'subject', 'topic'],
+    reviewHistory: ['id', 'questionId', 'reviewedAt'],
+  } as const;
+  for (const key of Object.keys(stringFields) as Array<keyof typeof stringFields>) {
     const entries = snapshot[key] as unknown[];
-    if (entries.some((entry) => !isRecord(entry))) {
-      throw new SnapshotMigrationError(`O backup contém registros inválidos na seção "${key}".`);
+    for (const [index, entry] of entries.entries()) {
+      if (!isRecord(entry) || stringFields[key].some((field) => typeof entry[field] !== 'string' || !(entry[field] as string).trim())) {
+        throw new SnapshotMigrationError(`O backup contém um registro inválido na seção "${key}" (posição ${index + 1}).`);
+      }
     }
+  }
+  if ((snapshot.subjects as Array<Record<string, unknown>>).some((subject) =>
+    !Array.isArray(subject.topics) || subject.topics.some((topic) => typeof topic !== 'string'))) {
+    throw new SnapshotMigrationError('O backup contém uma lista de assuntos inválida.');
+  }
+  if ((snapshot.questions as Array<Record<string, unknown>>).some((question) =>
+    !Array.isArray(question.options) || question.options.some((option) => typeof option !== 'string'))) {
+    throw new SnapshotMigrationError('O backup contém alternativas de questões inválidas.');
+  }
+  if ((snapshot.tasks as Array<Record<string, unknown>>).some((task) => typeof task.done !== 'boolean')) {
+    throw new SnapshotMigrationError('O backup contém tarefas com estado inválido.');
+  }
+  if ((snapshot.mocks as Array<Record<string, unknown>>).some((mock) => !Array.isArray(mock.bySubject))) {
+    throw new SnapshotMigrationError('O backup contém resultados de simulados inválidos.');
   }
 
   if ((snapshot.sentErrorIds as unknown[]).some((id) => typeof id !== 'string')) {
