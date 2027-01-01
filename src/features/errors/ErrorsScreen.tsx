@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Search, Plus, ChevronLeft, ChevronRight, ChevronDown, CheckCircle2 } from 'lucide-react';
 import { useWorkspace } from '../../context/workspace';
+import { groupSubjectsByName } from '../../domain/subjects';
 
 export function ErrorsScreen() {
   const [annotationPage, setAnnotationPage] = useState(1);
@@ -32,6 +33,7 @@ export function ErrorsScreen() {
   useEffect(() => { setRelatedErrorsExpanded(false); }, [activeSelectedError?.id]);
   const relatedErrors = [...otherErrorsSameSubject].sort((a, b) => Number(a.reviewed) - Number(b.reviewed));
   const visibleRelatedErrors = relatedErrorsExpanded ? relatedErrors : relatedErrors.slice(0, 3);
+  const subjectGroups = useMemo(() => groupSubjectsByName(subjects), [subjects]);
 
   if (errors.length === 0) {
     return (
@@ -159,7 +161,7 @@ export function ErrorsScreen() {
                       >
                         Todas as matérias
                       </button>
-                      {subjects.map((s) => (
+                      {subjectGroups.map(({ subject: s, ids }) => (
                         <button
                           key={s.id}
                           onClick={() => setErrorSubjectFilter(s.name)}
@@ -174,7 +176,7 @@ export function ErrorsScreen() {
                             {s.name}
                           </span>
                           <span className="font-mono-code text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-                            {errors.filter((e) => e.subject === s.name).length}
+                            {errors.filter((e) => (e.subjectId ? ids.includes(e.subjectId) : e.subject.trim().toLocaleLowerCase() === s.name.trim().toLocaleLowerCase())).length}
                           </span>
                         </button>
                       ))}
