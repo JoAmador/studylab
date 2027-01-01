@@ -57,9 +57,7 @@ export function AppShell() {
         )}
 
         <div className="flex-1 p-5 sm:p-7 max-w-7xl w-full mx-auto">
-          <div className="flex min-h-5 justify-end mb-2">
-            <SaveStatusIndicator />
-          </div>
+          <SaveStatusIndicator />
           <AnimatePresence mode="wait">
             {screen === 'planning' && <Suspense key="planning" fallback={<ScreenLoading />}><PlanningScreen /></Suspense>}
             {screen === 'mocks' && <Suspense key="mocks" fallback={<ScreenLoading />}><MocksScreen /></Suspense>}
