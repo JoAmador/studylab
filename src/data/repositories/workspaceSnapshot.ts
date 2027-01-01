@@ -28,12 +28,14 @@ function migrateRelationships(snapshot: WorkspaceSnapshot): WorkspaceSnapshot {
   const next: WorkspaceSnapshot = { ...snapshot };
   const subjects = Array.isArray(next.subjects) ? next.subjects.filter(isRecord).map((subject) => ({ ...subject })) : [];
   const subjectByName = new Map<string, Record<string, unknown>>();
+  const subjectById = new Map<string, Record<string, unknown>>();
   const topicBySubjectAndName = new Map<string, { id: string; name: string }>();
 
   for (const subject of subjects) {
     const subjectId = typeof subject.id === 'string' ? subject.id : '';
     const subjectName = normalizeLabel(subject.name);
     if (subjectName && subjectId) subjectByName.set(subjectName, subject);
+    if (subjectId) subjectById.set(subjectId, subject);
 
     const existingTopics = Array.isArray(subject.topicRecords)
       ? subject.topicRecords.filter((topic): topic is Record<string, unknown> => isRecord(topic) && typeof topic.id === 'string' && typeof topic.name === 'string')
@@ -59,15 +61,16 @@ function migrateRelationships(snapshot: WorkspaceSnapshot): WorkspaceSnapshot {
   const attachRelationship = (value: unknown): unknown => {
     if (!isRecord(value)) return value;
     const subjectName = normalizeLabel(value.subject);
-    const subject = subjectByName.get(subjectName);
+    const subject = (typeof value.subjectId === 'string' ? subjectById.get(value.subjectId) : undefined)
+      || subjectByName.get(subjectName);
     if (!subject || typeof subject.id !== 'string') return value;
 
     const topicName = normalizeLabel(value.topic);
     const topic = topicBySubjectAndName.get(`${subject.id}::${topicName}`);
     return {
       ...value,
-      subjectId: typeof value.subjectId === 'string' && value.subjectId ? value.subjectId : subject.id,
-      ...(topic ? { topicId: typeof value.topicId === 'string' && value.topicId ? value.topicId : topic.id } : {}),
+      subjectId: subject.id,
+      ...(topic ? { topicId: topic.id } : {}),
     };
   };
 
