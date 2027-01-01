@@ -1,4 +1,5 @@
 import { workspaceRepository, type WorkspaceSnapshot } from '../data/repositories/workspaceRepository';
+import { encodeWorkspaceSnapshot, validateWorkspaceBackup } from '../data/repositories/workspaceSnapshot';
 
 export type WorkspaceSaveState = 'idle' | 'saving' | 'saved' | 'error';
 export interface WorkspaceSaveStatus {
@@ -81,4 +82,20 @@ export function clearWorkspace(): Promise<void> {
     cachedWorkspace = {};
     latestSnapshot = {};
   });
+}
+
+
+/** Gera o envelope versionado do snapshot completo mais recente. */
+export function createWorkspaceBackup() {
+  return encodeWorkspaceSnapshot(latestSnapshot);
+}
+
+/** Valida e restaura o backup; o repositório preserva o estado anterior antes da gravação. */
+export function restoreWorkspaceBackup(value: unknown): Promise<WorkspaceSnapshot> {
+  const snapshot = validateWorkspaceBackup(value);
+  return enqueuePersistence(async () => {
+    await workspaceRepository.restore(snapshot);
+    cachedWorkspace = snapshot;
+    latestSnapshot = snapshot;
+  }).then(() => snapshot);
 }
