@@ -160,8 +160,8 @@ export function validateWorkspaceBackup(value: unknown): WorkspaceSnapshot {
     questions: ['id', 'subject', 'topic', 'statement'],
     tasks: ['id', 'title'],
     mocks: ['id', 'title'],
-    errors: ['id', 'title', 'subject', 'topic'],
-    reviewHistory: ['id', 'questionId', 'reviewedAt'],
+    errors: ['id', 'title', 'subject', 'topic', 'refLabel', 'tag', 'scheduledLabel', 'date', 'accuracyLabel', 'whereIMissed', 'note'],
+    reviewHistory: ['id', 'questionId', 'subject', 'topic', 'reviewedAt', 'grade', 'source'],
   } as const;
   for (const key of Object.keys(stringFields) as Array<keyof typeof stringFields>) {
     const entries = snapshot[key] as unknown[];
@@ -186,6 +186,12 @@ export function validateWorkspaceBackup(value: unknown): WorkspaceSnapshot {
     throw new SnapshotMigrationError('O backup contém resultados de simulados inválidos.');
   }
 
+  if ((snapshot.errors as Array<Record<string, unknown>>).some((error) => typeof error.dueToday !== 'boolean' || typeof error.reviewed !== 'boolean')) {
+    throw new SnapshotMigrationError('O backup contém registros do caderno de erros com estado inválido.');
+  }
+  if ((snapshot.reviewHistory as Array<Record<string, unknown>>).some((review) => typeof review.correct !== 'boolean' || !['Again', 'Hard', 'Good', 'Easy'].includes(String(review.grade)) || !['review', 'mock'].includes(String(review.source)))) {
+    throw new SnapshotMigrationError('O backup contém registros de revisão FSRS inválidos.');
+  }
   if ((snapshot.sentErrorIds as unknown[]).some((id) => typeof id !== 'string')) {
     throw new SnapshotMigrationError('O backup contém identificadores de erros inválidos.');
   }
