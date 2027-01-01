@@ -9,6 +9,8 @@ function mockLocalStorage(initial: Record<string, string> = {}) {
     getItem: vi.fn((key: string) => values.get(key) ?? null),
     setItem: vi.fn((key: string, value: string) => values.set(key, value)),
     removeItem: vi.fn((key: string) => values.delete(key)),
+    key: vi.fn((index: number) => [...values.keys()][index] ?? null),
+    get length() { return values.size; },
   };
   vi.stubGlobal('localStorage', storage);
   return { storage, values };
@@ -123,7 +125,7 @@ describe('LocalStorageWorkspaceRepository', () => {
   });
 
   it('removes only the workspace snapshot when cleared', async () => {
-    const { storage, values } = mockLocalStorage({ [STORAGE_KEY]: '{}', [`${STORAGE_KEY}${SNAPSHOT_BACKUP_SUFFIX}`]: '{}', [`${STORAGE_KEY}.backup.v1`]: '{}', unrelated: 'keep' });
+    const { storage, values } = mockLocalStorage({ [STORAGE_KEY]: '{}', [`${STORAGE_KEY}${SNAPSHOT_BACKUP_SUFFIX}`]: '{}', [`${STORAGE_KEY}.backup.v1`]: '{}', [`${STORAGE_KEY}.pre-restore.2026-12-31`]: '{}', unrelated: 'keep' });
 
     await new LocalStorageWorkspaceRepository().clear();
 
@@ -132,6 +134,7 @@ describe('LocalStorageWorkspaceRepository', () => {
     expect(values.has(`${STORAGE_KEY}${SNAPSHOT_BACKUP_SUFFIX}`)).toBe(false);
     expect(values.has(`${STORAGE_KEY}.backup.v1`)).toBe(false);
     expect(values.get('unrelated')).toBe('keep');
+    expect([...values.keys()].some((key) => key.startsWith(`${STORAGE_KEY}.pre-restore.`))).toBe(false);
   });
   it('preserves the original snapshot and backup when writing the migrated snapshot fails', async () => {
     const legacy = {
