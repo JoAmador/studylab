@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { STORAGE_KEY } from '../constants';
 import { LocalStorageWorkspaceRepository } from './workspaceRepository';
-import { CURRENT_SCHEMA_VERSION, SNAPSHOT_BACKUP_SUFFIX } from './workspaceSnapshot';
+import { CURRENT_SCHEMA_VERSION, SNAPSHOT_BACKUP_SUFFIX, validateWorkspaceBackup } from './workspaceSnapshot';
 
 function mockLocalStorage(initial: Record<string, string> = {}) {
   const values = new Map(Object.entries(initial));
@@ -179,4 +179,82 @@ describe('LocalStorageWorkspaceRepository', () => {
     expect(question.topicId).toBe('topic-stable');
   });
 
+});
+
+
+describe('workspace backup validation and restore', () => {
+  const completeSnapshot = {
+    theme: 'light',
+    screen: 'planning',
+    isAuthenticated: true,
+    profileName: 'Estudante',
+    profileEmail: 'estudante@example.com',
+    profileGoal: 'Nutrição',
+    fsrsRetention: 90,
+    defaultMockDuration: 40,
+    defaultMockFocus: true,
+    enableSounds: true,
+    subjects: [{ id: 'subject-1', name: 'Nutrição', topics: ['Bioquímica'] }],
+    questions: [{ id: 'question-1', subject: 'Nutrição', topic: 'Bioquímica' }],
+    tasks: [{ id: 'task-1', title: 'Revisar', done: false }],
+    mocks: [{ id: 'mock-1', title: 'Simulado' }],
+    errors: [{ id: 'error-1', title: 'Erro' }],
+    activeMock: null,
+    mockResult: null,
+    sentErrorIds: [],
+    reviewHistory: [{ id: 'review-1', questionId: 'question-1' }],
+  };
+
+  it('accepts a complete versioned backup and preserves all sections', () => {
+    const decoded = validateWorkspaceBackup({
+      schemaVersion: CURRENT_SCHEMA_VERSION,
+      data: completeSnapshot,
+    });
+    expect(decoded).toEqual(completeSnapshot);
+  });
+
+  it('rejects incomplete backups before they can replace workspace data', () => {
+    const incomplete = { ...completeSnapshot };
+    delete (incomplete as Partial<typeof completeSnapshot>).reviewHistory;
+
+    expect(() => validateWorkspaceBackup({
+      schemaVersion: CURRENT_SCHEMA_VERSION,
+      data: incomplete,
+    })).toThrow(/incompleto/i);
+  });
+
+  it('preserves the current snapshot before restoring a valid backup', async () => {
+    const currentRaw = JSON.stringify({ schemaVersion: CURRENT_SCHEMA_VERSION, data: { profileName: 'Atual' } });
+    const { values } = mockLocalStorage({ [STORAGE_KEY]: currentRaw });
+    const repository = new LocalStorageWorkspaceRepository();
+
+    await repository.restore(completeSnapshot);
+
+    const recoveryEntries = [...values.entries()].filter(([key]) => key.startsWith(`${STORAGE_KEY}.pre-restore.`));
+    expect(recoveryEntries).toHaveLength(1);
+    expect(recoveryEntries[0][1]).toBe(currentRaw);
+    expect(JSON.parse(values.get(STORAGE_KEY) ?? '{}')).toEqual({
+      schemaVersion: CURRENT_SCHEMA_VERSION,
+      data: completeSnapshot,
+    });
+  });
+
+  it('keeps the current snapshot intact if the restored snapshot cannot be written', async () => {
+    const currentRaw = JSON.stringify({ schemaVersion: CURRENT_SCHEMA_VERSION, data: { profileName: 'Atual' } });
+    const values = new Map([[STORAGE_KEY, currentRaw]]);
+    const storage = {
+      getItem: vi.fn((key: string) => values.get(key) ?? null),
+      setItem: vi.fn((key: string, value: string) => {
+        if (key === STORAGE_KEY) throw new Error('Quota de armazenamento excedida');
+        values.set(key, value);
+      }),
+      removeItem: vi.fn((key: string) => values.delete(key)),
+    };
+    vi.stubGlobal('localStorage', storage);
+    const repository = new LocalStorageWorkspaceRepository();
+
+    await expect(repository.restore(completeSnapshot)).rejects.toThrow('Quota de armazenamento excedida');
+    expect(values.get(STORAGE_KEY)).toBe(currentRaw);
+    expect([...values.keys()].some((key) => key.startsWith(`${STORAGE_KEY}.pre-restore.`))).toBe(true);
+  });
 });
