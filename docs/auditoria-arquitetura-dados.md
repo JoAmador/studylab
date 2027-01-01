@@ -28,7 +28,7 @@ Foi adicionado `auditWorkspaceIntegrity(snapshot)`, que identifica:
 - referências a assuntos inexistentes ou que não pertencem à matéria vinculada;
 - referências a assuntos sem `subjectId`.
 
-A auditoria é somente de leitura. Não remove nem altera registros, preservando a possibilidade de recuperar referências históricas. O diagnóstico tem testes unitários.
+A auditoria é executada na inicialização e atualizada após gravação/restauração. Os resultados ficam disponíveis por `getWorkspaceIntegrityIssues()`. O diagnóstico é somente de leitura; não remove nem altera registros, preservando a possibilidade de recuperar referências históricas. A função e sua execução automática têm testes unitários.
 
 ### Limites restantes
 
