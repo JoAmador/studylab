@@ -46,6 +46,8 @@ export function usePlanning({ getSubjectStyle, notify }: Pick<ReturnType<typeof 
   const addTask = () => {
     if (!newTaskTitle.trim()) return;
     const subj = getSubjectStyle(newTaskSubject);
+    const topic = subj.topics[0] || 'Geral';
+    const topicId = subj.topicRecords?.find((item) => item.name === topic)?.id;
     setTasks((prev) => [
       {
         id: createId('t'),
@@ -53,7 +55,9 @@ export function usePlanning({ getSubjectStyle, notify }: Pick<ReturnType<typeof 
         time: newTaskTime,
         date: newTaskDate,
         subject: subj.name,
-        topic: subj.topics[0] || 'Geral',
+        topic,
+        subjectId: subj.id === 'unassigned' ? undefined : subj.id,
+        topicId,
         done: false,
       },
       ...prev,
