@@ -2,33 +2,47 @@
 
 ## Objetivo
 
-Manter a interface e as regras de negócio independentes do mecanismo de persistência. O aplicativo continua local por padrão até a configuração e validação explícita do Supabase.
+Manter a interface e as regras de negócio independentes do mecanismo de persistência. O aplicativo continua local por padrão até a configuração e validação explícita de um adaptador remoto.
 
 ## Camadas
 
 - **features/**: telas e componentes. Consomem workspace/contexto; não acessam localStorage, Supabase ou consultas diretamente.
 - **hooks/**: coordenação dos casos de uso e estado de interface/domínio.
 - **domain/** e **lib/**: regras puras, cálculos, validações e FSRS.
-- **data/repositories/**: contratos e adaptadores de persistência.
+- **data/repositories/**: contratos, composição e adaptadores de persistência.
 - **types/**: modelos compartilhados e contratos de dados.
 
-## Persistência local atual
+## Persistência e composição
 
-`WorkspaceRepository` define operações assíncronas `load()`, `save(snapshot)`, `restore(snapshot)` e `clear()`. `LocalStorageWorkspaceRepository` é o adaptador ativo. A inicialização carrega o snapshot antes da montagem do React e as gravações são serializadas para evitar conclusão fora de ordem dentro da aba.
+`WorkspaceRepository` define as operações assíncronas `load()`, `save(snapshot)`, `restore(snapshot)` e `clear()`. `LocalStorageWorkspaceRepository` é o adaptador ativo por padrão.
 
-O status de persistência é publicado para a interface (salvando/erro) e permite nova tentativa. Isso não representa sincronização entre abas ou dispositivos.
+O módulo exporta uma fachada estável `workspaceRepository` e permite injetar outro adaptador com `configureWorkspaceRepository(repository)`. A configuração deve acontecer no bootstrap, antes de `initializeStorage()`. Assim, o serviço de persistência e os hooks não precisam conhecer Supabase ou outro provedor.
+
+O adaptador local recebe uma implementação de `Storage` injetável para testes e usa `globalThis.localStorage` no navegador. O serviço `utils/storage.ts` centraliza cache, fila de gravação, status, retry, backup e restauração. As gravações são ordenadas dentro da aba; isso não constitui coordenação entre abas ou dispositivos.
 
 ## Versionamento e migrações
 
-O snapshot usa envelope `schemaVersion` e `data`. A versão atual é **2**. A migração v0 (snapshot legado sem envelope) e v1 cria/normaliza catálogos de assuntos e associa referências de matérias/assuntos por ID sempre que o vínculo textual é inequívoco. Antes da migração, o repositório preserva cópia integral com sufixo `.backup.v0` ou `.backup.v1`. IDs já existentes não são regenerados.
+O snapshot usa envelope `schemaVersion` e `data`. A versão atual é **3**.
 
-Relações ambíguas ou sem matéria correspondente preservam seus rótulos originais; não são associadas arbitrariamente. Campos textuais `subject` e `topic` continuam como rótulos de apresentação e compatibilidade. Os modelos também carregam `subjectId` e `topicId` quando a associação está disponível.
+- **v0:** snapshot legado sem envelope.
+- **v1 e v2:** migração das referências de matérias/assuntos e normalização dos registros de assunto.
+- **v3:** versão atual, com as relações estáveis normalizadas na leitura dos snapshots anteriores.
+
+Antes de migrar, o repositório preserva uma cópia integral com sufixo `.backup.v0`, `.backup.v1` ou `.backup.v2`. IDs já existentes são preservados. IDs ausentes em matérias/assuntos legados são criados uma única vez durante a migração e persistidos junto ao snapshot novo.
+
+A associação por rótulo só acontece quando o nome da matéria é inequívoco. Quando existem matérias homônimas, a migração não escolhe uma delas arbitrariamente: preserva os rótulos e deixa a relação sem ID para auditoria. Se um registro já contém `subjectId`, a migração respeita esse identificador e não o substitui por uma associação textual diferente.
+
+Os campos textuais `subject` e `topic` continuam como rótulos de apresentação e compatibilidade. Os modelos carregam também `subjectId` e `topicId` quando a associação está disponível.
+
+## Integridade
+
+`auditWorkspaceIntegrity(snapshot)` executa um diagnóstico somente de leitura para identificar IDs duplicados e referências de matéria/assunto ausentes ou inconsistentes em questões, tarefas, erros, revisões e simulados. O diagnóstico não corrige nem exclui registros automaticamente, porque referências históricas podem exigir decisão explícita.
 
 Backups completos passam por validação de estrutura e tipos antes de qualquer restauração. A restauração cria uma cópia de segurança do estado anterior. Snapshots inválidos ou de versões futuras não são sobrescritos.
 
 ## Identificadores
 
-Novos registros usam `createId()`, baseado em UUID v4. IDs antigos são preservados. Alguns registros históricos podem ter IDs textuais com prefixos; não devem ser convertidos cegamente para colunas UUID durante migração relacional.
+Novos registros usam `createId()`, baseado em UUID v4 quando a API criptográfica do ambiente está disponível. IDs antigos nunca são regenerados automaticamente; registros históricos com IDs textuais devem ser preservados durante futuras migrações relacionais.
 
 ## Supabase — base preparada, ativação pendente
 
