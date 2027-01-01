@@ -63,8 +63,8 @@ export function NewTaskModal() {
                 </select>
               </div>
               <div className="flex justify-end gap-2 pt-2">
-                <button onClick={() => setIsNewTaskOpen(false)} className="px-4 py-2 rounded-full border text-[12.5px] cursor-pointer" style={{ borderColor: 'var(--border)' }}>Cancelar</button>
-                <button onClick={addTask} className="px-4 py-2 rounded-full text-[12.5px] font-semibold cursor-pointer" style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}>Adicionar</button>
+                <button onClick={closeTaskModal} className="px-4 py-2 rounded-full border text-[12.5px] cursor-pointer" style={{ borderColor: 'var(--border)' }}>Cancelar</button>
+                <button onClick={saveTask} disabled={!newTaskTitle.trim()} className="px-4 py-2 rounded-full text-[12.5px] font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}>{editingTaskId ? 'Salvar alterações' : 'Adicionar'}</button>
               </div>
             </motion.div>
           </motion.div>
