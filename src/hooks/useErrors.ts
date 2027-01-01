@@ -6,6 +6,7 @@ import type { useUi } from './useUi';
 import { readSaved } from '../utils/storage';
 import { formatDayMonth } from '../utils/date';
 import { createId } from '../utils/createId';
+import { groupSubjectsByName } from '../domain/subjects';
 
 export function useErrors({ subjects, getSubjectStyle, notify }: Pick<ReturnType<typeof useSubjects>, 'subjects' | 'getSubjectStyle'> & Pick<ReturnType<typeof useUi>, 'notify'>) {
   const [errors, setErrors] = useState<ErrorNote[]>(() => readSaved('errors', INITIAL_ERRORS));
@@ -26,10 +27,12 @@ export function useErrors({ subjects, getSubjectStyle, notify }: Pick<ReturnType
       if (errorTab === 'Hoje' && !e.dueToday) return false;
       if (errorTab === 'Agendadas' && e.dueToday) return false;
       if (errorSubjectFilter !== 'Todas') {
-        const selectedSubject = subjects.find((subject) => subject.name === errorSubjectFilter);
-        const matchesSubject = selectedSubject && e.subjectId
-          ? e.subjectId === selectedSubject.id
-          : e.subject === errorSubjectFilter;
+        const selectedGroup = groupSubjectsByName(subjects).find(
+          (group) => group.subject.name.trim().toLocaleLowerCase() === errorSubjectFilter.trim().toLocaleLowerCase()
+        );
+        const matchesSubject = selectedGroup && e.subjectId
+          ? selectedGroup.ids.includes(e.subjectId)
+          : e.subject.trim().toLocaleLowerCase() === errorSubjectFilter.trim().toLocaleLowerCase();
         if (!matchesSubject) return false;
       }
       if (
