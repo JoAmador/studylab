@@ -93,6 +93,7 @@ export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>
   const addTopicToSubject = (subjectId: string) => {
     const raw = (topicInputs[subjectId] || '').trim();
     if (!raw) return;
+    const topicRecord = { id: createId('topic'), name: raw };
     setSubjects((prev) =>
       prev.map((s) => {
         if (s.id !== subjectId) return s;
@@ -100,7 +101,7 @@ export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>
         return {
           ...s,
           topics: [...s.topics, raw],
-          topicRecords: [...(s.topicRecords || []), { id: createId('topic'), name: raw }],
+          topicRecords: [...(s.topicRecords || []), topicRecord],
         };
       })
     );
