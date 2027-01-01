@@ -206,7 +206,7 @@ export function validateWorkspaceBackup(value: unknown): WorkspaceSnapshot {
     throw new SnapshotMigrationError('O backup contém preferências booleanas inválidas.');
   }
   if (typeof snapshot.fsrsRetention !== 'number' || snapshot.fsrsRetention < 80 || snapshot.fsrsRetention > 97 ||
-      typeof snapshot.defaultMockDuration !== 'number' || snapshot.defaultMockDuration < 5 || snapshot.defaultMockDuration > 360) {
+      typeof snapshot.defaultMockDuration !== 'number' || snapshot.defaultMockDuration < 0 || snapshot.defaultMockDuration > 360) {
     throw new SnapshotMigrationError('O backup contém configurações de estudo fora dos limites permitidos.');
   }
   if (snapshot.activeMock !== null && !isRecord(snapshot.activeMock)) {
