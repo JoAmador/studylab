@@ -73,14 +73,17 @@ export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>
       return false;
     }
     let topicRecord = (subject.topicRecords || []).find((item) => item.name.toLowerCase() === topic.toLowerCase());
-    if (!topicRecord) {
-      topicRecord = { id: createId('topic'), name: topic };
+    if (!topicRecord) topicRecord = { id: createId('topic'), name: topic };
+    if (!subject.topics.some((name) => name.toLowerCase() === topic.toLowerCase()) ||
+        !(subject.topicRecords || []).some((item) => item.id === topicRecord!.id)) {
       setSubjects((prev) => prev.map((item) =>
         item.id === subject.id
           ? {
               ...item,
               topics: item.topics.some((name) => name.toLowerCase() === topic.toLowerCase()) ? item.topics : [...item.topics, topic],
-              topicRecords: [...(item.topicRecords || []), topicRecord!],
+              topicRecords: (item.topicRecords || []).some((record) => record.id === topicRecord!.id)
+                ? item.topicRecords
+                : [...(item.topicRecords || []), topicRecord!],
             }
           : item
       ));
