@@ -78,8 +78,9 @@ export function useWorkspaceController() {
     setSentErrorIds([]);
     notify('Você saiu da sua conta');
   };
-  const handleResetLocalData = () => {
-    void clearWorkspace().catch(() => undefined);
+  const handleResetLocalData = async () => {
+    // Não altera o estado da aplicação até confirmar que a remoção foi concluída.
+    await clearWorkspace();
     setTheme('light');
     uiState.setScreen('planning');
     setSubjects(INITIAL_SUBJECTS);
@@ -98,6 +99,7 @@ export function useWorkspaceController() {
     setDefaultMockDuration(40);
     setDefaultMockFocus(true);
     setEnableSounds(true);
+    notify('Os dados locais foram apagados com sucesso');
   };
 
   return { ...all, saveStatus, retrySave: retryWorkspaceSave, handleLogout, handleResetLocalData };
