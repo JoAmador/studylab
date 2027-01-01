@@ -170,8 +170,9 @@ export function PlanningScreen() {
               {visibleActive.map((task) => {
                 const subject = getSubjectStyle(task.subject);
                 return <article key={task.id} className="rounded-2xl border p-4 space-y-2" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)', borderLeft: `3px solid ${subject.color}` }}>
-                  <div className="flex justify-between items-center text-[11px]" style={{ color: 'var(--ink-muted)' }}><span className="font-mono-code">{task.time}</span><div className="flex items-center gap-3"><button type="button" onClick={() => startEditingTask(task)} className="cursor-pointer hover:underline inline-flex items-center gap-1"><Pencil className="w-3 h-3" />Editar</button><button onClick={() => toggleTask(task.id)} className="cursor-pointer hover:underline">Concluir</button></div></div>
+                  <div className="flex justify-between items-center text-[11px]" style={{ color: 'var(--ink-muted)' }}><span className="font-mono-code">{task.time}</span><div className="flex items-center gap-3"><button type="button" onClick={() => startEditingTask(task)} aria-label={`Editar tarefa: ${task.title}`} className="cursor-pointer hover:underline inline-flex items-center gap-1"><Pencil className="w-3 h-3" />Editar</button><button onClick={() => toggleTask(task.id)} className="cursor-pointer hover:underline">Concluir</button></div></div>
                   <div className="text-[14px] font-semibold">{task.title}</div>
+                  {task.description && <p className="text-[12px]" style={{ color: 'var(--ink-secondary)' }}>{task.description}</p>}
                   <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style={{ backgroundColor: subject.pillBg, color: subject.pillInk }}>{task.subject}</span>
                 </article>;
               })}
