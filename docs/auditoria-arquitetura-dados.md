@@ -1,93 +1,84 @@
 # Auditoria da arquitetura de dados — Study System
 
-**Branch analisada:** `improvements`  
-**Data:** 31/12/2026  
-**Escopo:** persistência, modelos de domínio, identidade/autenticação e preparação para sincronização remota.
+**Branch:** `improvements`  
+**Atualização:** 01/01/2027  
+**Escopo:** integridade dos relacionamentos, identificadores, versionamento de snapshots e arquitetura de persistência.
 
-## Resumo executivo
+## Resultado
 
-A separação inicial entre interface e persistência é um bom ponto de partida: as telas usam o workspace, a persistência está concentrada em `WorkspaceRepository` e o bootstrap carrega os dados antes de montar o React.
+As etapas 1 e 2 da preparação foram implementadas no código. A aplicação continua usando armazenamento local por padrão. A autenticação Supabase, migração para nuvem e sincronização entre dispositivos permanecem fora deste escopo.
 
-Entretanto, o projeto ainda **não está pronto para conectar ao Supabase com segurança**. A abstração atual troca o mecanismo de armazenamento, mas ainda não resolve identidade do usuário, integridade relacional, sincronização concorrente, versionamento dos dados ou recuperação de falhas.
+## 1. Identificadores e relacionamentos
 
-## O que já está bem encaminhado
+### Implementado
 
-- `WorkspaceRepository` define operações assíncronas `load`, `save` e `clear`.
-- `LocalStorageWorkspaceRepository` concentra o acesso ao armazenamento local.
-- `initializeStorage()` carrega o snapshot antes da montagem do React.
-- `saveWorkspace()` serializa gravações locais para evitar que gravações assíncronas terminem fora de ordem.
-- Há testes unitários para leitura, gravação, limpeza e snapshots inválidos.
-- A documentação já alerta para RLS, chave pública no frontend, IDs estáveis e tratamento futuro de conflitos.
+- Novos registros usam a função central `createId()`, baseada em UUID v4 quando disponível.
+- IDs existentes não são regenerados.
+- A migração do snapshot normaliza `topicRecords` e associa `subjectId`/`topicId` em questões, tarefas, erros, revisões e resultados de simulados.
+- A migração reconhece snapshots v0, v1 e v2 e os atualiza para v3.
+- Cópias exatas dos snapshots anteriores são mantidas antes da migração.
+- A associação por nome só é feita quando o nome da matéria é único. Matérias homônimas não são vinculadas por suposição.
+- Um `subjectId` já presente é respeitado; a migração não substitui uma referência explícita por outra inferida pelo nome.
 
-## Achados que precisam ser tratados
+### Diagnóstico
 
-### 1. Autenticação ainda é apenas local — prioridade crítica
+Foi adicionado `auditWorkspaceIntegrity(snapshot)`, que identifica:
+- IDs duplicados nas coleções auditadas;
+- referências a matérias inexistentes;
+- referências a assuntos inexistentes ou que não pertencem à matéria vinculada;
+- referências a assuntos sem `subjectId`.
 
-O estado `isAuthenticated` é carregado e salvo dentro do snapshot. O fluxo atual de `handleLogin` apenas altera esse booleano para `true`; não valida credenciais nem cria uma sessão remota. A tela também oferece uma aba de cadastro.
+A auditoria é somente de leitura. Não remove nem altera registros, preservando a possibilidade de recuperar referências históricas. O diagnóstico tem testes unitários.
 
-**Risco:** conectar esse fluxo diretamente a dados remotos poderia dar a impressão de que existe proteção de conta quando ainda não existe autenticação real. A autorização nunca deve depender de um booleano salvo no navegador.
+### Limites restantes
 
-**Direção:** implementar Supabase Auth de verdade; desativar cadastro público conforme o escopo pessoal; obter o usuário da sessão autenticada; proteger tabelas com RLS usando `auth.uid()`. Não persistir tokens ou a verdade da autenticação dentro do workspace.
+- Os campos de rótulo `subject` e `topic` continuam nos modelos para compatibilidade com as telas e históricos.
+- Relações legadas ambíguas permanecem sem ID até revisão explícita; não são corrigidas automaticamente.
+- A auditoria está disponível como função de domínio/repositório, mas ainda não existe uma tela de relatório de integridade.
 
-### 2. Relações usam nomes em vez de IDs — prioridade alta
+## 2. Arquitetura de persistência
 
-`Subject` possui `id`, mas `Question`, `PlanTask`, `ReviewHistory`, `ErrorNote` e resultados de simulados guardam matéria e tópico principalmente como texto (`subject` e `topic`).
+### Implementado
 
-**Risco:** renomear uma matéria ou tópico pode deixar registros históricos e questões com referências antigas; nomes iguais também não são uma chave confiável para relacionamentos no banco.
+- O contrato assíncrono `WorkspaceRepository` permanece como fronteira de persistência.
+- A fachada `workspaceRepository` delega ao adaptador ativo e mantém a interface consumidora estável.
+- `configureWorkspaceRepository(repository)` permite injetar um adaptador antes de `initializeStorage()`.
+- `LocalStorageWorkspaceRepository` aceita uma implementação `Storage` injetada, facilitando testes sem depender do navegador.
+- Cache, fila de gravação, status, repetição, backup e restauração permanecem centralizados em `utils/storage.ts`.
+- A limpeza remove as cópias de migração conhecidas até a versão 2, além dos backups de restauração.
 
-**Direção:** planejar uma migração gradual para `subjectId` e `topicId`, preservando os rótulos históricos quando forem necessários para relatórios. Antes da migração, mapear todos os pontos de criação, edição, filtro, importação e exibição.
+### Limites restantes
 
-### 3. IDs gerados com relógio — prioridade alta
+- O adaptador local continua sendo o único adaptador conectado ao bootstrap.
+- A fila serializa gravações apenas dentro da aba atual; não existe bloqueio/coordenação multiaba.
+- Não foi implementado adaptador Supabase, autenticação, sincronização, resolução de conflitos nem migração local-remota.
 
-Há entidades criadas com IDs derivados de `Date.now()` em hooks de matérias/questões, planejamento, erros e simulados.
+## 3. Proteção dos dados
 
-**Risco:** duas criações no mesmo milissegundo podem colidir; IDs derivados do relógio também não são uma estratégia adequada de identidade distribuída entre dispositivos.
+- JSON inválido e snapshots de versões futuras não são sobrescritos durante a leitura.
+- Migrações preservam cópias do conteúdo original antes de gravar o formato novo.
+- Restaurações preservam o snapshot atual antes de substituí-lo.
+- A validação de backup impede a restauração de arquivos incompletos ou com tipos incompatíveis.
+- Falhas de gravação são propagadas pelo serviço e registradas no estado de persistência para permitir nova tentativa.
 
-**Direção:** centralizar a geração de IDs usando UUIDs, manter os IDs atuais durante a migração e testar compatibilidade com dados já salvos. Não regenerar IDs existentes.
+## 4. Testes adicionados nesta etapa
 
-### 4. Snapshot JSON único — prioridade alta antes da sincronização
+- Migração v2 para v3 preservando IDs de matéria e assunto.
+- Não associação arbitrária quando nomes de matérias são ambíguos.
+- Diagnóstico de IDs duplicados e referências ausentes.
+- Injeção de adaptador de persistência.
+- Injeção de implementação `Storage`.
+- Limpeza de cópias de migração v0, v1 e v2.
 
-Todo o workspace é serializado em um único registro local. A fila de gravação ordena operações dentro desta aba, mas não coordena múltiplas abas, dispositivos ou sessões simultâneas.
+## 5. Próxima etapa
 
-**Risco:** uma gravação baseada em snapshot antigo pode sobrescrever alterações mais recentes de outro dispositivo. O tamanho do registro também cresce com histórico, simulados e imagens.
+Com a auditoria e a fronteira de persistência concluídas, a próxima implementação pode avançar para:
+1. Supabase Auth real e remoção da autenticação local simulada;
+2. adaptador Supabase usando a fachada de repositório;
+3. migração explícita do backup local para a nuvem;
+4. sincronização com controle de revisão e recuperação de conflitos;
+5. testes de integração com RLS e sessões reais.
 
-**Direção:** não habilitar sincronização multi-dispositivo com estratégia de “última gravação vence” sem controle de versão/conflito. Definir se o backend inicial manterá snapshot JSON versionado ou se os domínios serão separados em tabelas. Para o modelo relacional, adotar operações por entidade e políticas de atualização atômica.
+## Limite desta atualização
 
-### 5. Falhas de gravação não chegam à interface — prioridade média
-
-A fila captura erros e os envia apenas ao console. A aplicação pode continuar sendo usada mesmo que o navegador não consiga persistir por quota, privacidade ou indisponibilidade.
-
-**Risco:** o usuário pode acreditar que os dados foram salvos quando não foram.
-
-**Direção:** expor estado de persistência (salvando, salvo, erro), permitir nova tentativa e não esconder falhas. Para Supabase, distinguir falha local de falha de rede e de conflito.
-
-### 6. Snapshot sem versão de esquema — prioridade média
-
-O snapshot é um objeto genérico `Record<string, unknown>`, sem `schemaVersion` explícito nem validação central do formato completo.
-
-**Risco:** mudanças futuras nos modelos podem quebrar dados antigos silenciosamente ou preencher valores padrão sem uma migração rastreável.
-
-**Direção:** introduzir versão de esquema, validação na fronteira de leitura e funções de migração sequenciais. Manter testes com snapshots de versões anteriores.
-
-### 7. Limpeza de chaves legadas — revisar antes de mudanças na migração
-
-O bootstrap remove chaves antigas depois de carregar a chave atual. Não há, no fluxo atual analisado, migração explícita desses valores legados para o snapshot atual.
-
-**Risco:** instalações que ainda tenham dados apenas em uma chave antiga podem perdê-los durante a inicialização.
-
-**Direção:** confirmar se as chaves legadas ainda são usadas por alguma versão publicada. Se forem, migrar e validar os dados antes de removê-las; se não forem, documentar a decisão e manter testes para evitar regressão.
-
-## Ordem recomendada de implementação
-
-1. Centralizar geração de IDs UUID sem alterar IDs existentes.
-2. Criar versionamento e validação do snapshot, com migrações testadas.
-3. Corrigir o fluxo de persistência para informar falhas ao usuário.
-4. Planejar e executar a migração gradual de referências textuais para IDs.
-5. Implementar Supabase Auth real e desativar cadastro público.
-6. Definir o modelo de persistência remota e RLS.
-7. Implementar sincronização, resolução de conflitos e migração dos dados locais.
-8. Só então habilitar uso concorrente em PC e tablet.
-
-## Limites desta auditoria
-
-Esta é uma análise estática dos arquivos da branch. Não houve alteração do código nesta etapa nem teste de integração com Supabase. O build, os 13 testes e o `npm audit` foram validados localmente pelo usuário antes desta auditoria, mas não foram executados novamente durante a inspeção.
+As alterações foram feitas na branch `improvements`. A migration SQL ainda não foi executada no projeto Supabase do usuário. Testes, build e lint precisam ser executados no ambiente local do projeto antes de considerar a validação final concluída.
