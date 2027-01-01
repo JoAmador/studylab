@@ -71,7 +71,7 @@ function migrateRelationships(snapshot: WorkspaceSnapshot): WorkspaceSnapshot {
     };
   };
 
-  next.subjects = subjects;
+  if (Array.isArray(next.subjects)) next.subjects = subjects;
   for (const key of ['questions', 'tasks', 'errors', 'reviewHistory'] as const) {
     if (Array.isArray(next[key])) next[key] = (next[key] as unknown[]).map(attachRelationship);
   }
