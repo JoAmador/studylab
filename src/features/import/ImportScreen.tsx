@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { FileSpreadsheet, FileJson, FileUp, Download, CheckCircle2, AlertCircle, X } from 'lucide-react';
 import { useWorkspace } from '../../context/workspace';
 import { SUBJECT_COLOR_PALETTE } from '../../data/constants';
+import { createId } from '../../utils/createId';
 import type { Question, Subject } from '../../types';
 
 type ImportRow = { rowNumber: number; question: Omit<Question, 'id'> | null; errors: string[] };
@@ -222,16 +223,34 @@ export function ImportScreen() {
     if (!selectedSubject && !targetName) return;
     const color = SUBJECT_COLOR_PALETTE[subjects.length % SUBJECT_COLOR_PALETTE.length];
     const targetSubject: Subject = selectedSubject || {
-      id: `s-imp-${Date.now()}`, name: targetName, color: color.color, pillBg: color.pillBg,
-      pillInk: color.pillInk, weight: 15, weeklyTarget: 20, topics: [],
+      id: createId('s'), name: targetName, color: color.color, pillBg: color.pillBg,
+      pillInk: color.pillInk, weight: 15, weeklyTarget: 20, topics: [], topicRecords: [],
     };
-    const newQuestions: Question[] = validRows.flatMap((row, index) => row.question ? [{
-      ...row.question, id: `Q-IMP-${Date.now()}-${index}`,
-      subject: targetSubject.name, topic: selectedTopic || row.question.topic || 'Sem assunto',
-      tags: [...new Set([...(row.question.tags || []), row.question.topic].filter(Boolean))],
-    }] : []);
+    const topicRecords = [...(targetSubject.topicRecords || [])];
+    const newQuestions: Question[] = validRows.flatMap((row) => {
+      if (!row.question) return [];
+      const topic = selectedTopic || row.question.topic || 'Sem assunto';
+      let topicRecord = topicRecords.find((item) => item.name.toLowerCase() === topic.toLowerCase());
+      if (!topicRecord) {
+        topicRecord = { id: createId('topic'), name: topic };
+        topicRecords.push(topicRecord);
+      }
+      return [{
+        ...row.question,
+        id: createId('Q'),
+        subject: targetSubject.name,
+        topic,
+        subjectId: targetSubject.id,
+        topicId: topicRecord.id,
+        tags: [...new Set([...(row.question.tags || []), row.question.topic].filter(Boolean))],
+      }];
+    });
     const addedTopics = [...new Set(newQuestions.map((question) => question.topic).filter(Boolean))];
-    const updatedSubject = { ...targetSubject, topics: [...new Set([...targetSubject.topics, ...addedTopics])] };
+    const updatedSubject = {
+      ...targetSubject,
+      topics: [...new Set([...targetSubject.topics, ...addedTopics])],
+      topicRecords,
+    };
     setSubjects((previous) => selectedSubject
       ? previous.map((subject) => subject.id === selectedSubject.id ? updatedSubject : subject)
       : [...previous, updatedSubject]);
