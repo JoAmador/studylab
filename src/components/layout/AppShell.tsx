@@ -27,7 +27,7 @@ const SettingsScreen = lazy(() => import('../../features/settings/SettingsScreen
 
 function ScreenLoading() {
   return (
-    <div className="max-w-6xl mx-auto rounded-2xl border p-8 text-center text-[13px]" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--ink-muted)' }}>
+    <div className="max-w-7xl mx-auto rounded-2xl border p-8 text-center text-[13px]" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--ink-muted)' }}>
       Carregando tela...
     </div>
   );
@@ -55,7 +55,7 @@ export function AppShell() {
           </button>
         )}
 
-        <div className="flex-1 p-5 sm:p-7 max-w-6xl w-full mx-auto">
+        <div className="flex-1 p-5 sm:p-7 max-w-7xl w-full mx-auto">
           <AnimatePresence mode="wait">
             {screen === 'planning' && <Suspense key="planning" fallback={<ScreenLoading />}><PlanningScreen /></Suspense>}
             {screen === 'mocks' && <Suspense key="mocks" fallback={<ScreenLoading />}><MocksScreen /></Suspense>}
