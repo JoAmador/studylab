@@ -7,6 +7,7 @@ export type WorkspaceSnapshot = Record<string, unknown>;
 export interface WorkspaceRepository {
   load(): Promise<WorkspaceSnapshot>;
   save(snapshot: WorkspaceSnapshot): Promise<void>;
+  restore(snapshot: WorkspaceSnapshot): Promise<void>;
   clear(): Promise<void>;
 }
 
@@ -36,6 +37,16 @@ export class LocalStorageWorkspaceRepository implements WorkspaceRepository {
 
   async save(snapshot: WorkspaceSnapshot): Promise<void> {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(encodeWorkspaceSnapshot(snapshot)));
+  }
+
+  async restore(snapshot: WorkspaceSnapshot): Promise<void> {
+    const currentRaw = localStorage.getItem(STORAGE_KEY);
+    if (currentRaw !== null) {
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+      localStorage.setItem(`${STORAGE_KEY}.pre-restore.${timestamp}`, currentRaw);
+    }
+    // localStorage.setItem é atômico por chave: se a gravação falhar, o snapshot atual permanece.
+    await this.save(snapshot);
   }
 
   async clear(): Promise<void> {
