@@ -1,30 +1,79 @@
 import { workspaceRepository, type WorkspaceSnapshot } from '../data/repositories/workspaceRepository';
 
+export type WorkspaceSaveState = 'idle' | 'saving' | 'saved' | 'error';
+export interface WorkspaceSaveStatus {
+  state: WorkspaceSaveState;
+  error: string | null;
+}
+
 let cachedWorkspace: WorkspaceSnapshot = {};
+let latestSnapshot: WorkspaceSnapshot = {};
 let writeQueue: Promise<void> = Promise.resolve();
+let revision = 0;
+let saveStatus: WorkspaceSaveStatus = { state: 'idle', error: null };
+const saveStatusListeners = new Set<() => void>();
+
+function publishSaveStatus(nextStatus: WorkspaceSaveStatus) {
+  saveStatus = nextStatus;
+  saveStatusListeners.forEach((listener) => listener());
+}
+
+export function subscribeToSaveStatus(listener: () => void) {
+  saveStatusListeners.add(listener);
+  return () => saveStatusListeners.delete(listener);
+}
+
+export function getSaveStatus() {
+  return saveStatus;
+}
 
 export async function initializeStorage(): Promise<void> {
   cachedWorkspace = await workspaceRepository.load();
+  latestSnapshot = cachedWorkspace;
 }
 
 export function readSaved<T>(key: string, fallback: T): T {
   return (cachedWorkspace[key] as T | undefined) ?? fallback;
 }
 
-export function saveWorkspace(snapshot: WorkspaceSnapshot): void {
-  cachedWorkspace = snapshot;
-  writeQueue = writeQueue
-    .then(() => workspaceRepository.save(snapshot))
-    .catch((error: unknown) => {
-      console.error('Não foi possível salvar os dados do Study System.', error);
-    });
+function enqueuePersistence(operation: () => Promise<void>): Promise<void> {
+  const currentRevision = ++revision;
+  publishSaveStatus({ state: 'saving', error: null });
+
+  const pendingWrite = writeQueue.catch(() => undefined).then(operation);
+  writeQueue = pendingWrite;
+
+  pendingWrite.then(
+    () => {
+      if (currentRevision === revision) publishSaveStatus({ state: 'saved', error: null });
+    },
+    (error: unknown) => {
+      console.error('Não foi possível persistir os dados do Study System.', error);
+      if (currentRevision === revision) {
+        publishSaveStatus({
+          state: 'error',
+          error: error instanceof Error ? error.message : 'Erro desconhecido ao gravar os dados locais.',
+        });
+      }
+    }
+  );
+
+  return pendingWrite;
 }
 
-export function clearWorkspace(): void {
+export function saveWorkspace(snapshot: WorkspaceSnapshot): Promise<void> {
+  cachedWorkspace = snapshot;
+  latestSnapshot = snapshot;
+  return enqueuePersistence(() => workspaceRepository.save(snapshot));
+}
+
+/** Repete a gravação do snapshot mais recente após uma falha. */
+export function retryWorkspaceSave(): Promise<void> {
+  return saveWorkspace(latestSnapshot);
+}
+
+export function clearWorkspace(): Promise<void> {
   cachedWorkspace = {};
-  writeQueue = writeQueue
-    .then(() => workspaceRepository.clear())
-    .catch((error: unknown) => {
-      console.error('Não foi possível limpar os dados do Study System.', error);
-    });
+  latestSnapshot = {};
+  return enqueuePersistence(() => workspaceRepository.clear());
 }
