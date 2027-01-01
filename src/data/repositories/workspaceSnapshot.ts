@@ -1,6 +1,7 @@
 import type { WorkspaceSnapshot } from './workspaceRepository';
+import { createId } from '../../utils/createId';
 
-export const CURRENT_SCHEMA_VERSION = 1;
+export const CURRENT_SCHEMA_VERSION = 2;
 export const SNAPSHOT_BACKUP_SUFFIX = '.backup.v0';
 
 export interface VersionedWorkspaceSnapshot {
@@ -19,11 +20,88 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-/** Validação de fronteira: rejeita envelopes inválidos sem descartar o conteúdo original. */
+function normalizeLabel(value: unknown): string {
+  return typeof value === 'string' ? value.trim().toLocaleLowerCase('pt-BR') : '';
+}
+
+function migrateRelationships(snapshot: WorkspaceSnapshot): WorkspaceSnapshot {
+  const next: WorkspaceSnapshot = { ...snapshot };
+  const subjects = Array.isArray(next.subjects) ? next.subjects.filter(isRecord) : [];
+  const subjectByName = new Map<string, Record<string, unknown>>();
+  const topicBySubjectAndName = new Map<string, { id: string; name: string }>();
+
+  for (const subject of subjects) {
+    const subjectId = typeof subject.id === 'string' ? subject.id : '';
+    const subjectName = normalizeLabel(subject.name);
+    if (subjectName && subjectId) subjectByName.set(subjectName, subject);
+
+    const existingTopics = Array.isArray(subject.topicRecords)
+      ? subject.topicRecords.filter((topic): topic is Record<string, unknown> => isRecord(topic) && typeof topic.id === 'string' && typeof topic.name === 'string')
+      : [];
+    const names = Array.isArray(subject.topics) ? subject.topics.filter((topic): topic is string => typeof topic === 'string') : [];
+    const topicRecords = [...existingTopics];
+    const seen = new Set(topicRecords.map((topic) => normalizeLabel(topic.name)));
+
+    for (const name of names) {
+      const normalized = normalizeLabel(name);
+      if (!normalized || seen.has(normalized)) continue;
+      topicRecords.push({ id: createId('topic'), name: name.trim() });
+      seen.add(normalized);
+    }
+
+    subject.topicRecords = topicRecords;
+    for (const topic of topicRecords) {
+      const normalized = normalizeLabel(topic.name);
+      if (subjectId && normalized) topicBySubjectAndName.set(`${subjectId}::${normalized}`, { id: String(topic.id), name: String(topic.name) });
+    }
+  }
+
+  const attachRelationship = (value: unknown): unknown => {
+    if (!isRecord(value)) return value;
+    const subjectName = normalizeLabel(value.subject);
+    const subject = subjectByName.get(subjectName);
+    if (!subject || typeof subject.id !== 'string') return value;
+
+    const topicName = normalizeLabel(value.topic);
+    const topic = topicBySubjectAndName.get(`${subject.id}::${topicName}`);
+    return {
+      ...value,
+      subjectId: typeof value.subjectId === 'string' && value.subjectId ? value.subjectId : subject.id,
+      ...(topic ? { topicId: typeof value.topicId === 'string' && value.topicId ? value.topicId : topic.id } : {}),
+    };
+  };
+
+  next.subjects = subjects;
+  for (const key of ['questions', 'tasks', 'errors', 'reviewHistory'] as const) {
+    if (Array.isArray(next[key])) next[key] = (next[key] as unknown[]).map(attachRelationship);
+  }
+  if (Array.isArray(next.mocks)) {
+    next.mocks = (next.mocks as unknown[]).map((mock) => {
+      if (!isRecord(mock) || !Array.isArray(mock.bySubject)) return mock;
+      return { ...mock, bySubject: mock.bySubject.map(attachRelationship) };
+    });
+  }
+
+  const attachQuestionCollection = (value: unknown): unknown => {
+    if (!isRecord(value) || !Array.isArray(value.questions)) return value;
+    return {
+      ...value,
+      questions: value.questions.map(attachRelationship),
+      ...(Array.isArray(value.bySubject) ? { bySubject: value.bySubject.map(attachRelationship) } : {}),
+    };
+  };
+  if (next.activeMock) next.activeMock = attachQuestionCollection(next.activeMock) as WorkspaceSnapshot[string];
+  if (next.mockResult) next.mockResult = attachQuestionCollection(next.mockResult) as WorkspaceSnapshot[string];
+
+  return next;
+}
+
+/** Validação de fronteira e migrações sequenciais sem descartar o conteúdo original. */
 export function decodeWorkspaceSnapshot(value: unknown): {
   snapshot: WorkspaceSnapshot;
   needsMigration: boolean;
   original: unknown;
+  sourceVersion: number;
 } {
   if (!isRecord(value)) {
     throw new SnapshotMigrationError('O arquivo de dados salvo não contém um objeto válido.');
@@ -41,14 +119,18 @@ export function decodeWorkspaceSnapshot(value: unknown): {
     if (value.schemaVersion < 1 || !isRecord(value.data)) {
       throw new SnapshotMigrationError('A estrutura versionada dos dados é inválida.');
     }
-    if (value.schemaVersion !== CURRENT_SCHEMA_VERSION) {
-      throw new SnapshotMigrationError(`Não existe migração disponível da versão ${value.schemaVersion}.`);
+
+    if (value.schemaVersion === CURRENT_SCHEMA_VERSION) {
+      return { snapshot: value.data, needsMigration: false, original: value, sourceVersion: CURRENT_SCHEMA_VERSION };
     }
-    return { snapshot: value.data, needsMigration: false, original: value };
+    if (value.schemaVersion === 1) {
+      return { snapshot: migrateRelationships(value.data), needsMigration: true, original: value, sourceVersion: 1 };
+    }
+    throw new SnapshotMigrationError(`Não existe migração disponível da versão ${value.schemaVersion}.`);
   }
 
-  // v0: snapshot legado sem envelope. Os campos são preservados integralmente.
-  return { snapshot: value, needsMigration: true, original: value };
+  // v0: snapshot legado sem envelope.
+  return { snapshot: migrateRelationships(value), needsMigration: true, original: value, sourceVersion: 0 };
 }
 
 export function encodeWorkspaceSnapshot(snapshot: WorkspaceSnapshot): VersionedWorkspaceSnapshot {
