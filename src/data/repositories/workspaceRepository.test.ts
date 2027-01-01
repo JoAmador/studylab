@@ -41,6 +41,13 @@ describe('LocalStorageWorkspaceRepository', () => {
       questions: [{ id: 'q-1', subject: 'Nutrição Clínica', topic: 'Avaliação nutricional' }],
       tasks: [{ id: 'task-1', subject: 'Nutrição Clínica', topic: 'Dietoterapia' }],
       reviewHistory: [{ id: 'rev-1', questionId: 'q-1', subject: 'Nutrição Clínica', topic: 'Avaliação nutricional' }],
+      errors: [{ id: 'err-1', questionId: 'q-1', subject: 'Nutrição Clínica', topic: 'Dietoterapia' }],
+      mocks: [{ id: 'mock-1', bySubject: [{ subject: 'Nutrição Clínica', correct: 2, total: 3 }] }],
+      activeMock: { questions: [{ id: 'q-1', subject: 'Nutrição Clínica', topic: 'Avaliação nutricional' }] },
+      mockResult: {
+        questions: [{ id: 'q-1', subject: 'Nutrição Clínica', topic: 'Avaliação nutricional' }],
+        bySubject: [{ subject: 'Nutrição Clínica', correct: 2, total: 3 }],
+      },
     };
     const original = { schemaVersion: 1, data: legacy };
     const { values } = mockLocalStorage({ [STORAGE_KEY]: JSON.stringify(original) });
@@ -50,6 +57,10 @@ describe('LocalStorageWorkspaceRepository', () => {
     const question = (migrated.questions as Array<{ subjectId?: string; topicId?: string }>)[0];
     const task = (migrated.tasks as Array<{ subjectId?: string; topicId?: string }>)[0];
     const review = (migrated.reviewHistory as Array<{ subjectId?: string; topicId?: string }>)[0];
+    const error = (migrated.errors as Array<{ subjectId?: string; topicId?: string }>)[0];
+    const mockScore = (migrated.mocks as Array<{ bySubject: Array<{ subjectId?: string }> }>)[0].bySubject[0];
+    const activeQuestion = (migrated.activeMock as { questions: Array<{ subjectId?: string; topicId?: string }> }).questions[0];
+    const resultScore = (migrated.mockResult as { bySubject: Array<{ subjectId?: string }> }).bySubject[0];
 
     expect(subject.topicRecords).toHaveLength(2);
     expect(question.subjectId).toBe('subject-1');
@@ -58,6 +69,12 @@ describe('LocalStorageWorkspaceRepository', () => {
     expect(task.topicId).toBe(subject.topicRecords.find((topic) => topic.name === 'Dietoterapia')?.id);
     expect(review.subjectId).toBe('subject-1');
     expect(review.topicId).toBe(question.topicId);
+    expect(error.subjectId).toBe('subject-1');
+    expect(error.topicId).toBe(subject.topicRecords.find((topic) => topic.name === 'Dietoterapia')?.id);
+    expect(mockScore.subjectId).toBe('subject-1');
+    expect(activeQuestion.subjectId).toBe('subject-1');
+    expect(activeQuestion.topicId).toBe(question.topicId);
+    expect(resultScore.subjectId).toBe('subject-1');
     expect(JSON.parse(values.get(STORAGE_KEY) ?? '{}').schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
     expect(JSON.parse(values.get(`${STORAGE_KEY}.backup.v1`) ?? '{}')).toEqual(original);
   });
