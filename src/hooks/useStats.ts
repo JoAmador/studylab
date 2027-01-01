@@ -15,12 +15,12 @@ export function useStats({ subjects, errors, questions, reviewHistory }: Pick<Re
   const filteredHistory = useMemo(() => reviewHistory.filter((item) => new Date(item.reviewedAt).getTime() >= rangeStart), [reviewHistory, rangeStart]);
   const reviewMetrics = useMemo(() => calculateReviewMetrics(filteredHistory), [filteredHistory]);
   const subjectPerformanceStats = useMemo(() => subjects.filter((subject) => !subject.archivedAt).map((subject) => {
-    const responses = filteredHistory.filter((item) => item.subject === subject.name);
+    const responses = filteredHistory.filter((item) => item.subjectId === subject.id || (!item.subjectId && item.subject === subject.name));
     const correct = responses.filter((item) => item.correct).length;
     const total = responses.length;
     const pct = total ? Math.round(correct / total * 100) : null;
-    const errCount = errors.filter((item) => item.subject === subject.name).length;
-    const dueCount = errors.filter((item) => item.subject === subject.name && item.dueToday && !item.reviewed).length;
+    const errCount = errors.filter((item) => item.subjectId === subject.id || (!item.subjectId && item.subject === subject.name)).length;
+    const dueCount = errors.filter((item) => (item.subjectId === subject.id || (!item.subjectId && item.subject === subject.name)) && item.dueToday && !item.reviewed).length;
     return { ...subject, correct, total, pct, errCount, dueCount };
   }), [subjects, filteredHistory, errors]);
   const difficultyBreakdown = useMemo(() => (['Fácil', 'Média', 'Difícil'] as const).map((level) => {
