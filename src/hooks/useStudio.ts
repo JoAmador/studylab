@@ -31,7 +31,7 @@ export function useStudio({ questions, setQuestions, fsrsRetention }: Pick<Retur
     const scheduled = scheduleFSRSReview(currentQuestion.fsrsCard, grade, now, fsrsRetention);
     const item: ReviewHistory = {
       id: createId('REV'), questionId: currentQuestion.id,
-      subject: currentQuestion.subject, topic: currentQuestion.topic, reviewedAt: now.toISOString(),
+      subject: currentQuestion.subject, topic: currentQuestion.topic, subjectId: currentQuestion.subjectId, topicId: currentQuestion.topicId, reviewedAt: now.toISOString(),
       correct, grade, source: 'review', userAnswer: selectedOpt ?? undefined,
       dueBefore: currentQuestion.fsrsCard?.due, dueAfter: scheduled.dueAt,
       stability: scheduled.stability, difficulty: scheduled.difficulty, log: scheduled.log,
