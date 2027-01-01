@@ -93,7 +93,8 @@ export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>
   const addTopicToSubject = (subjectId: string) => {
     const raw = (topicInputs[subjectId] || '').trim();
     if (!raw) return;
-    const topicRecord = { id: createId('topic'), name: raw };
+    const existingTopic = subjects.find((subject) => subject.id === subjectId)?.topicRecords?.find((topic) => topic.name.toLowerCase() === raw.toLowerCase());
+    const topicRecord = existingTopic || { id: createId('topic'), name: raw };
     setSubjects((prev) =>
       prev.map((s) => {
         if (s.id !== subjectId) return s;
@@ -114,8 +115,8 @@ export function useSubjects({ notify }: Pick<ReturnType<typeof useUi>, 'notify'>
         s.id === subjectId
           ? {
               ...s,
+              // Mantém o registro histórico para que questões e revisões não percam a referência.
               topics: s.topics.filter((t) => t !== topicToRemove),
-              topicRecords: (s.topicRecords || []).filter((topic) => topic.name !== topicToRemove),
             }
           : s
       )
