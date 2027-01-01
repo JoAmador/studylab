@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { clearWorkspace, getSaveStatus, retryWorkspaceSave, saveWorkspace, subscribeToSaveStatus } from '../utils/storage';
+import { clearWorkspace, getSaveStatus, retryWorkspaceSave, restoreWorkspaceBackup, saveWorkspace, subscribeToSaveStatus } from '../utils/storage';
 import { INITIAL_SUBJECTS, INITIAL_TASKS, INITIAL_MOCKS, INITIAL_ERRORS } from '../data/initialData';
 import { useUi } from '../hooks/useUi';
 import { useAccount } from '../hooks/useAccount';
@@ -78,6 +78,31 @@ export function useWorkspaceController() {
     setSentErrorIds([]);
     notify('Você saiu da sua conta');
   };
+  const handleRestoreBackup = async (value: unknown) => {
+    // A validação e a cópia de segurança do estado atual acontecem antes da troca.
+    const snapshot = await restoreWorkspaceBackup(value);
+    setTheme(snapshot.theme as typeof theme);
+    setIsAuthenticated(true);
+    setProfileName(snapshot.profileName as string);
+    setProfileEmail(snapshot.profileEmail as string);
+    setProfileGoal(snapshot.profileGoal as string);
+    setFsrsRetention(snapshot.fsrsRetention as number);
+    setDefaultMockDuration(snapshot.defaultMockDuration as number);
+    setDefaultMockFocus(snapshot.defaultMockFocus as boolean);
+    setEnableSounds(snapshot.enableSounds as boolean);
+    setSubjects(snapshot.subjects as typeof subjects);
+    setQuestions(snapshot.questions as typeof questions);
+    setTasks(snapshot.tasks as typeof tasks);
+    setMocks(snapshot.mocks as typeof mocks);
+    setErrors(snapshot.errors as typeof errors);
+    setActiveMock(snapshot.activeMock as typeof activeMock);
+    setMockResult(snapshot.mockResult as typeof mockResult);
+    setSentErrorIds(snapshot.sentErrorIds as typeof sentErrorIds);
+    studioState.setReviewHistory(snapshot.reviewHistory as typeof studioState.reviewHistory);
+    // Evita reabrir uma tela transitória (ex.: sessão de simulado) após a restauração.
+    uiState.setScreen('planning');
+    notify('Backup restaurado. O estado anterior foi preservado como cópia de segurança.');
+  };
   const handleResetLocalData = async () => {
     // Não altera o estado da aplicação até confirmar que a remoção foi concluída.
     await clearWorkspace();
@@ -102,5 +127,5 @@ export function useWorkspaceController() {
     notify('Os dados locais foram apagados com sucesso');
   };
 
-  return { ...all, saveStatus, retrySave: retryWorkspaceSave, handleLogout, handleResetLocalData };
+  return { ...all, saveStatus, retrySave: retryWorkspaceSave, handleLogout, handleResetLocalData, handleRestoreBackup };
 }
