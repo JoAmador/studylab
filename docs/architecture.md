@@ -26,6 +26,15 @@ O StudyLab é uma aplicação React + TypeScript + Vite. Atualmente, os dados de
 
 A persistência atual é local ao navegador e ao dispositivo. Limpar os dados do navegador ou trocar de dispositivo pode remover/deixar indisponíveis esses dados.
 
+## Identidade e relacionamentos
+
+- Matérias mantêm um UUID estável (`subject.id`); renomear a matéria altera apenas o rótulo, não sua identidade.
+- Cada matéria mantém um catálogo de assuntos em `topicRecords`, com UUID próprio. A lista textual `topics` continua como projeção compatível com as telas atuais.
+- Questões, tarefas, erros, revisões e resultados passam a armazenar `subjectId` e, quando aplicável, `topicId`. Os campos textuais `subject` e `topic` permanecem temporariamente como rótulos de apresentação e compatibilidade.
+- Remover um assunto da lista ativa não apaga seu registro do catálogo, preservando referências históricas.
+- O snapshot atual usa `schemaVersion: 2`. A migração v0 (sem envelope) e v1 cria os catálogos e associações por ID, preserva uma cópia do conteúdo anterior (`.backup.v0` ou `.backup.v1`) e só então grava o novo snapshot.
+- IDs existentes são preservados; novos registros usam `createId`. A autenticação e a sincronização remota ainda não fazem parte desta etapa.
+
 ## Simulados
 
 A criação de simulados deve respeitar os filtros selecionados. Se não houver questões correspondentes, a aplicação informa isso em vez de ampliar os filtros silenciosamente. A seleção é aleatória e sem reposição: uma mesma questão não aparece duas vezes na mesma sessão. Quando o banco contém menos questões que a quantidade solicitada, o simulado é criado com todas as questões disponíveis e a interface informa a quantidade real.
