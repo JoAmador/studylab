@@ -24,7 +24,8 @@ export class LocalStorageWorkspaceRepository implements WorkspaceRepository {
 
     const decoded = decodeWorkspaceSnapshot(parsed);
     if (decoded.needsMigration) {
-      const backupKey = `${STORAGE_KEY}${SNAPSHOT_BACKUP_SUFFIX}`;
+      const backupSuffix = decoded.sourceVersion === 0 ? SNAPSHOT_BACKUP_SUFFIX : `.backup.v${decoded.sourceVersion}`;
+      const backupKey = `${STORAGE_KEY}${backupSuffix}`;
       if (!localStorage.getItem(backupKey)) {
         localStorage.setItem(backupKey, JSON.stringify(decoded.original));
       }
