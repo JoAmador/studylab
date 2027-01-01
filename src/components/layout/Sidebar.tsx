@@ -1,4 +1,4 @@
-import { PanelLeftClose, Home, ChevronDown, Search, Moon, Sun, Settings, LogOut } from 'lucide-react';
+import { PanelLeftClose, Search, Moon, Sun, Settings, LogOut } from 'lucide-react';
 import { useWorkspace } from '../../context/workspace';
 
 export function Sidebar() {
@@ -13,7 +13,7 @@ export function Sidebar() {
           borderColor: 'var(--border)',
         }}
       >
-        <div className="flex-1 min-h-0 p-3.5 space-y-5 overflow-y-auto overflow-x-hidden">
+        <div className="flex-1 min-h-0 p-3.5 space-y-5 overflow-y-auto overflow-x-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:[display:none]">
           {/* Brand Header */}
           <div className="flex items-center justify-between px-1.5">
             <button
@@ -30,18 +30,6 @@ export function Sidebar() {
             >
               <PanelLeftClose className="w-4 h-4" />
             </button>
-          </div>
-
-          {/* Workspace Selector */}
-          <div
-            className="px-3 py-2 rounded-xl border flex items-center justify-between text-[12.5px] font-medium"
-            style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
-          >
-            <span className="flex items-center gap-2">
-              <Home className="w-3.5 h-3.5" style={{ color: 'var(--ink-secondary)' }} />
-              Meu espaço
-            </span>
-            <ChevronDown className="w-3.5 h-3.5" style={{ color: 'var(--ink-muted)' }} />
           </div>
 
           {/* Botão rápido de busca global (Ctrl+K) */}
