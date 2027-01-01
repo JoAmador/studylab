@@ -7,7 +7,7 @@ import { readSaved } from '../utils/storage';
 import { formatDayMonth } from '../utils/date';
 import { createId } from '../utils/createId';
 
-export function useErrors({ getSubjectStyle, notify }: Pick<ReturnType<typeof useSubjects>, 'getSubjectStyle'> & Pick<ReturnType<typeof useUi>, 'notify'>) {
+export function useErrors({ subjects, getSubjectStyle, notify }: Pick<ReturnType<typeof useSubjects>, 'subjects' | 'getSubjectStyle'> & Pick<ReturnType<typeof useUi>, 'notify'>) {
   const [errors, setErrors] = useState<ErrorNote[]>(() => readSaved('errors', INITIAL_ERRORS));
   // Caderno de Erros
   const [errorTab, setErrorTab] = useState<'Todas' | 'Hoje' | 'Agendadas'>('Todas');
@@ -25,7 +25,13 @@ export function useErrors({ getSubjectStyle, notify }: Pick<ReturnType<typeof us
     return errors.filter((e) => {
       if (errorTab === 'Hoje' && !e.dueToday) return false;
       if (errorTab === 'Agendadas' && e.dueToday) return false;
-      if (errorSubjectFilter !== 'Todas' && e.subject !== errorSubjectFilter) return false;
+      if (errorSubjectFilter !== 'Todas') {
+        const selectedSubject = subjects.find((subject) => subject.name === errorSubjectFilter);
+        const matchesSubject = selectedSubject && e.subjectId
+          ? e.subjectId === selectedSubject.id
+          : e.subject === errorSubjectFilter;
+        if (!matchesSubject) return false;
+      }
       if (
         errorSearch.trim() &&
         ![
@@ -42,13 +48,13 @@ export function useErrors({ getSubjectStyle, notify }: Pick<ReturnType<typeof us
       }
       return true;
     });
-  }, [errors, errorTab, errorSubjectFilter, errorSearch]);
+  }, [errors, subjects, errorTab, errorSubjectFilter, errorSearch]);
   const selectedError = useMemo(
     () => filteredErrors.find((e) => e.id === selectedErrorId) || filteredErrors[0] || null,
     [errors, selectedErrorId, filteredErrors]
   );
   const otherErrorsSameSubject = useMemo(
-    () => errors.filter((e) => e.subject === selectedError?.subject && e.id !== selectedError?.id),
+    () => errors.filter((e) => e.id !== selectedError?.id && (selectedError?.subjectId && e.subjectId ? e.subjectId === selectedError.subjectId : e.subject === selectedError?.subject)),
     [errors, selectedError]
   );
   const addManualError = () => {
