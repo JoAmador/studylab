@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { clearWorkspace, saveWorkspace } from '../utils/storage';
+import { useEffect, useSyncExternalStore } from 'react';
+import { clearWorkspace, getSaveStatus, retryWorkspaceSave, saveWorkspace, subscribeToSaveStatus } from '../utils/storage';
 import { INITIAL_SUBJECTS, INITIAL_TASKS, INITIAL_MOCKS, INITIAL_ERRORS } from '../data/initialData';
 import { useUi } from '../hooks/useUi';
 import { useAccount } from '../hooks/useAccount';
@@ -12,6 +12,7 @@ import { useStats } from '../hooks/useStats';
 
 /** Junta os hooks de cada domínio e cuida da persistência. */
 export function useWorkspaceController() {
+  const saveStatus = useSyncExternalStore(subscribeToSaveStatus, getSaveStatus, getSaveStatus);
   const uiState = useUi();
   const accountState = useAccount({ notify: uiState.notify, setScreen: uiState.setScreen });
   const subjectsState = useSubjects({ notify: uiState.notify });
@@ -27,7 +28,7 @@ export function useWorkspaceController() {
 
   // Persistência via repositório: a interface não conhece localStorage nem Supabase.
   useEffect(() => {
-    saveWorkspace({
+    void saveWorkspace({
       theme,
       screen,
       isAuthenticated,
@@ -47,7 +48,7 @@ export function useWorkspaceController() {
       mockResult,
       sentErrorIds,
       reviewHistory: studioState.reviewHistory,
-    });
+    }).catch(() => undefined);
   }, [
     theme,
     screen,
@@ -78,7 +79,7 @@ export function useWorkspaceController() {
     notify('Você saiu da sua conta');
   };
   const handleResetLocalData = () => {
-    clearWorkspace();
+    void clearWorkspace().catch(() => undefined);
     setTheme('light');
     uiState.setScreen('planning');
     setSubjects(INITIAL_SUBJECTS);
@@ -100,5 +101,5 @@ export function useWorkspaceController() {
     notify('Dados locais limpos. Você pode começar do zero.');
   };
 
-  return { ...all, handleLogout, handleResetLocalData };
+  return { ...all, saveStatus, retrySave: retryWorkspaceSave, handleLogout, handleResetLocalData };
 }
