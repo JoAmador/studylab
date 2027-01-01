@@ -1,10 +1,44 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Palette, Check, ShieldCheck, Trash2, LogOut } from 'lucide-react';
 import { THEME_OPTIONS } from '../../data/constants';
 import { useWorkspace } from '../../context/workspace';
+import { ActionModal } from '../../components/modals/ActionModal';
 
 export function SettingsScreen() {
   const { userInitials, notify, profileName, setProfileName, profileEmail, setProfileEmail, profileGoal, setProfileGoal, theme, setTheme, fsrsRetention, setFsrsRetention, defaultMockDuration, setDefaultMockDuration, setDefaultMockFocus, defaultMockFocus, setEnableSounds, enableSounds, handleResetLocalData, handleLogout } = useWorkspace();
+  const [resetStep, setResetStep] = useState<0 | 1 | 2>(0);
+  const [resetConfirmation, setResetConfirmation] = useState('');
+  const [resetInProgress, setResetInProgress] = useState(false);
+  const [resetError, setResetError] = useState<string | null>(null);
+
+  const closeResetModal = () => {
+    if (resetInProgress) return;
+    setResetStep(0);
+    setResetConfirmation('');
+    setResetError(null);
+  };
+
+  const confirmReset = async () => {
+    if (resetStep === 1) {
+      setResetStep(2);
+      return;
+    }
+    if (resetConfirmation !== 'APAGAR' || resetInProgress) return;
+
+    setResetInProgress(true);
+    setResetError(null);
+    try {
+      await handleResetLocalData();
+      setResetStep(0);
+      setResetConfirmation('');
+    } catch (error) {
+      setResetError(error instanceof Error ? error.message : 'Não foi possível apagar os dados. Tente novamente.');
+    } finally {
+      setResetInProgress(false);
+    }
+  };
+
   return (
     <motion.div
                 key="settings"
@@ -319,7 +353,11 @@ export function SettingsScreen() {
 
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                     <button
-                      onClick={handleResetLocalData}
+                      onClick={() => {
+                        setResetStep(1);
+                        setResetConfirmation('');
+                        setResetError(null);
+                      }}
                       className="px-4 py-2 rounded-full border text-[12.5px] font-semibold flex items-center gap-1.5 cursor-pointer"
                       style={{ borderColor: 'var(--border)', color: 'var(--ink-secondary)' }}
                     >
@@ -342,5 +380,39 @@ export function SettingsScreen() {
                   </div>
                 </div>
               </motion.div>
+
+      <ActionModal
+        open={resetStep !== 0}
+        title={resetStep === 1 ? 'Limpar todos os dados locais?' : 'Confirmação final'}
+        description={resetStep === 1
+          ? 'Esta ação apagará permanentemente deste navegador suas questões, cadernos, matérias, revisões, simulados, planejamento, estatísticas e preferências. Essa operação não pode ser desfeita.'
+          : 'Para concluir a exclusão, digite APAGAR no campo abaixo. Os dados só serão removidos depois que o navegador confirmar a operação.'}
+        confirmLabel={resetStep === 1 ? 'Continuar' : resetInProgress ? 'Apagando…' : 'Apagar dados permanentemente'}
+        danger
+        confirmDisabled={resetStep === 2 && (resetConfirmation !== 'APAGAR' || resetInProgress)}
+        onConfirm={() => { void confirmReset(); }}
+        onClose={closeResetModal}
+      >
+        {resetStep === 2 && (
+          <div className="space-y-2">
+            <label htmlFor="reset-confirmation" className="text-[12px] font-semibold">Digite APAGAR para confirmar</label>
+            <input
+              id="reset-confirmation"
+              autoFocus
+              value={resetConfirmation}
+              onChange={(event) => setResetConfirmation(event.target.value)}
+              disabled={resetInProgress}
+              placeholder="APAGAR"
+              className="w-full rounded-xl border bg-transparent px-3 py-2.5 text-[13px] outline-none focus:ring-2"
+              style={{ borderColor: 'var(--danger-border)', color: 'var(--ink)' }}
+            />
+            {resetError && (
+              <p role="alert" className="text-[12px]" style={{ color: 'var(--danger-ink)' }}>
+                Não foi possível concluir a exclusão: {resetError}
+              </p>
+            )}
+          </div>
+        )}
+      </ActionModal>
   );
 }
