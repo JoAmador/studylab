@@ -33,7 +33,7 @@ A persistência atual é local ao navegador e ao dispositivo. Limpar os dados do
 - Questões, tarefas, erros, revisões e resultados passam a armazenar `subjectId` e, quando aplicável, `topicId`. Os campos textuais `subject` e `topic` permanecem temporariamente como rótulos de apresentação e compatibilidade.
 - Remover um assunto da lista ativa não apaga seu registro do catálogo, preservando referências históricas.
 - O snapshot atual usa `schemaVersion: 2`. A migração v0 (sem envelope) e v1 cria os catálogos e associações por ID, preserva uma cópia do conteúdo anterior (`.backup.v0` ou `.backup.v1`) e só então grava o novo snapshot.
-- IDs existentes são preservados; novos registros relacionais usam UUIDs puros gerados por `createId()` (sem prefixos, compatíveis com colunas UUID no PostgreSQL). Registros manuais no caderno de erros não inventam um `questionId` quando não há questão vinculada. A autenticação e a sincronização remota ainda não fazem parte desta etapa.
+- IDs existentes são preservados; novos registros relacionais usam UUIDs puros gerados por `createId()` (sem prefixos). Registros antigos podem conter IDs textuais com prefixos; a migração para Supabase deverá tratá-los explicitamente, sem conversão cega para colunas UUID. Registros manuais no caderno de erros não inventam um `questionId` quando não há questão vinculada. A autenticação e a sincronização remota ainda não fazem parte desta etapa.
 
 ## Simulados
 
