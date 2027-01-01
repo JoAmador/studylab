@@ -40,6 +40,7 @@ export function SettingsScreen() {
   };
 
   return (
+    <>
     <motion.div
                 key="settings"
                 initial={{ opacity: 0, y: 6 }}
@@ -414,5 +415,6 @@ export function SettingsScreen() {
           </div>
         )}
       </ActionModal>
+    </>
   );
 }
