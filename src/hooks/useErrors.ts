@@ -63,8 +63,8 @@ export function useErrors({ subjects, getSubjectStyle, notify }: Pick<ReturnType
     const now = new Date();
     const dateStr = formatDayMonth(now);
     const created: ErrorNote = {
-      id: createId('e'),
-      questionId: createId('Q'),
+      id: createId(),
+      questionId: createId(),
       subject: subj.name,
       topic: subj.topics[0] || 'Geral',
       subjectId: subj.id === 'unassigned' ? undefined : subj.id,
