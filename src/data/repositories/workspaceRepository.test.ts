@@ -35,6 +35,33 @@ describe('LocalStorageWorkspaceRepository', () => {
     expect(JSON.parse(values.get(`${STORAGE_KEY}${SNAPSHOT_BACKUP_SUFFIX}`) ?? '{}')).toEqual(legacy);
   });
 
+  it('migrates version 1 subject and topic labels to stable relationship IDs', async () => {
+    const legacy = {
+      subjects: [{ id: 'subject-1', name: 'Nutrição Clínica', topics: ['Avaliação nutricional', 'Dietoterapia'] }],
+      questions: [{ id: 'q-1', subject: 'Nutrição Clínica', topic: 'Avaliação nutricional' }],
+      tasks: [{ id: 'task-1', subject: 'Nutrição Clínica', topic: 'Dietoterapia' }],
+      reviewHistory: [{ id: 'rev-1', questionId: 'q-1', subject: 'Nutrição Clínica', topic: 'Avaliação nutricional' }],
+    };
+    const original = { schemaVersion: 1, data: legacy };
+    const { values } = mockLocalStorage({ [STORAGE_KEY]: JSON.stringify(original) });
+
+    const migrated = await new LocalStorageWorkspaceRepository().load();
+    const subject = (migrated.subjects as Array<{ id: string; topicRecords: Array<{ id: string; name: string }> }>)[0];
+    const question = (migrated.questions as Array<{ subjectId?: string; topicId?: string }>)[0];
+    const task = (migrated.tasks as Array<{ subjectId?: string; topicId?: string }>)[0];
+    const review = (migrated.reviewHistory as Array<{ subjectId?: string; topicId?: string }>)[0];
+
+    expect(subject.topicRecords).toHaveLength(2);
+    expect(question.subjectId).toBe('subject-1');
+    expect(question.topicId).toBe(subject.topicRecords.find((topic) => topic.name === 'Avaliação nutricional')?.id);
+    expect(task.subjectId).toBe('subject-1');
+    expect(task.topicId).toBe(subject.topicRecords.find((topic) => topic.name === 'Dietoterapia')?.id);
+    expect(review.subjectId).toBe('subject-1');
+    expect(review.topicId).toBe(question.topicId);
+    expect(JSON.parse(values.get(STORAGE_KEY) ?? '{}').schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
+    expect(JSON.parse(values.get(`${STORAGE_KEY}.backup.v1`) ?? '{}')).toEqual(original);
+  });
+
   it('loads an already versioned snapshot without changing it', async () => {
     const snapshot = { questions: [{ id: 'q-1' }], theme: 'light' };
     const envelope = { schemaVersion: CURRENT_SCHEMA_VERSION, data: snapshot };
@@ -79,13 +106,14 @@ describe('LocalStorageWorkspaceRepository', () => {
   });
 
   it('removes only the workspace snapshot when cleared', async () => {
-    const { storage, values } = mockLocalStorage({ [STORAGE_KEY]: '{}', [`${STORAGE_KEY}${SNAPSHOT_BACKUP_SUFFIX}`]: '{}', unrelated: 'keep' });
+    const { storage, values } = mockLocalStorage({ [STORAGE_KEY]: '{}', [`${STORAGE_KEY}${SNAPSHOT_BACKUP_SUFFIX}`]: '{}', [`${STORAGE_KEY}.backup.v1`]: '{}', unrelated: 'keep' });
 
     await new LocalStorageWorkspaceRepository().clear();
 
     expect(storage.removeItem).toHaveBeenCalledWith(STORAGE_KEY);
     expect(values.has(STORAGE_KEY)).toBe(false);
     expect(values.has(`${STORAGE_KEY}${SNAPSHOT_BACKUP_SUFFIX}`)).toBe(false);
+    expect(values.has(`${STORAGE_KEY}.backup.v1`)).toBe(false);
     expect(values.get('unrelated')).toBe('keep');
   });
 });
