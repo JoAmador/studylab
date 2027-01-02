@@ -8,15 +8,15 @@ export function useAccount({ notify, setScreen }: Pick<ReturnType<typeof useUi>,
   const [theme, setTheme] = useState<ThemeId>(() => readSaved('theme', 'light'));
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => readSaved('isAuthenticated', true));
   const [loginTab, setLoginTab] = useState<'login' | 'register'>('login');
-  const [loginEmail, setLoginEmail] = useState('joao@studylab.app');
-  const [loginPassword, setLoginPassword] = useState('••••••••');
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
   const [loginName, setLoginName] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   // Perfil & Preferências (Configurações)
-  const [profileName, setProfileName] = useState(() => readSaved('profileName', 'João Silva'));
-  const [profileEmail, setProfileEmail] = useState(() => readSaved('profileEmail', 'joao@studylab.app'));
-  const [profileGoal, setProfileGoal] = useState(() => readSaved('profileGoal', 'ENEM · Medicina'));
+  const [profileName, setProfileName] = useState(() => readSaved('profileName', ''));
+  const [profileEmail, setProfileEmail] = useState(() => readSaved('profileEmail', ''));
+  const [profileGoal, setProfileGoal] = useState(() => readSaved('profileGoal', ''));
   const [fsrsRetention, setFsrsRetention] = useState(() => readSaved('fsrsRetention', 90));
   const [defaultMockDuration, setDefaultMockDuration] = useState(() => readSaved('defaultMockDuration', 40));
   const [defaultMockFocus, setDefaultMockFocus] = useState(() => readSaved('defaultMockFocus', true));
@@ -26,7 +26,7 @@ export function useAccount({ notify, setScreen }: Pick<ReturnType<typeof useUi>,
   }, [theme]);
   const userInitials = useMemo(() => {
     const parts = profileName.trim().split(/\s+/).filter(Boolean);
-    if (parts.length === 0) return 'JS';
+    if (parts.length === 0) return 'EU';
     if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
     return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
   }, [profileName]);

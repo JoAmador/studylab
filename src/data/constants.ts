@@ -68,4 +68,4 @@ export const SUBJECT_COLOR_PALETTE = [
   { id: 'indigo', label: 'Índigo', color: '#6366F1', pillBg: '#E0E7FF', pillInk: '#4338CA' },
 ];
 
-export const STORAGE_KEY = 'studylab_study_workspace_v2';
+export const STORAGE_KEY = 'studylab_study_workspace_v3';

@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
-import { Calendar as CalendarIcon, BarChart3, Layers, BookOpen, ClipboardCheck, BookX, RotateCcw } from 'lucide-react';
+import { Calendar as CalendarIcon, BarChart3, Layers, BookOpen, ClipboardCheck, BookX, RotateCcw, FileUp } from 'lucide-react';
 import { type ScreenId } from '../types/index';
+import { readSaved } from '../utils/storage';
 
 export function useUi() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [screen, setScreen] = useState<ScreenId>('planning');
+  const [screen, setScreen] = useState<ScreenId>(() => readSaved<ScreenId>('screen', 'planning'));
   // Command Palette (Ctrl + K)
   const [isCmdOpen, setIsCmdOpen] = useState(false);
   const [cmdQuery, setCmdQuery] = useState('');
@@ -41,6 +42,7 @@ export function useUi() {
       items: [
         { id: 'subjects' as ScreenId, label: 'Matérias', icon: Layers },
         { id: 'bank' as ScreenId, label: 'Banco de questões', icon: BookOpen },
+        { id: 'import' as ScreenId, label: 'Importar questões', icon: FileUp },
       ],
     },
     {

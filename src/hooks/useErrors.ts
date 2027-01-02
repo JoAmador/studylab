@@ -5,8 +5,10 @@ import type { useSubjects } from './useSubjects';
 import type { useUi } from './useUi';
 import { readSaved } from '../utils/storage';
 import { formatDayMonth } from '../utils/date';
+import { createId } from '../utils/createId';
+import { groupSubjectsByName } from '../domain/subjects';
 
-export function useErrors({ getSubjectStyle, notify }: Pick<ReturnType<typeof useSubjects>, 'getSubjectStyle'> & Pick<ReturnType<typeof useUi>, 'notify'>) {
+export function useErrors({ subjects, getSubjectStyle, notify }: Pick<ReturnType<typeof useSubjects>, 'subjects' | 'getSubjectStyle'> & Pick<ReturnType<typeof useUi>, 'notify'>) {
   const [errors, setErrors] = useState<ErrorNote[]>(() => readSaved('errors', INITIAL_ERRORS));
   // Caderno de Erros
   const [errorTab, setErrorTab] = useState<'Todas' | 'Hoje' | 'Agendadas'>('Todas');
@@ -16,7 +18,7 @@ export function useErrors({ getSubjectStyle, notify }: Pick<ReturnType<typeof us
   // Modal: Novo erro (Caderno de erros)
   const [isNewErrorOpen, setIsNewErrorOpen] = useState(false);
   const [newErrTitle, setNewErrTitle] = useState('');
-  const [newErrSubject, setNewErrSubject] = useState('Matemática');
+  const [newErrSubject, setNewErrSubject] = useState('');
   const [newErrTag, setNewErrTag] = useState<'Interpretação' | 'Conceito' | 'Cálculo' | 'Diretriz'>('Conceito');
   const [newErrWhere, setNewErrWhere] = useState('');
   const [newErrNote, setNewErrNote] = useState('');
@@ -24,23 +26,37 @@ export function useErrors({ getSubjectStyle, notify }: Pick<ReturnType<typeof us
     return errors.filter((e) => {
       if (errorTab === 'Hoje' && !e.dueToday) return false;
       if (errorTab === 'Agendadas' && e.dueToday) return false;
-      if (errorSubjectFilter !== 'Todas' && e.subject !== errorSubjectFilter) return false;
+      if (errorSubjectFilter !== 'Todas') {
+        const selectedGroup = groupSubjectsByName(subjects).find(
+          (group) => group.subject.name.trim().toLocaleLowerCase() === errorSubjectFilter.trim().toLocaleLowerCase()
+        );
+        const matchesSubject = (selectedGroup?.ids.includes(e.subjectId || '') ?? false) ||
+          e.subject.trim().toLocaleLowerCase() === errorSubjectFilter.trim().toLocaleLowerCase();
+        if (!matchesSubject) return false;
+      }
       if (
         errorSearch.trim() &&
-        !e.title.toLowerCase().includes(errorSearch.toLowerCase()) &&
-        !e.subject.toLowerCase().includes(errorSearch.toLowerCase())
+        ![
+          e.title,
+          e.subject,
+          e.topic,
+          e.refLabel,
+          e.tag,
+          e.note,
+          e.whereIMissed,
+        ].some((value) => value.toLowerCase().includes(errorSearch.trim().toLowerCase()))
       ) {
         return false;
       }
       return true;
     });
-  }, [errors, errorTab, errorSubjectFilter, errorSearch]);
+  }, [errors, subjects, errorTab, errorSubjectFilter, errorSearch]);
   const selectedError = useMemo(
-    () => errors.find((e) => e.id === selectedErrorId) || filteredErrors[0] || errors[0],
+    () => filteredErrors.find((e) => e.id === selectedErrorId) || filteredErrors[0] || null,
     [errors, selectedErrorId, filteredErrors]
   );
   const otherErrorsSameSubject = useMemo(
-    () => errors.filter((e) => e.subject === selectedError?.subject && e.id !== selectedError?.id),
+    () => errors.filter((e) => e.id !== selectedError?.id && (selectedError?.subjectId && e.subjectId ? e.subjectId === selectedError.subjectId : e.subject === selectedError?.subject)),
     [errors, selectedError]
   );
   const addManualError = () => {
@@ -49,10 +65,11 @@ export function useErrors({ getSubjectStyle, notify }: Pick<ReturnType<typeof us
     const now = new Date();
     const dateStr = formatDayMonth(now);
     const created: ErrorNote = {
-      id: `e-${Date.now()}`,
-      questionId: `Q-${Math.floor(100 + Math.random() * 899)}`,
+      id: createId(),
       subject: subj.name,
       topic: subj.topics[0] || 'Geral',
+      subjectId: subj.id === 'unassigned' ? undefined : subj.id,
+      topicId: subj.topicRecords?.find((topic) => topic.name === (subj.topics[0] || 'Geral'))?.id,
       refLabel: 'Registro manual',
       title: newErrTitle.trim(),
       tag: newErrTag,

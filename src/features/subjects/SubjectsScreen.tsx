@@ -1,10 +1,66 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Plus, X } from 'lucide-react';
+import { Plus, X, Pencil, Trash2, Check } from 'lucide-react';
+import { SUBJECT_COLOR_PALETTE } from '../../data/constants';
+import { ActionModal } from '../../components/modals/ActionModal';
 import { useWorkspace } from '../../context/workspace';
 
 export function SubjectsScreen() {
-  const { setIsNewSubjOpen, subjects, removeTopicFromSubject, topicInputs, setTopicInputs, addTopicToSubject, setSubjects } = useWorkspace();
+  const { setIsNewSubjOpen, subjects, setSubjects, setQuestions, setTasks, setErrors, setMocks, setActiveMock, setMockResult, setReviewHistory, removeTopicFromSubject, topicInputs, setTopicInputs, addTopicToSubject, removeSubject, notify } = useWorkspace();
+  const [editingSubjectId, setEditingSubjectId] = useState<string | null>(null);
+  const [deletingSubjectId, setDeletingSubjectId] = useState<string | null>(null);
+  const [pendingTopic, setPendingTopic] = useState<{ subjectId: string; subjectName: string; topic: string } | null>(null);
+  const [draftName, setDraftName] = useState('');
+  const [draftColor, setDraftColor] = useState(SUBJECT_COLOR_PALETTE[0].id);
+  const editingSubject = subjects.find((subject) => subject.id === editingSubjectId) || null;
+  const deletingSubject = subjects.find((subject) => subject.id === deletingSubjectId) || null;
+
+  const saveName = () => {
+    if (!editingSubject) return;
+    const nextName = draftName.trim();
+    if (!nextName) { notify('O nome da matéria não pode ficar vazio.'); return; }
+    if (subjects.some((subject) => subject.name.toLowerCase() === nextName.toLowerCase() && subject.id !== editingSubject.id)) {
+      notify('Já existe uma matéria com esse nome.'); return;
+    }
+    const selectedColor = SUBJECT_COLOR_PALETTE.find((color) => color.id === draftColor) || SUBJECT_COLOR_PALETTE[0];
+    setSubjects((previous) => previous.map((subject) => subject.id === editingSubject.id ? { ...subject, name: nextName, color: selectedColor.color, pillBg: selectedColor.pillBg, pillInk: selectedColor.pillInk } : subject));
+    const belongsToSubject = (record: { subjectId?: string; subject: string }) =>
+      record.subjectId === editingSubject.id || (!record.subjectId && record.subject === editingSubject.name);
+    setQuestions((previous) => previous.map((question) => belongsToSubject(question) ? { ...question, subject: nextName, subjectId: editingSubject.id } : question));
+    setTasks((previous) => previous.map((task) => belongsToSubject(task) ? { ...task, subject: nextName, subjectId: editingSubject.id } : task));
+    setErrors((previous) => previous.map((item) => belongsToSubject(item) ? { ...item, subject: nextName, subjectId: editingSubject.id } : item));
+    setReviewHistory((previous) => previous.map((item) => belongsToSubject(item) ? { ...item, subject: nextName, subjectId: editingSubject.id } : item));
+    setMocks((previous) => previous.map((mock) => ({
+      ...mock,
+      bySubject: mock.bySubject.map((item) => belongsToSubject(item) ? { ...item, subject: nextName, subjectId: editingSubject.id } : item),
+    })));
+    setActiveMock((previous) => previous ? {
+      ...previous,
+      questions: previous.questions.map((question) => belongsToSubject(question) ? { ...question, subject: nextName, subjectId: editingSubject.id } : question),
+    } : null);
+    setMockResult((previous) => previous ? {
+      ...previous,
+      questions: previous.questions.map((question) => belongsToSubject(question) ? { ...question, subject: nextName, subjectId: editingSubject.id } : question),
+      bySubject: previous.bySubject.map((item) => belongsToSubject(item) ? { ...item, subject: nextName, subjectId: editingSubject.id } : item),
+    } : null);
+    setEditingSubjectId(null);
+    notify('Matéria atualizada.');
+  };
+
+  const confirmRemoveTopic = () => {
+    if (!pendingTopic) return;
+    removeTopicFromSubject(pendingTopic.subjectId, pendingTopic.topic);
+    setPendingTopic(null);
+    notify('Assunto removido.');
+  };
+
+  const confirmRemoveSubject = () => {
+    if (!deletingSubject) return;
+    removeSubject(deletingSubject.id);
+    setDeletingSubjectId(null);
+  };
   return (
+    <>
     <motion.div
                 key="subjects"
                 initial={{ opacity: 0, y: 6 }}
@@ -16,7 +72,7 @@ export function SubjectsScreen() {
                   <div>
                     <h1 className="text-[28px] font-bold tracking-tight">Matérias</h1>
                     <p className="text-[13px]" style={{ color: 'var(--ink-muted)' }}>
-                      Gerencie suas disciplinas, pesos e assuntos sincronizados com o planejamento e erros.
+                      Gerencie suas disciplinas, pesos e assuntos. Matérias arquivadas deixam de aparecer nas listas ativas.
                     </p>
                   </div>
                   <button
@@ -29,7 +85,7 @@ export function SubjectsScreen() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                  {subjects.map((s) => (
+                  {subjects.filter((subject) => !subject.archivedAt).map((s) => (
                     <div
                       key={s.id}
                       className="rounded-2xl border p-5 flex flex-col justify-between gap-4"
@@ -41,9 +97,10 @@ export function SubjectsScreen() {
                             <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: s.color }} />
                             <h3 className="text-[15px] font-bold">{s.name}</h3>
                           </div>
-                          <span className="text-[11px] font-mono-code" style={{ color: 'var(--ink-muted)' }}>
-                            Peso {s.weight}%
-                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <button onClick={() => { setEditingSubjectId(s.id); setDraftName(s.name); setDraftColor(SUBJECT_COLOR_PALETTE.find((color) => color.color.toLowerCase() === s.color.toLowerCase())?.id || SUBJECT_COLOR_PALETTE[0].id); }} className="p-1 rounded-lg cursor-pointer" title="Editar nome"><Pencil className="w-3.5 h-3.5" /></button>
+                            <span className="text-[11px] font-mono-code" style={{ color: 'var(--ink-muted)' }}>Peso {s.weight}%</span>
+                          </div>
                         </div>
 
                         <div className="flex flex-wrap gap-1.5">
@@ -55,7 +112,7 @@ export function SubjectsScreen() {
                             >
                               <span>{t}</span>
                               <button
-                                onClick={() => removeTopicFromSubject(s.id, t)}
+                                onClick={() => setPendingTopic({ subjectId: s.id, subjectName: s.name, topic: t })}
                                 className="rounded-full p-0.5 hover:bg-black/10 cursor-pointer"
                                 title={`Remover ${t}`}
                               >
@@ -100,17 +157,48 @@ export function SubjectsScreen() {
                           Meta: {s.weeklyTarget} q/sem · {s.topics.length} assuntos
                         </span>
                         <button
-                          onClick={() => {
-                            if (subjects.length > 1) setSubjects((prev) => prev.filter((x) => x.id !== s.id));
-                          }}
+                          onClick={() => setDeletingSubjectId(s.id)}
                           className="text-rose-500 text-[11.5px] font-medium cursor-pointer"
                         >
-                          Remover
+                          <span className="inline-flex items-center gap-1"><Trash2 className="w-3 h-3" /> Remover</span>
                         </button>
                       </div>
                     </div>
                   ))}
                 </div>
               </motion.div>
+      <ActionModal open={editingSubject !== null} title="Editar matéria" description="Altere o nome e a cor da matéria. A nova cor também será usada nas identificações visuais associadas." confirmLabel="Salvar alterações" onClose={() => setEditingSubjectId(null)} onConfirm={saveName}>
+        <div className="space-y-3">
+          <label className="block space-y-1.5 text-[12px] font-semibold">
+            Nome da matéria
+            <input autoFocus value={draftName} onChange={(event) => setDraftName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') saveName(); }} className="w-full rounded-xl border px-3 py-2.5 text-[13px] font-normal outline-none bg-transparent" style={{ borderColor: 'var(--border)' }} placeholder="Ex.: Nutrição Clínica" />
+          </label>
+          <div className="space-y-2">
+            <label className="block text-[12px] font-semibold">Cor da matéria</label>
+            <div className="flex flex-wrap gap-2.5">
+              {SUBJECT_COLOR_PALETTE.map((color) => {
+                const selected = draftColor === color.id;
+                return (
+                  <button
+                    key={color.id}
+                    type="button"
+                    onClick={() => setDraftColor(color.id)}
+                    title={color.label}
+                    aria-label={`Selecionar cor ${color.label}`}
+                    aria-pressed={selected}
+                    className="w-8 h-8 rounded-full border-2 flex items-center justify-center cursor-pointer transition-transform"
+                    style={{ backgroundColor: color.color, borderColor: selected ? 'var(--ink)' : 'transparent', transform: selected ? 'scale(1.1)' : 'scale(1)' }}
+                  >
+                    {selected && <Check className="w-4 h-4 text-white" strokeWidth={3} />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </ActionModal>
+      <ActionModal open={pendingTopic !== null} title="Remover assunto?" description={pendingTopic ? `O assunto "${pendingTopic.topic}" será removido da matéria "${pendingTopic.subjectName}". As questões já cadastradas com esse assunto serão mantidas no banco.` : ''} confirmLabel="Remover assunto" danger onClose={() => setPendingTopic(null)} onConfirm={confirmRemoveTopic} />
+      <ActionModal open={deletingSubject !== null} title="Arquivar matéria?" description={deletingSubject ? `A matéria "${deletingSubject.name}" será arquivada. Questões, tarefas, simulados e históricos vinculados serão preservados; a matéria deixa apenas de aparecer nas listas ativas.` : ''} confirmLabel="Arquivar matéria" danger onClose={() => setDeletingSubjectId(null)} onConfirm={confirmRemoveSubject} />
+    </>
   );
 }

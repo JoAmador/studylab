@@ -120,6 +120,38 @@ export const GlobalStyles = () => (
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .font-mono-code { font-family: var(--font-mono); }
 
+    /* Controles consistentes em todos os modais */
+    .modal-surface input:not([type="checkbox"]):not([type="radio"]),
+    .modal-surface select,
+    .modal-surface textarea,
+    .modal-control {
+      width: 100%;
+      min-width: 0;
+      min-height: 42px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      color: var(--ink);
+      background-color: transparent;
+      font: inherit;
+      font-size: 13px;
+      line-height: 1.4;
+      outline: none;
+      box-sizing: border-box;
+    }
+    .modal-surface input:not([type="checkbox"]):not([type="radio"]),
+    .modal-surface select,
+    .modal-control { padding: 9px 12px; }
+    .modal-surface textarea { min-height: 88px; padding: 10px 12px; resize: vertical; }
+    .modal-surface input:focus,
+    .modal-surface select:focus,
+    .modal-surface textarea:focus,
+    .modal-control:focus-visible {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+    }
+    .modal-surface label { min-width: 0; }
+
+
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(120,120,128,0.22); border-radius: 999px; }

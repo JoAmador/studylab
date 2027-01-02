@@ -2,24 +2,40 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { X, PanelLeftOpen, PanelLeftClose, Play } from 'lucide-react';
 import { formatMinutes } from '../../utils/format';
 import { useWorkspace } from '../../context/workspace';
+import { TimePicker } from '../ui/TimePicker';
 
 export function BuildMockModal() {
-  const { isBuildMockOpen, setIsBuildMockOpen, buildMockTitle, setBuildMockTitle, buildMockSubjects, subjects, setBuildMockSubjects, setBuildMockTopics, toggleBuildSubject, availableBuildTopics, buildMockTopics, toggleBuildTopic, buildMockCount, setBuildMockCount, buildMockHours, buildMockMinutes, setBuildMockHours, setBuildMockMinutes, setBuildMockFocusMode, buildMockFocusMode, startCustomMock } = useWorkspace();
+  const { isBuildMockOpen, setIsBuildMockOpen, buildMockTitle, setBuildMockTitle, buildMockSubjects, subjects, questions, setBuildMockSubjects, setBuildMockTopics, toggleBuildSubject, availableBuildTopics, buildMockTopics, toggleBuildTopic, buildMockCount, setBuildMockCount, buildMockQuestionType, setBuildMockQuestionType, buildMockHours, buildMockMinutes, setBuildMockHours, setBuildMockMinutes, setBuildMockFocusMode, buildMockFocusMode, startCustomMock } = useWorkspace();
+  const allSubjectsSelected =
+    subjects.length > 0 && subjects.every((subject) => buildMockSubjects.includes(subject.name));
+  const allTopicsSelected =
+    availableBuildTopics.length > 0 && (buildMockTopics.length === 0 || availableBuildTopics.every((item) => buildMockTopics.includes(item.topic)));
+  const availableQuestionCount = questions.filter((question) => {
+    const questionType = question.type || 'multiple-choice';
+    const matchesType = buildMockQuestionType === 'mixed' ||
+      (buildMockQuestionType === 'flashcard' && questionType === 'flashcard') ||
+      (buildMockQuestionType === 'multiple-choice' && questionType !== 'flashcard');
+    return matchesType && buildMockSubjects.includes(question.subject) &&
+      (buildMockTopics.length === 0 || buildMockTopics.includes(question.topic));
+  }).length;
+  const requestedQuestionCount = Math.floor(Number(buildMockCount));
+  const hasInsufficientQuestions = !Number.isFinite(requestedQuestionCount) || requestedQuestionCount < 1 || requestedQuestionCount > availableQuestionCount;
+
   return (
     <AnimatePresence>
         {isBuildMockOpen && (
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             onClick={() => setIsBuildMockOpen(false)}
-            className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-black/40 flex justify-end"
           >
             <motion.div
-              initial={{ scale: 0.96, y: 8 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.96, y: 8 }}
+              initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ type: "tween", duration: 0.24, ease: "easeOut" }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border p-6 space-y-5"
+              className="modal-surface h-full max-h-screen w-full max-w-[520px] overflow-y-auto rounded-l-2xl border border-r-0 p-5 sm:p-6 space-y-5 shadow-2xl"
               style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
             >
-              <div className="flex items-start justify-between gap-2">
+              <div className="flex w-full items-start justify-between gap-2">
                 <div>
                   <h3 className="text-[18px] font-bold tracking-tight">Criar simulado personalizado</h3>
                   <p className="text-[12.5px] mt-0.5" style={{ color: 'var(--ink-muted)' }}>
@@ -36,25 +52,25 @@ export function BuildMockModal() {
               </div>
 
               {/* Título */}
-              <div className="space-y-1.5">
-                <label className="text-[12px] font-semibold">Título do simulado</label>
+              <div className="w-full min-w-0 space-y-1.5">
+                <label className="block text-[12px] font-semibold leading-[18px]">Título do simulado</label>
                 <input
                   value={buildMockTitle}
                   onChange={(e) => setBuildMockTitle(e.target.value)}
                   placeholder="Ex.: Simulado personalizado"
-                  className="w-full px-3.5 py-2 rounded-xl border text-[13px] outline-none bg-transparent"
+                  className="w-full h-[42px] px-3.5 rounded-xl border text-[13px] leading-normal outline-none bg-transparent"
                   style={{ borderColor: 'var(--border)' }}
                 />
               </div>
 
               {/* Matérias */}
-              <div className="space-y-2">
+              <div className="w-full min-w-0 space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="text-[12px] font-semibold">Matérias</label>
                   <button
                     type="button"
                     onClick={() => {
-                      if (buildMockSubjects.length === subjects.length) {
+                      if (allSubjectsSelected) {
                         setBuildMockSubjects([]);
                         setBuildMockTopics([]);
                       } else {
@@ -64,7 +80,7 @@ export function BuildMockModal() {
                     className="text-[11.5px] font-medium hover:underline cursor-pointer"
                     style={{ color: 'var(--ink-secondary)' }}
                   >
-                    {buildMockSubjects.length === subjects.length ? 'Limpar seleção' : 'Selecionar todas'}
+                    {allSubjectsSelected ? 'Limpar seleção' : 'Selecionar todas'}
                   </button>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -91,22 +107,22 @@ export function BuildMockModal() {
               </div>
 
               {/* Assuntos */}
-              <div className="space-y-2">
+              <div className="w-full min-w-0 space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="text-[12px] font-semibold">Assuntos</label>
                   <button
                     type="button"
-                    onClick={() => setBuildMockTopics([])}
+                    onClick={() => setBuildMockTopics([...new Set(availableBuildTopics.map((item) => item.topic))])}
                     className="text-[11.5px] font-medium hover:underline cursor-pointer"
                     style={{ color: 'var(--ink-secondary)' }}
                   >
-                    Todos os assuntos
+                    {allTopicsSelected ? 'Todos selecionados' : 'Todos os assuntos'}
                   </button>
                 </div>
                 {availableBuildTopics.length > 0 ? (
                   <div className="flex flex-wrap gap-1.5">
                     {availableBuildTopics.map((item) => {
-                      const active = buildMockTopics.includes(item.topic);
+                      const active = buildMockTopics.length === 0 || buildMockTopics.includes(item.topic);
                       return (
                         <button
                           key={`${item.subject}-${item.topic}`}
@@ -131,30 +147,57 @@ export function BuildMockModal() {
                 )}
               </div>
 
+              {/* Tipo de simulado */}
+              <div className="w-full min-w-0 space-y-2">
+                <label className="block text-[12px] font-semibold leading-[18px]">Tipo de simulado</label>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  {[
+                    { value: 'mixed', label: 'Misto', description: 'Questões e flashcards' },
+                    { value: 'multiple-choice', label: 'Questões', description: 'Múltipla escolha' },
+                    { value: 'flashcard', label: 'Flashcards', description: 'Frente e verso' },
+                  ].map((option) => (
+                    <button key={option.value} type="button"
+                      onClick={() => setBuildMockQuestionType(option.value as 'mixed' | 'multiple-choice' | 'flashcard')}
+                      className="rounded-xl border p-3 text-left transition-colors cursor-pointer"
+                      style={{ backgroundColor: buildMockQuestionType === option.value ? 'var(--bg-subtle)' : 'var(--bg-card)', borderColor: buildMockQuestionType === option.value ? 'var(--accent)' : 'var(--border)' }}>
+                      <span className="block text-[12.5px] font-semibold">{option.label}</span>
+                      <span className="block text-[10.5px] mt-0.5" style={{ color: 'var(--ink-muted)' }}>{option.description}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               {/* Quantidade de questões + Tempo */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-[12px] font-semibold">Quantidade de questões</label>
+              <div className="grid w-full grid-cols-1 items-start gap-x-4 gap-y-4 sm:grid-cols-2">
+                <div className="flex min-w-0 w-full flex-col gap-2">
+                  <label className="block h-[18px] text-[12px] font-semibold leading-[18px]">Quantidade de questões</label>
                   <input
                     type="number"
-                    min={1}
-                    max={60}
+                    step={1}
                     value={buildMockCount}
-                    onChange={(e) => setBuildMockCount(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border font-mono-code text-[13px] bg-transparent outline-none"
+                    onChange={(e) => setBuildMockCount(e.target.value)}
+                    className="w-full h-[42px] px-3 rounded-xl border font-mono-code text-[13px] leading-normal bg-transparent outline-none"
                     style={{ borderColor: 'var(--border)' }}
                   />
+                  <p className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
+                    {availableQuestionCount} {availableQuestionCount === 1 ? 'questão disponível' : 'questões disponíveis'} para os filtros atuais. A disponibilidade considera o tipo de simulado selecionado.
+                  </p>
+                  {hasInsufficientQuestions && (
+                    <p role="alert" className="text-[11.5px] rounded-lg px-3 py-2" style={{ color: 'var(--danger-ink)', backgroundColor: 'var(--danger-bg)' }}>
+                      Você solicitou {Number.isFinite(requestedQuestionCount) && requestedQuestionCount > 0 ? requestedQuestionCount : 'uma quantidade inválida'}, mas há apenas {availableQuestionCount} {availableQuestionCount === 1 ? 'questão disponível' : 'questões disponíveis'}. Reduza a quantidade ou ajuste os filtros.
+                    </p>
+                  )}
                   <div className="flex items-center gap-1.5">
                     {[4, 8, 12, 20].map((n) => (
                       <button
                         key={n}
                         type="button"
-                        onClick={() => setBuildMockCount(n)}
+                        onClick={() => setBuildMockCount(String(n))}
                         className="px-2.5 py-1 rounded-full border font-mono-code text-[11px] font-semibold cursor-pointer"
                         style={{
-                          backgroundColor: buildMockCount === n ? 'var(--accent)' : 'var(--bg-subtle)',
-                          color: buildMockCount === n ? 'var(--accent-ink)' : 'var(--ink-secondary)',
-                          borderColor: buildMockCount === n ? 'var(--accent)' : 'var(--border)',
+                          backgroundColor: buildMockCount === String(n) ? 'var(--accent)' : 'var(--bg-subtle)',
+                          color: buildMockCount === String(n) ? 'var(--accent-ink)' : 'var(--ink-secondary)',
+                          borderColor: buildMockCount === String(n) ? 'var(--accent)' : 'var(--border)',
                         }}
                       >
                         {n}
@@ -163,45 +206,34 @@ export function BuildMockModal() {
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <label className="text-[12px] font-semibold">Tempo de prova</label>
+                <div className="flex min-w-0 w-full flex-col gap-2">
+                  <div className="flex h-[18px] items-center justify-between gap-2">
+                    <label className="text-[12px] font-semibold leading-[18px]">Tempo de prova</label>
                     <span className="font-mono-code text-[11px]" style={{ color: 'var(--ink-muted)' }}>
                       {formatMinutes((Number(buildMockHours) || 0) * 60 + (Number(buildMockMinutes) || 0))}
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <input
-                        type="number"
-                        min={0}
-                        max={10}
-                        value={buildMockHours}
-                        onChange={(e) => setBuildMockHours(Math.max(0, Number(e.target.value)))}
-                        className="w-full px-3 py-2 rounded-xl border font-mono-code text-[13px] bg-transparent outline-none"
-                        style={{ borderColor: 'var(--border)' }}
-                      />
-                      <span className="text-[11px] block mt-1" style={{ color: 'var(--ink-muted)' }}>horas</span>
-                    </div>
-                    <div>
-                      <input
-                        type="number"
-                        min={0}
-                        max={59}
-                        value={buildMockMinutes}
-                        onChange={(e) => setBuildMockMinutes(Math.max(0, Math.min(59, Number(e.target.value))))}
-                        className="w-full px-3 py-2 rounded-xl border font-mono-code text-[13px] bg-transparent outline-none"
-                        style={{ borderColor: 'var(--border)' }}
-                      />
-                      <span className="text-[11px] block mt-1" style={{ color: 'var(--ink-muted)' }}>minutos</span>
-                    </div>
+                  <div className="w-full space-y-1.5">
+                    <TimePicker
+                      label="Duração da prova"
+                      value={`${String(buildMockHours).padStart(2, '0')}:${String(buildMockMinutes).padStart(2, '0')}`}
+                      maxHour={10}
+                      onChange={(value) => {
+                        const [hours, minutes] = value.split(':').map(Number);
+                        setBuildMockHours(hours);
+                        setBuildMockMinutes(minutes);
+                      }}
+                    />
+                    <span className="text-[11px] block" style={{ color: 'var(--ink-muted)' }}>
+                      Selecione as horas e os minutos no relógio analógico.
+                    </span>
                   </div>
                 </div>
               </div>
 
               {/* Opção de Visualização ao iniciar */}
-              <div className="space-y-2">
-                <label className="text-[12px] font-semibold">Visualização ao iniciar</label>
+              <div className="w-full min-w-0 space-y-2">
+                <label className="block text-[12px] font-semibold leading-[18px]">Visualização ao iniciar</label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <button
                     type="button"
@@ -241,7 +273,7 @@ export function BuildMockModal() {
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t" style={{ borderColor: 'var(--border)' }}>
+              <div className="flex w-full justify-end gap-2 border-t pt-4" style={{ borderColor: 'var(--border)' }}>
                 <button
                   onClick={() => setIsBuildMockOpen(false)}
                   className="px-4 py-2 rounded-full border text-[12.5px] cursor-pointer"

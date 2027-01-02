@@ -12,7 +12,7 @@ export function MockResultScreen() {
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
-                className="max-w-4xl mx-auto space-y-5"
+                className="max-w-7xl mx-auto space-y-5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
@@ -96,7 +96,7 @@ export function MockResultScreen() {
                           let added = 0;
                           mockResult.questions.forEach((q, idx) => {
                             const ua = mockResult.answers[idx];
-                            if (ua !== q.correct) {
+                            if (q.type === 'flashcard' ? ua !== 1 : ua !== q.correct) {
                               const key = `${mockResult.id}-${q.id}-${idx}`;
                               if (!sentErrorIds.includes(key)) {
                                 sendQuestionToErrors(q, idx, ua, true);
@@ -116,7 +116,7 @@ export function MockResultScreen() {
                   </div>
                   {mockResult.questions.map((q, idx) => {
                     const userAns = mockResult.answers[idx];
-                    const isRight = userAns === q.correct;
+                    const isRight = q.type === 'flashcard' ? userAns === 1 : userAns === q.correct;
                     const isBlank = userAns === undefined;
                     const s = getSubjectStyle(q.subject);
                     const errKey = `${mockResult.id}-${q.id}-${idx}`;
@@ -161,18 +161,20 @@ export function MockResultScreen() {
                           <div className="p-2.5 rounded-xl border" style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border)' }}>
                             <span style={{ color: 'var(--ink-muted)' }}>Sua resposta: </span>
                             <strong className="font-semibold">
-                              {isBlank ? '—' : `${['A', 'B', 'C', 'D'][userAns]}) ${q.options[userAns]}`}
+                              {isBlank ? '—' : q.type === 'flashcard' ? (userAns === 1 ? 'Lembrei corretamente' : 'Não lembrei') : `${['A', 'B', 'C', 'D', 'E'][userAns]}) ${q.options[userAns]}`}
                             </strong>
                           </div>
                           <div className="p-2.5 rounded-xl border" style={{ backgroundColor: 'var(--ok-bg)', borderColor: 'transparent', color: 'var(--ok-ink)' }}>
-                            <span>Correta: </span>
-                            <strong>{`${['A', 'B', 'C', 'D'][q.correct]}) ${q.options[q.correct]}`}</strong>
+                            <span>{q.type === 'flashcard' ? 'Resposta: ' : 'Correta: '}</span>
+                            <strong>{q.type === 'flashcard' ? q.rationale : `${['A', 'B', 'C', 'D', 'E'][q.correct]}) ${q.options[q.correct]}`}</strong>
                           </div>
                         </div>
 
-                        <p className="text-[12.5px] leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
-                          <strong>Comentário:</strong> {q.rationale}
-                        </p>
+                        {q.type !== 'flashcard' && (
+                          <p className="text-[12.5px] leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
+                            <strong>Comentário:</strong> {q.rationale}
+                          </p>
+                        )}
                         {!isRight && (
                           <div className="pt-1 flex justify-end">
                             <button

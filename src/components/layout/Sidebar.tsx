@@ -1,4 +1,4 @@
-import { PanelLeftClose, Home, ChevronDown, Search, Moon, Sun, Settings, LogOut } from 'lucide-react';
+import { PanelLeftClose, Search, Moon, Sun, Settings, LogOut } from 'lucide-react';
 import { useWorkspace } from '../../context/workspace';
 
 export function Sidebar() {
@@ -7,13 +7,13 @@ export function Sidebar() {
     <aside
         className={`${
           sidebarOpen ? 'w-[228px]' : 'w-0 overflow-hidden border-r-0'
-        } shrink-0 border-r flex flex-col justify-between transition-all duration-200 select-none`}
+        } h-screen sticky top-0 shrink-0 border-r flex flex-col transition-all duration-200 select-none`}
         style={{
           backgroundColor: 'var(--bg-sidebar)',
           borderColor: 'var(--border)',
         }}
       >
-        <div className="p-3.5 space-y-5 overflow-y-auto">
+        <div className="flex-1 min-h-0 p-3.5 space-y-5 overflow-y-auto overflow-x-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:[display:none]">
           {/* Brand Header */}
           <div className="flex items-center justify-between px-1.5">
             <button
@@ -30,18 +30,6 @@ export function Sidebar() {
             >
               <PanelLeftClose className="w-4 h-4" />
             </button>
-          </div>
-
-          {/* Workspace Selector */}
-          <div
-            className="px-3 py-2 rounded-xl border flex items-center justify-between text-[12.5px] font-medium"
-            style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
-          >
-            <span className="flex items-center gap-2">
-              <Home className="w-3.5 h-3.5" style={{ color: 'var(--ink-secondary)' }} />
-              Meu espaço
-            </span>
-            <ChevronDown className="w-3.5 h-3.5" style={{ color: 'var(--ink-muted)' }} />
           </div>
 
           {/* Botão rápido de busca global (Ctrl+K) */}
@@ -99,7 +87,7 @@ export function Sidebar() {
 
         {/* Footer Perfil + Tema + Configurações + Sair */}
         <div
-          className="px-3.5 py-3 border-t flex items-center justify-between"
+          className="shrink-0 px-3.5 py-3 border-t flex items-center justify-between"
           style={{ borderColor: 'var(--border)' }}
         >
           <button
@@ -113,7 +101,7 @@ export function Sidebar() {
             >
               {userInitials}
             </div>
-            <span className="text-[12.5px] font-semibold truncate">{profileName.split(' ')[0]}</span>
+            <span className="text-[12.5px] font-semibold truncate">{profileName.trim().split(' ')[0] || 'Meu perfil'}</span>
           </button>
           <div className="flex items-center gap-0.5 shrink-0">
             <button
